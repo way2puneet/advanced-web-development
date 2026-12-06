@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Annual Function Gallery – Student Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="status-bar">
+    <h1>Annual Function Photographs</h1>
+    <!-- aria-live makes screen readers announce the changing count -->
+    <p id="loaded" aria-live="polite">0 of 12 photographs loaded</p>
+  </header>
+
+  <main>
+    <p class="tip">Scroll down slowly. Each photograph is downloaded only when it comes
+      within 200 pixels of the visible part of the page.</p>
+    <ul class="gallery">
+      <li>
+        <img class="lazy" data-src="images/function-01.webp" width="600" height="400"
+             alt="Chief guest lighting the lamp on stage">
+      </li>
+      <li>
+        <img class="lazy" data-src="images/function-02.webp" width="600" height="400"
+             alt="Students performing a group dance">
+      </li>
+      <li>
+        <img class="lazy" data-src="images/function-03.webp" width="600" height="400"
+             alt="Bhangra team performing on stage">
+      </li>
+      <li>
+        <img class="lazy" data-src="images/function-04.webp" width="600" height="400"
+             alt="Principal distributing prizes">
+      </li>
+      <li>
+        <img class="lazy" data-src="images/function-05.webp" width="600" height="400"
+             alt="Students explaining a science exhibition model">
+      </li>
+      <li>
+        <img class="lazy" data-src="images/function-06.webp" width="600" height="400"
+             alt="Student reciting a poem">
+      </li>
+      <li>
+        <img class="lazy" data-src="images/function-07.webp" width="600" height="400"
+             alt="College choir singing the college song">
+      </li>
+      <li>
+        <img class="lazy" data-src="images/function-08.webp" width="600" height="400"
+             alt="Drama club presenting a play">
+      </li>
+      <li>
+        <img class="lazy" data-src="images/function-09.webp" width="600" height="400"
+             alt="Students making rangoli">
+      </li>
+      <li>
+        <img class="lazy" data-src="images/function-10.webp" width="600" height="400"
+             alt="Alumni talking to final-year students">
+      </li>
+      <li>
+        <img class="lazy" data-src="images/function-11.webp" width="600" height="400"
+             alt="Student giving the vote of thanks">
+      </li>
+      <li>
+        <img class="lazy" data-src="images/function-12.webp" width="600" height="400"
+             alt="Group photograph of student volunteers">
+      </li>
+    </ul>
+  </main>
+
+  <!-- A small on-page log, so that the loading can be seen without DevTools -->
+  <aside class="log" aria-label="Loading log">
+    <ol id="log"></ol>
+  </aside>
+
+  <script src="lazy.js"></script>
+</body>
+</html>

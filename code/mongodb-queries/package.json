@@ -1,0 +1,19 @@
+{
+  "name": "mongodb-queries",
+  "version": "1.0.0",
+  "description": "Connecting a Node.js application to MongoDB and performing basic queries",
+  "type": "module",
+  "scripts": {
+    "test-connection": "node --env-file=.env mongo-test.js",
+    "insert": "node --env-file=.env mongo-insert.js",
+    "find": "node --env-file=.env mongo-find.js",
+    "update": "node --env-file=.env mongo-update.js",
+    "delete": "node --env-file=.env mongo-delete.js",
+    "reset": "node --env-file=.env mongo-reset.js",
+    "start": "node --env-file=.env server.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "mongodb": "^7.10.0"
+  }
+}

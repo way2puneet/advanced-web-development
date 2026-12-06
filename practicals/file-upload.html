@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Upload with Front-End Validation and Server-Side Storage – Advanced Web Development Companion</title>
+<meta name="description" content="Implement a file upload feature with front-end validation and server-side storage.">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AWD</span><span>Practical Companion</span></a>
+  <nav aria-label="Main" class="topnav">
+    <a href="../installations/index.html">Installations</a>
+    <a href="../practicals/index.html">Practicals</a>
+    <a href="../index.html#search" class="search-link">Search</a>
+  </nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 19</span></nav>
+<div class="layout">
+  <main id="content" tabindex="-1">
+    <p class="kicker">Practical 19 · 18 of 18 prescribed exercises</p><h1>File Upload with Front-End Validation and Server-Side Storage</h1>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <div class="statement"><p class="label">Prescribed exercise</p><p>Implement a file upload feature with front-end validation and server-side storage.</p><p class="book-ref"><strong>In the book:</strong> Website only (not covered as a program in the book)</p><div class="actions"><a class="btn" href="../downloads/file-upload.zip" download>Download source code (ZIP, 7 KB)</a><span class="chip">Runs on your computer (needs Node.js)</span></div></div><h2 id="aim">Aim</h2>
+<p>To implement a file-upload feature for admission documents in which the browser <strong>validates</strong> the chosen files (type, size, number) and shows previews and an upload progress bar, and an Express server using <strong>Multer</strong> validates the files again and <strong>stores</strong> them on disk with safe, unique names – rejecting wrong types, oversized files and disguised files.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<ol>
+<li>Explain how files are sent in HTTP with <code>multipart/form-data</code> and <code>FormData</code>.</li>
+<li>Validate files in the browser with the <code>File</code> API (<code>name</code>, <code>type</code>, <code>size</code>) and preview images with <code>URL.createObjectURL()</code>.</li>
+<li>Show upload progress with <code>XMLHttpRequest.upload</code> events.</li>
+<li>Receive files in Express with Multer: <code>diskStorage</code>, <code>fileFilter</code>, <code>limits</code>, <code>upload.array()</code>.</li>
+<li>Handle Multer errors and return clear messages with correct status codes.</li>
+<li>Apply upload security: never trust the original name or the declared type, check file signatures, limit size and count.</li>
+</ol>
+<h2 id="software-and-tools-required">Software and Tools Required</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js 26 LTS with npm</td>
+<td>Running the server</td>
+<td><a href="../installations/nodejs.html">Install</a></td>
+</tr>
+<tr>
+<td>VS Code</td>
+<td>Editing</td>
+<td><a href="../installations/vscode.html">Install</a></td>
+</tr>
+<tr>
+<td>Browser; optionally Postman or <code>curl</code></td>
+<td>Uploading through the page; testing the server directly</td>
+<td>Built into the browser, <a href="../installations/postman.html">Postman</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Practical 4 (front-end validation), Practical 11 (Express).</li>
+<li>Section 8.5–8.6 of the book (secure coding practices, input validation).</li>
+<li>This practical is <strong>website-only</strong>: file uploads are not covered by a program in the book.</li>
+</ul>
+<h2 id="conceptual-background">Conceptual Background</h2>
+<p><strong>How a file travels.</strong> An ordinary form sends its fields as <code>application/x-www-form-urlencoded</code> text, which cannot carry files. A form that uploads files uses <strong><code>multipart/form-data</code></strong>: the body is divided into <em>parts</em> separated by a boundary string, each part with its own headers (field name, original file name, declared content type) followed by the raw bytes. In JavaScript, a <code>FormData</code> object builds such a body: <code>formData.append('documents', file)</code>.</p>
+<p><strong>On the server</strong>, <code>express.json()</code> cannot read multipart bodies. <strong>Multer</strong> is the standard Express middleware for them. It parses the parts, saves each file (to disk or memory), and places information about the files in <code>req.files</code> (or <code>req.file</code> for one file) and the text fields in <code>req.body</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Multer option</th>
+<th>Purpose in this practical</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>storage: multer.diskStorage({ destination, filename })</code></td>
+<td>Saves files in <code>uploads/</code> with a name created by the server</td>
+</tr>
+<tr>
+<td><code>fileFilter(req, file, cb)</code></td>
+<td>Accepts only JPG, PNG and PDF (MIME type <em>and</em> extension must match)</td>
+</tr>
+<tr>
+<td><code>limits: { fileSize, files }</code></td>
+<td>At most 2 MB per file and 3 files per request</td>
+</tr>
+<tr>
+<td><code>upload.array('documents', 3)</code></td>
+<td>Expects up to 3 files in the field named <code>documents</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Two layers of validation.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Basis</th>
+<th>Front-end validation</th>
+<th>Server-side validation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>Fast feedback before uploading; saves time and data</td>
+<td>Security – the final decision</td>
+</tr>
+<tr>
+<td>Can be bypassed?</td>
+<td>Yes (DevTools, Postman, curl)</td>
+<td>No</td>
+</tr>
+<tr>
+<td>In this practical</td>
+<td><code>accept</code>, type/extension/size/count checks, previews</td>
+<td><code>fileFilter</code>, <code>limits</code>, magic-number check, safe names</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Upload security.</strong> An uploaded file is untrusted input:</p>
+<ol>
+<li><strong>The original name can be dangerous</strong> – <code>../../server.js</code>, very long names, or names with special characters. The server therefore creates its own name (<code>&lt;time&gt;-&lt;random&gt;.&lt;ext&gt;</code>).</li>
+<li><strong>The declared type can lie</strong> – the browser (or an attacker) sets <code>Content-Type</code>. A text file renamed to <code>photo.png</code> and declared as <code>image/png</code> passes a simple type check. Real files begin with characteristic bytes, the <strong>magic number</strong>: JPG <code>FF D8 FF</code>, PNG <code>89 50 4E 47</code>, PDF <code>25 50 44 46</code> (<code>%PDF</code>). Checking these bytes catches disguised files.</li>
+<li><strong>Size and count limits</strong> prevent visitors from filling the disk or exhausting memory.</li>
+<li><strong>Never execute or render</strong> uploaded files as code; serve them with their real type and <code>X-Content-Type-Options: nosniff</code>.</li>
+</ol>
+<h2 id="problem-statement">Problem Statement</h2>
+<p>Create an <em>Upload Admission Documents</em> page and server. A student may choose up to 3 files, each a JPG, PNG or PDF of at most 2 MB. The page must list problems immediately after the files are chosen, show image previews and sizes, keep the <strong>Upload</strong> button disabled while there are errors, and show a progress bar during upload. The server must enforce the same rules, check the magic number of every saved file, store accepted files in <code>uploads/</code> with unique names, delete all files of a request if any file is rejected, answer clear JSON messages with status 400 for every error case, and list the stored files.</p>
+<h2 id="project-folder-structure">Project Folder Structure</h2>
+<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-19-file-upload/
+├── package.json
+├── .gitignore            ignores uploaded files but keeps the folder
+├── server.js             Multer configuration, signature check, routes, errors
+├── uploads/
+│   └── .gitkeep          keeps the empty folder in Git and in the ZIP
+└── public/
+    ├── index.html        file input, error list, previews, progress bar
+    ├── upload.js         front-end validation, preview, XMLHttpRequest upload
+    └── style.css
+</code></pre></div>
+<h2 id="project-setup">Project Setup</h2>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">md</span> C:\awd\practical-19-file-upload
+<span class="k">cd</span> C:\awd\practical-19-file-upload
+npm init -y
+npm install express multer
+<span class="k">md</span> public uploads
+code .
+</code></pre></div>
+<p>Add <code>"type": "module"</code> and the scripts to <code>package.json</code> and create the files. Keep a few test files ready: a small JPG photo, a PNG image, a PDF, a file larger than 2 MB, and a <code>.txt</code> file.</p>
+<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version range</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>express</code></td>
+<td>^5.3</td>
+<td>Web server</td>
+</tr>
+<tr>
+<td><code>multer</code></td>
+<td>^2.5</td>
+<td>Parsing <code>multipart/form-data</code> and storing files</td>
+</tr>
+</tbody>
+</table>
+<p>Use Multer <strong>2.x</strong>; older 1.x versions have known security problems.</p>
+<h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
+<ol>
+<li><strong>HTML.</strong> <code>&lt;input type="file" name="documents" multiple accept=".jpg,.jpeg,.png,.pdf,…"&gt;</code> (the <code>accept</code> attribute only filters the file dialog), an <code>aria-live</code> error list, a preview list, a hidden <code>&lt;progress&gt;</code> and a disabled <strong>Upload</strong> button.</li>
+<li><strong>Front-end validation</strong> (<code>upload.js</code>): on <code>change</code>, check the number of files, each file's <code>type</code> and extension, size and emptiness; show the messages; set <code>aria-invalid</code>; enable the button only without errors.</li>
+<li><strong>Previews:</strong> for images, <code>URL.createObjectURL(file)</code> gives a temporary address for an <code>&lt;img&gt;</code>; revoke it after loading.</li>
+<li><strong>Upload:</strong> build <code>FormData</code> with the field name <code>documents</code>; send it with <code>XMLHttpRequest</code> and update the progress bar from <code>xhr.upload</code> <code>progress</code> events; show the server's message.</li>
+<li><strong>Server – storage:</strong> <code>diskStorage</code> with <code>destination: uploads</code> and a <code>filename</code> built from <code>Date.now()</code>, 6 random bytes and the lower-case extension.</li>
+<li><strong>Server – filter and limits:</strong> accept only matching MIME type/extension pairs; <code>fileSize: 2 MB</code>, <code>files: 3</code>.</li>
+<li><strong>Server – route:</strong> <code>upload.array('documents', 3)</code>; after Multer, check each file's first bytes; if one is wrong, delete all files of the request and answer 400; otherwise answer 201 with the stored names.</li>
+<li><strong>Server – error handler:</strong> translate <code>MulterError</code> codes (<code>LIMIT_FILE_SIZE</code>, <code>LIMIT_FILE_COUNT</code>, <code>LIMIT_UNEXPECTED_FILE</code>) and the filter error into messages.</li>
+<li><strong>List route:</strong> <code>GET /api/v1/files</code> reads the folder with <code>readdir</code> and <code>stat</code>.</li>
+</ol>
+<h2 id="complete-source-code">Complete Source Code</h2>
+<div class="code code"><div class="code-head"><span class="code-name">package.json</span><span class="code-actions"><a class="btn-sm" href="../code/file-upload/package.json" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"file-upload"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0.0"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"File upload with front-end validation and server-side storage (Express + Multer)"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"module"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"scripts"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"start"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node server.js"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"dev"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --watch server.js"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"dependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"express"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^5.3.0"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"multer"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^2.5.0"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">server.js</span><span class="code-actions"><a class="btn-sm" href="../code/file-upload/server.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: server.js</span>
+<span class="c1">// Receives files with Multer, checks them again on the server and stores</span>
+<span class="c1">// them in the uploads folder with a safe, unique name.</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">path</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'node:path'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">crypto</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'node:crypto'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">mkdirSync</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'node:fs'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">readdir</span><span class="p">,</span><span class="w"> </span><span class="nx">stat</span><span class="p">,</span><span class="w"> </span><span class="nx">open</span><span class="p">,</span><span class="w"> </span><span class="nx">unlink</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'node:fs/promises'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">express</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'express'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">multer</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'multer'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">express</span><span class="p">();</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">PORT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">PORT</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">3000</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">UPLOAD_DIR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">path</span><span class="p">.</span><span class="nx">resolve</span><span class="p">(</span><span class="s1">'uploads'</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">MAX_SIZE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1024</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1024</span><span class="p">;</span><span class="w">          </span><span class="c1">// 2 MB</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">MAX_FILES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">3</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">ALLOWED</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w">                           </span><span class="c1">// MIME type -&gt; allowed extensions</span>
+<span class="w">  </span><span class="s1">'image/jpeg'</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'.jpg'</span><span class="p">,</span><span class="w"> </span><span class="s1">'.jpeg'</span><span class="p">],</span>
+<span class="w">  </span><span class="s1">'image/png'</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'.png'</span><span class="p">],</span>
+<span class="w">  </span><span class="s1">'application/pdf'</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'.pdf'</span><span class="p">]</span>
+<span class="p">};</span>
+
+<span class="nx">mkdirSync</span><span class="p">(</span><span class="nx">UPLOAD_DIR</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">recursive</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">});</span>
+
+<span class="c1">// ---------- Where and under what name each file is saved ----------</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">storage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">multer</span><span class="p">.</span><span class="nx">diskStorage</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">destination</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">file</span><span class="p">,</span><span class="w"> </span><span class="nx">cb</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">cb</span><span class="p">(</span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nx">UPLOAD_DIR</span><span class="p">),</span>
+<span class="w">  </span><span class="nx">filename</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">file</span><span class="p">,</span><span class="w"> </span><span class="nx">cb</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Never trust the original name: build a new one from the date and random bytes</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">ext</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">path</span><span class="p">.</span><span class="nx">extname</span><span class="p">(</span><span class="nx">file</span><span class="p">.</span><span class="nx">originalname</span><span class="p">).</span><span class="nx">toLowerCase</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">unique</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">()</span><span class="si">}</span><span class="sb">-</span><span class="si">${</span><span class="nx">crypto</span><span class="p">.</span><span class="nx">randomBytes</span><span class="p">(</span><span class="mf">6</span><span class="p">).</span><span class="nx">toString</span><span class="p">(</span><span class="s1">'hex'</span><span class="p">)</span><span class="si">}${</span><span class="nx">ext</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">cb</span><span class="p">(</span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nx">unique</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">});</span>
+
+<span class="c1">// ---------- Which files are accepted ----------</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">fileFilter</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">file</span><span class="p">,</span><span class="w"> </span><span class="nx">cb</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">ext</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">path</span><span class="p">.</span><span class="nx">extname</span><span class="p">(</span><span class="nx">file</span><span class="p">.</span><span class="nx">originalname</span><span class="p">).</span><span class="nx">toLowerCase</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">allowedExt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ALLOWED</span><span class="p">[</span><span class="nx">file</span><span class="p">.</span><span class="nx">mimetype</span><span class="p">];</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">allowedExt</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="nx">allowedExt</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">ext</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">err</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="sb">`</span><span class="si">${</span><span class="nx">file</span><span class="p">.</span><span class="nx">originalname</span><span class="si">}</span><span class="sb">: only JPG, PNG and PDF files are allowed`</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">err</span><span class="p">.</span><span class="nx">code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'INVALID_TYPE'</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">cb</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nx">cb</span><span class="p">(</span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">upload</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">multer</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">storage</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">fileFilter</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">limits</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">fileSize</span><span class="o">:</span><span class="w"> </span><span class="nx">MAX_SIZE</span><span class="p">,</span><span class="w"> </span><span class="nx">files</span><span class="o">:</span><span class="w"> </span><span class="nx">MAX_FILES</span><span class="w"> </span><span class="p">}</span>
+<span class="p">});</span>
+
+<span class="c1">// ---------- Check the first bytes ("magic number") of a saved file ----------</span>
+<span class="c1">// The browser reports the type itself, so a renamed .txt file could claim to be</span>
+<span class="c1">// image/png. Real JPG, PNG and PDF files always begin with these bytes.</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">SIGNATURES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="s1">'image/jpeg'</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="mh">0xff</span><span class="p">,</span><span class="w"> </span><span class="mh">0xd8</span><span class="p">,</span><span class="w"> </span><span class="mh">0xff</span><span class="p">],</span>
+<span class="w">  </span><span class="s1">'image/png'</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="mh">0x89</span><span class="p">,</span><span class="w"> </span><span class="mh">0x50</span><span class="p">,</span><span class="w"> </span><span class="mh">0x4e</span><span class="p">,</span><span class="w"> </span><span class="mh">0x47</span><span class="p">],</span>
+<span class="w">  </span><span class="s1">'application/pdf'</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="mh">0x25</span><span class="p">,</span><span class="w"> </span><span class="mh">0x50</span><span class="p">,</span><span class="w"> </span><span class="mh">0x44</span><span class="p">,</span><span class="w"> </span><span class="mh">0x46</span><span class="p">]</span><span class="w">          </span><span class="c1">// "%PDF"</span>
+<span class="p">};</span>
+
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">hasValidSignature</span><span class="p">(</span><span class="nx">file</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">expected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">SIGNATURES</span><span class="p">[</span><span class="nx">file</span><span class="p">.</span><span class="nx">mimetype</span><span class="p">];</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">handle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">open</span><span class="p">(</span><span class="nx">file</span><span class="p">.</span><span class="nx">path</span><span class="p">,</span><span class="w"> </span><span class="s1">'r'</span><span class="p">);</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">buffer</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">handle</span><span class="p">.</span><span class="nx">read</span><span class="p">(</span><span class="nx">Buffer</span><span class="p">.</span><span class="nx">alloc</span><span class="p">(</span><span class="nx">expected</span><span class="p">.</span><span class="nx">length</span><span class="p">),</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="nx">expected</span><span class="p">.</span><span class="nx">length</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">expected</span><span class="p">.</span><span class="nx">every</span><span class="p">((</span><span class="kr">byte</span><span class="p">,</span><span class="w"> </span><span class="nx">i</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">buffer</span><span class="p">[</span><span class="nx">i</span><span class="p">]</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="kr">byte</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">finally</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="nx">handle</span><span class="p">.</span><span class="nx">close</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">express</span><span class="p">.</span><span class="k">static</span><span class="p">(</span><span class="s1">'public'</span><span class="p">));</span>
+<span class="c1">// Stored files can be opened from /uploads. Only JPG, PNG and PDF files are</span>
+<span class="c1">// accepted, and nosniff stops the browser from guessing a different type.</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="s1">'/uploads'</span><span class="p">,</span><span class="w"> </span><span class="nx">express</span><span class="p">.</span><span class="k">static</span><span class="p">(</span><span class="nx">UPLOAD_DIR</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">setHeaders</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">set</span><span class="p">(</span><span class="s1">'X-Content-Type-Options'</span><span class="p">,</span><span class="w"> </span><span class="s1">'nosniff'</span><span class="p">)</span>
+<span class="p">}));</span>
+
+<span class="c1">// ---------- POST /api/v1/upload : field name "documents" ----------</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s1">'/api/v1/upload'</span><span class="p">,</span><span class="w"> </span><span class="nx">upload</span><span class="p">.</span><span class="nx">array</span><span class="p">(</span><span class="s1">'documents'</span><span class="p">,</span><span class="w"> </span><span class="nx">MAX_FILES</span><span class="p">),</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">req</span><span class="p">.</span><span class="nx">files</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">files</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Please choose at least one file'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">f</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">files</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="k">await</span><span class="w"> </span><span class="nx">hasValidSignature</span><span class="p">(</span><span class="nx">f</span><span class="p">)))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">await</span><span class="w"> </span><span class="nb">Promise</span><span class="p">.</span><span class="nx">all</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">files</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">x</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">unlink</span><span class="p">(</span><span class="nx">x</span><span class="p">.</span><span class="nx">path</span><span class="p">)));</span><span class="w">   </span><span class="c1">// keep nothing from this request</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">f</span><span class="p">.</span><span class="nx">originalname</span><span class="si">}</span><span class="sb">: the file content is not a real </span><span class="si">${</span><span class="nx">f</span><span class="p">.</span><span class="nx">mimetype</span><span class="si">}</span><span class="sb"> file`</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">saved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">files</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">f</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">({</span>
+<span class="w">    </span><span class="nx">originalName</span><span class="o">:</span><span class="w"> </span><span class="nx">f</span><span class="p">.</span><span class="nx">originalname</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">savedAs</span><span class="o">:</span><span class="w"> </span><span class="nx">f</span><span class="p">.</span><span class="nx">filename</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="nx">f</span><span class="p">.</span><span class="nx">mimetype</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">sizeKB</span><span class="o">:</span><span class="w"> </span><span class="nb">Number</span><span class="p">((</span><span class="nx">f</span><span class="p">.</span><span class="nx">size</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1024</span><span class="p">).</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">1</span><span class="p">)),</span>
+<span class="w">    </span><span class="nx">url</span><span class="o">:</span><span class="w"> </span><span class="sb">`/uploads/</span><span class="si">${</span><span class="nx">f</span><span class="p">.</span><span class="nx">filename</span><span class="si">}</span><span class="sb">`</span>
+<span class="w">  </span><span class="p">}));</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`Saved </span><span class="si">${</span><span class="nx">saved</span><span class="p">.</span><span class="nx">length</span><span class="si">}</span><span class="sb"> file(s):`</span><span class="p">,</span><span class="w"> </span><span class="nx">saved</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">f</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">f</span><span class="p">.</span><span class="nx">savedAs</span><span class="p">).</span><span class="nx">join</span><span class="p">(</span><span class="s1">', '</span><span class="p">));</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">201</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">message</span><span class="o">:</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">saved</span><span class="p">.</span><span class="nx">length</span><span class="si">}</span><span class="sb"> file(s) uploaded`</span><span class="p">,</span><span class="w"> </span><span class="nx">files</span><span class="o">:</span><span class="w"> </span><span class="nx">saved</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="c1">// ---------- GET /api/v1/files : list stored files ----------</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'/api/v1/files'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">await</span><span class="w"> </span><span class="nx">readdir</span><span class="p">(</span><span class="nx">UPLOAD_DIR</span><span class="p">)).</span><span class="nx">filter</span><span class="p">((</span><span class="nx">n</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="o">!</span><span class="nx">n</span><span class="p">.</span><span class="nx">startsWith</span><span class="p">(</span><span class="s1">'.'</span><span class="p">));</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nb">Promise</span><span class="p">.</span><span class="nx">all</span><span class="p">(</span><span class="nx">names</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">name</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="kd">const</span><span class="w"> </span><span class="nx">info</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">stat</span><span class="p">(</span><span class="nx">path</span><span class="p">.</span><span class="nx">join</span><span class="p">(</span><span class="nx">UPLOAD_DIR</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="p">));</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">sizeKB</span><span class="o">:</span><span class="w"> </span><span class="nb">Number</span><span class="p">((</span><span class="nx">info</span><span class="p">.</span><span class="nx">size</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1024</span><span class="p">).</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">1</span><span class="p">)),</span><span class="w"> </span><span class="nx">url</span><span class="o">:</span><span class="w"> </span><span class="sb">`/uploads/</span><span class="si">${</span><span class="nx">name</span><span class="si">}</span><span class="sb">`</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="p">}));</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">files</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">next</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">});</span>
+
+<span class="c1">// ---------- Errors from Multer and from fileFilter ----------</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">((</span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="w"> </span><span class="ow">instanceof</span><span class="w"> </span><span class="nx">multer</span><span class="p">.</span><span class="nx">MulterError</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">messages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">LIMIT_FILE_SIZE</span><span class="o">:</span><span class="w"> </span><span class="sb">`Each file must be at most </span><span class="si">${</span><span class="nx">MAX_SIZE</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1024</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1024</span><span class="si">}</span><span class="sb"> MB`</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">LIMIT_FILE_COUNT</span><span class="o">:</span><span class="w"> </span><span class="sb">`You can upload at most </span><span class="si">${</span><span class="nx">MAX_FILES</span><span class="si">}</span><span class="sb"> files at a time`</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">LIMIT_UNEXPECTED_FILE</span><span class="o">:</span><span class="w"> </span><span class="s1">'Unexpected file field'</span>
+<span class="w">    </span><span class="p">};</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="nx">messages</span><span class="p">[</span><span class="nx">err</span><span class="p">.</span><span class="nx">code</span><span class="p">]</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">message</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">.</span><span class="nx">code</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'INVALID_TYPE'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">message</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">500</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Upload failed'</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">listen</span><span class="p">(</span><span class="nx">PORT</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`Upload server running at http://localhost:</span><span class="si">${</span><span class="nx">PORT</span><span class="si">}</span><span class="sb">`</span><span class="p">));</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">public/index.html</span><span class="code-actions"><a class="btn-sm" href="../code/file-upload/public/index.html" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="p">&lt;</span><span class="nt">html</span> <span class="na">lang</span><span class="o">=</span><span class="s">"en"</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"UTF-8"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">name</span><span class="o">=</span><span class="s">"viewport"</span> <span class="na">content</span><span class="o">=</span><span class="s">"width=device-width, initial-scale=1"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span>Upload Documents – Student Portal<span class="p">&lt;/</span><span class="nt">title</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"style.css"</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">main</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>Upload Admission Documents<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">form</span> <span class="na">id</span><span class="o">=</span><span class="s">"upload-form"</span> <span class="na">class</span><span class="o">=</span><span class="s">"panel"</span> <span class="na">novalidate</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">"documents"</span><span class="p">&gt;</span>Choose up to 3 files (JPG, PNG or PDF, at most 2 MB each)<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+      <span class="cm">&lt;!-- accept only filters the file dialog; it is not a security check --&gt;</span>
+      <span class="p">&lt;</span><span class="nt">input</span> <span class="na">id</span><span class="o">=</span><span class="s">"documents"</span> <span class="na">name</span><span class="o">=</span><span class="s">"documents"</span> <span class="na">type</span><span class="o">=</span><span class="s">"file"</span> <span class="na">multiple</span>
+             <span class="na">accept</span><span class="o">=</span><span class="s">".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"</span>
+             <span class="na">aria-describedby</span><span class="o">=</span><span class="s">"file-errors"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">ul</span> <span class="na">id</span><span class="o">=</span><span class="s">"file-errors"</span> <span class="na">class</span><span class="o">=</span><span class="s">"errors"</span> <span class="na">aria-live</span><span class="o">=</span><span class="s">"polite"</span><span class="p">&gt;&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">ul</span> <span class="na">id</span><span class="o">=</span><span class="s">"preview"</span> <span class="na">class</span><span class="o">=</span><span class="s">"preview"</span><span class="p">&gt;&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+
+      <span class="p">&lt;</span><span class="nt">progress</span> <span class="na">id</span><span class="o">=</span><span class="s">"progress"</span> <span class="na">max</span><span class="o">=</span><span class="s">"100"</span> <span class="na">value</span><span class="o">=</span><span class="s">"0"</span> <span class="na">hidden</span><span class="p">&gt;&lt;/</span><span class="nt">progress</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"submit"</span> <span class="na">id</span><span class="o">=</span><span class="s">"upload-btn"</span> <span class="na">disabled</span><span class="p">&gt;</span>Upload<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">form</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">p</span> <span class="na">id</span><span class="o">=</span><span class="s">"result"</span> <span class="na">role</span><span class="o">=</span><span class="s">"status"</span><span class="p">&gt;&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+
+    <span class="p">&lt;</span><span class="nt">section</span> <span class="na">class</span><span class="o">=</span><span class="s">"panel"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span>Files on the Server<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">ul</span> <span class="na">id</span><span class="o">=</span><span class="s">"server-files"</span><span class="p">&gt;&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">main</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">script</span> <span class="na">src</span><span class="o">=</span><span class="s">"upload.js"</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">public/upload.js</span><span class="code-actions"><a class="btn-sm" href="../code/file-upload/public/upload.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: public/upload.js</span>
+<span class="c1">// Front-end validation, image previews and an upload progress bar.</span>
+<span class="c1">// These checks give quick feedback; the server checks everything again.</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">MAX_SIZE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1024</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1024</span><span class="p">;</span><span class="w">     </span><span class="c1">// must match the server</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">MAX_FILES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">3</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">ALLOWED_TYPES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s1">'image/jpeg'</span><span class="p">,</span><span class="w"> </span><span class="s1">'image/png'</span><span class="p">,</span><span class="w"> </span><span class="s1">'application/pdf'</span><span class="p">];</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">ALLOWED_EXT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s1">'jpg'</span><span class="p">,</span><span class="w"> </span><span class="s1">'jpeg'</span><span class="p">,</span><span class="w"> </span><span class="s1">'png'</span><span class="p">,</span><span class="w"> </span><span class="s1">'pdf'</span><span class="p">];</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">input</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#documents'</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">errorsList</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#file-errors'</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">preview</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#preview'</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">button</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#upload-btn'</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">progress</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#progress'</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#result'</span><span class="p">);</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">validate</span><span class="p">(</span><span class="nx">files</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">errors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[];</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">files</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="nx">errors</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="s1">'Please choose at least one file.'</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">files</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">MAX_FILES</span><span class="p">)</span><span class="w"> </span><span class="nx">errors</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="sb">`Choose at most </span><span class="si">${</span><span class="nx">MAX_FILES</span><span class="si">}</span><span class="sb"> files.`</span><span class="p">);</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">file</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">files</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">ext</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">file</span><span class="p">.</span><span class="nx">name</span><span class="p">.</span><span class="nx">split</span><span class="p">(</span><span class="s1">'.'</span><span class="p">).</span><span class="nx">pop</span><span class="p">().</span><span class="nx">toLowerCase</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">ALLOWED_TYPES</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">file</span><span class="p">.</span><span class="nx">type</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="nx">ALLOWED_EXT</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">ext</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">errors</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="sb">`</span><span class="si">${</span><span class="nx">file</span><span class="p">.</span><span class="nx">name</span><span class="si">}</span><span class="sb">: only JPG, PNG and PDF files are allowed.`</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">file</span><span class="p">.</span><span class="nx">size</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">MAX_SIZE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">errors</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="sb">`</span><span class="si">${</span><span class="nx">file</span><span class="p">.</span><span class="nx">name</span><span class="si">}</span><span class="sb">: </span><span class="si">${</span><span class="p">(</span><span class="nx">file</span><span class="p">.</span><span class="nx">size</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1024</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1024</span><span class="p">).</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">2</span><span class="p">)</span><span class="si">}</span><span class="sb"> MB is larger than 2 MB.`</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">file</span><span class="p">.</span><span class="nx">size</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="nx">errors</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="sb">`</span><span class="si">${</span><span class="nx">file</span><span class="p">.</span><span class="nx">name</span><span class="si">}</span><span class="sb">: the file is empty.`</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">errors</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">showPreview</span><span class="p">(</span><span class="nx">files</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">preview</span><span class="p">.</span><span class="nx">replaceChildren</span><span class="p">(...[...</span><span class="nx">files</span><span class="p">].</span><span class="nx">map</span><span class="p">((</span><span class="nx">file</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s1">'li'</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">file</span><span class="p">.</span><span class="nx">type</span><span class="p">.</span><span class="nx">startsWith</span><span class="p">(</span><span class="s1">'image/'</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="kd">const</span><span class="w"> </span><span class="nx">img</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s1">'img'</span><span class="p">);</span>
+<span class="w">      </span><span class="nx">img</span><span class="p">.</span><span class="nx">src</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">URL</span><span class="p">.</span><span class="nx">createObjectURL</span><span class="p">(</span><span class="nx">file</span><span class="p">);</span><span class="w">            </span><span class="c1">// a temporary local address</span>
+<span class="w">      </span><span class="nx">img</span><span class="p">.</span><span class="nx">alt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`Preview of </span><span class="si">${</span><span class="nx">file</span><span class="p">.</span><span class="nx">name</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
+<span class="w">      </span><span class="nx">img</span><span class="p">.</span><span class="nx">onload</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">URL</span><span class="p">.</span><span class="nx">revokeObjectURL</span><span class="p">(</span><span class="nx">img</span><span class="p">.</span><span class="nx">src</span><span class="p">);</span>
+<span class="w">      </span><span class="nx">item</span><span class="p">.</span><span class="nx">append</span><span class="p">(</span><span class="nx">img</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">item</span><span class="p">.</span><span class="nx">append</span><span class="p">(</span><span class="sb">`</span><span class="si">${</span><span class="nx">file</span><span class="p">.</span><span class="nx">name</span><span class="si">}</span><span class="sb"> (</span><span class="si">${</span><span class="p">(</span><span class="nx">file</span><span class="p">.</span><span class="nx">size</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1024</span><span class="p">).</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">1</span><span class="p">)</span><span class="si">}</span><span class="sb"> KB)`</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">item</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}));</span>
+<span class="p">}</span>
+
+<span class="nx">input</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'change'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[...</span><span class="nx">input</span><span class="p">.</span><span class="nx">files</span><span class="p">];</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">errors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">validate</span><span class="p">(</span><span class="nx">files</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">errorsList</span><span class="p">.</span><span class="nx">replaceChildren</span><span class="p">(...</span><span class="nx">errors</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">li</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s1">'li'</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">li</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">e</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">li</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}));</span>
+<span class="w">  </span><span class="nx">input</span><span class="p">.</span><span class="nx">setAttribute</span><span class="p">(</span><span class="s1">'aria-invalid'</span><span class="p">,</span><span class="w"> </span><span class="nb">String</span><span class="p">(</span><span class="nx">errors</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0</span><span class="p">));</span>
+<span class="w">  </span><span class="nx">showPreview</span><span class="p">(</span><span class="nx">files</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">button</span><span class="p">.</span><span class="nx">disabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">errors</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">result</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">''</span><span class="p">;</span>
+<span class="p">});</span>
+
+<span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#upload-form'</span><span class="p">).</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'submit'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">event</span><span class="p">.</span><span class="nx">preventDefault</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[...</span><span class="nx">input</span><span class="p">.</span><span class="nx">files</span><span class="p">];</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">validate</span><span class="p">(</span><span class="nx">files</span><span class="p">).</span><span class="nx">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">formData</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">FormData</span><span class="p">();</span>
+<span class="w">  </span><span class="nx">files</span><span class="p">.</span><span class="nx">forEach</span><span class="p">((</span><span class="nx">file</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">formData</span><span class="p">.</span><span class="nx">append</span><span class="p">(</span><span class="s1">'documents'</span><span class="p">,</span><span class="w"> </span><span class="nx">file</span><span class="p">));</span><span class="w">   </span><span class="c1">// same field name as the server</span>
+
+<span class="w">  </span><span class="c1">// XMLHttpRequest is used because it reports upload progress</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">xhr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">XMLHttpRequest</span><span class="p">();</span>
+<span class="w">  </span><span class="nx">xhr</span><span class="p">.</span><span class="nx">open</span><span class="p">(</span><span class="s1">'POST'</span><span class="p">,</span><span class="w"> </span><span class="s1">'/api/v1/upload'</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">xhr</span><span class="p">.</span><span class="nx">upload</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'progress'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">e</span><span class="p">.</span><span class="nx">lengthComputable</span><span class="p">)</span><span class="w"> </span><span class="nx">progress</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">round</span><span class="p">((</span><span class="nx">e</span><span class="p">.</span><span class="nx">loaded</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">total</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">100</span><span class="p">);</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">xhr</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'load'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">progress</span><span class="p">.</span><span class="nx">hidden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">xhr</span><span class="p">.</span><span class="nx">responseText</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">result</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">xhr</span><span class="p">.</span><span class="nx">status</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">201</span>
+<span class="w">      </span><span class="o">?</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">data</span><span class="p">.</span><span class="nx">message</span><span class="si">}</span><span class="sb">: </span><span class="si">${</span><span class="nx">data</span><span class="p">.</span><span class="nx">files</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">f</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">f</span><span class="p">.</span><span class="nx">originalName</span><span class="p">).</span><span class="nx">join</span><span class="p">(</span><span class="s1">', '</span><span class="p">)</span><span class="si">}</span><span class="sb">`</span>
+<span class="w">      </span><span class="o">:</span><span class="w"> </span><span class="sb">`Error </span><span class="si">${</span><span class="nx">xhr</span><span class="p">.</span><span class="nx">status</span><span class="si">}</span><span class="sb">: </span><span class="si">${</span><span class="nx">data</span><span class="p">.</span><span class="nx">error</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">xhr</span><span class="p">.</span><span class="nx">status</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">201</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">event</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">reset</span><span class="p">();</span>
+<span class="w">      </span><span class="nx">preview</span><span class="p">.</span><span class="nx">replaceChildren</span><span class="p">();</span>
+<span class="w">      </span><span class="nx">button</span><span class="p">.</span><span class="nx">disabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">      </span><span class="nx">loadServerFiles</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">xhr</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'error'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">progress</span><span class="p">.</span><span class="nx">hidden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">result</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Network error: the server could not be reached.'</span><span class="p">;</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">progress</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">progress</span><span class="p">.</span><span class="nx">hidden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">xhr</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="nx">formData</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">loadServerFiles</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="s1">'/api/v1/files'</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#server-files'</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">files</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">list</span><span class="p">.</span><span class="nx">innerHTML</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'&lt;li&gt;No files uploaded yet.&lt;/li&gt;'</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nx">list</span><span class="p">.</span><span class="nx">replaceChildren</span><span class="p">(...</span><span class="nx">files</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">f</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">li</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s1">'li'</span><span class="p">);</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s1">'a'</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">a</span><span class="p">.</span><span class="nx">href</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">f</span><span class="p">.</span><span class="nx">url</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">a</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">f</span><span class="p">.</span><span class="nx">name</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">a</span><span class="p">.</span><span class="nx">target</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'_blank'</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">li</span><span class="p">.</span><span class="nx">append</span><span class="p">(</span><span class="nx">a</span><span class="p">,</span><span class="w"> </span><span class="sb">` (</span><span class="si">${</span><span class="nx">f</span><span class="p">.</span><span class="nx">sizeKB</span><span class="si">}</span><span class="sb"> KB)`</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">li</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}));</span>
+<span class="p">}</span>
+
+<span class="nx">loadServerFiles</span><span class="p">();</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">public/style.css</span><span class="code-actions"><a class="btn-sm" href="../code/file-upload/public/style.css" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c">/* File: public/style.css */</span>
+
+<span class="c">/* The hidden attribute must always win over display: flex/grid set below */</span>
+<span class="o">[</span><span class="nt">hidden</span><span class="o">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="w"> </span><span class="cp">!important</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">body</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-family</span><span class="p">:</span><span class="w"> </span><span class="n">system-ui</span><span class="p">,</span><span class="w"> </span><span class="s2">"Segoe UI"</span><span class="p">,</span><span class="w"> </span><span class="n">Roboto</span><span class="p">,</span><span class="w"> </span><span class="n">Arial</span><span class="p">,</span><span class="w"> </span><span class="kc">sans-serif</span><span class="p">;</span>
+<span class="w">  </span><span class="k">line-height</span><span class="p">:</span><span class="w"> </span><span class="mf">1.5</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#1f2933</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#f4f6f9</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">main</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">max-width</span><span class="p">:</span><span class="w"> </span><span class="mi">640</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="kc">auto</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">panel</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin-bottom</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="w">  </span><span class="k">box-shadow</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">1</span><span class="kt">px</span><span class="w"> </span><span class="mi">3</span><span class="kt">px</span><span class="w"> </span><span class="nb">rgba</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.12</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">panel</span><span class="w"> </span><span class="nt">h2</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin-top</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mf">1.1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">label</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">block</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin-bottom</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">600</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">input</span><span class="o">[</span><span class="nt">type</span><span class="o">=</span><span class="s2">"file"</span><span class="o">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">width</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="kt">%</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.75</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="kt">px</span><span class="w"> </span><span class="kc">dashed</span><span class="w"> </span><span class="mh">#9aa5b1</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.375</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">box-sizing</span><span class="p">:</span><span class="w"> </span><span class="kc">border-box</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font</span><span class="p">:</span><span class="w"> </span><span class="kc">inherit</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">errors</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding-left</span><span class="p">:</span><span class="w"> </span><span class="mf">1.25</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#b00020</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">preview</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="k">grid</span><span class="p">;</span>
+<span class="w">  </span><span class="k">grid-template-columns</span><span class="p">:</span><span class="w"> </span><span class="nf">repeat</span><span class="p">(</span><span class="kc">auto</span><span class="nv">-fill</span><span class="p">,</span><span class="w"> </span><span class="nf">minmax</span><span class="p">(</span><span class="mi">120</span><span class="kt">px</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="n">fr</span><span class="p">));</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">list-style</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">preview</span><span class="w"> </span><span class="nt">li</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#d9e2ec</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.375</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mf">0.8</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">word-break</span><span class="p">:</span><span class="w"> </span><span class="n">break-all</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">preview</span><span class="w"> </span><span class="nt">img</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">block</span><span class="p">;</span>
+<span class="w">  </span><span class="k">width</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="kt">%</span><span class="p">;</span>
+<span class="w">  </span><span class="k">height</span><span class="p">:</span><span class="w"> </span><span class="mi">80</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">  </span><span class="k">object-fit</span><span class="p">:</span><span class="w"> </span><span class="kc">cover</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin-bottom</span><span class="p">:</span><span class="w"> </span><span class="mf">0.25</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">progress</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">block</span><span class="p">;</span>
+<span class="w">  </span><span class="k">width</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="kt">%</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">button</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.375</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#1a4d8f</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font</span><span class="p">:</span><span class="w"> </span><span class="kc">inherit</span><span class="p">;</span>
+<span class="w">  </span><span class="k">cursor</span><span class="p">:</span><span class="w"> </span><span class="kc">pointer</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">button</span><span class="p">:</span><span class="nd">disabled</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#9aa5b1</span><span class="p">;</span>
+<span class="w">  </span><span class="k">cursor</span><span class="p">:</span><span class="w"> </span><span class="kc">not-allowed</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">#</span><span class="nn">result</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">600</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">.gitignore</span><span class="code-actions"><a class="btn-sm" href="../code/file-upload/.gitignore" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>node_modules/
+.env
+uploads/*
+!uploads/.gitkeep
+</code></pre></div>
+<h2 id="explanation-of-the-source-code">Explanation of the Source Code</h2>
+<p><strong><code>filename</code> callback.</strong> <code>path.extname()</code> takes only the extension of the original name, converted to lower case; the rest of the name is discarded. <code>crypto.randomBytes(6).toString('hex')</code> adds 12 random hexadecimal characters, so two files uploaded in the same millisecond still get different names, and names cannot be guessed. Path tricks such as <code>../</code> in the original name therefore have no effect.</p>
+<p><strong><code>fileFilter</code>.</strong> <code>ALLOWED</code> maps each MIME type to its allowed extensions. A file passes only if its declared type is allowed <strong>and</strong> its extension belongs to that type, so <code>notes.txt</code> (<code>text/plain</code>) and <code>photo.png</code> declared as <code>application/pdf</code> are both rejected. Calling <code>cb(err)</code> stops Multer and passes the error to the error handler.</p>
+<p><strong>Limits.</strong> When a file exceeds <code>fileSize</code>, Multer stops reading it, removes the partly written file, and raises <code>MulterError</code> with code <code>LIMIT_FILE_SIZE</code>. The test below confirms that no partial file remained in <code>uploads/</code>.</p>
+<p><strong>Magic-number check.</strong> <code>hasValidSignature()</code> opens the saved file, reads only its first 3 or 4 bytes and compares them with the expected signature. It runs after Multer has saved the files (Multer cannot see the content in <code>fileFilter</code>, which runs before the bytes arrive). If any file fails, <code>unlink</code> deletes <em>all</em> files of that request, so a partly accepted upload never remains.</p>
+<p><strong>Async route.</strong> The route handler is <code>async</code> because it awaits the signature checks; Express 5 passes any error thrown there to the error handler.</p>
+<p><strong>Serving files.</strong> <code>express.static(UPLOAD_DIR)</code> serves stored files at <code>/uploads/&lt;name&gt;</code>. Because only JPG, PNG and PDF can be stored, and <code>nosniff</code> stops the browser from guessing another type, an uploaded file cannot be turned into an executable page.</p>
+<p><strong>Front end.</strong> <code>file.type</code> comes from the operating system's file associations and can be empty or wrong, so the extension is also checked – and the server checks everything again. <code>XMLHttpRequest</code> is used instead of <code>fetch</code> because <code>fetch</code> does not report upload progress. The browser sets the <code>multipart/form-data</code> header and boundary automatically when a <code>FormData</code> object is sent; setting the header by hand would break the upload.</p>
+<h2 id="steps-to-execute-the-program">Steps to Execute the Program</h2>
+<ol>
+<li>Start the server:</li>
+</ol>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm install
+npm start
+</code></pre></div>
+<ol start="2">
+<li>Open <code>http://localhost:3000</code>. Choose a JPG, a file larger than 2 MB and a <code>.txt</code> file together: two messages appear and <strong>Upload</strong> stays disabled.</li>
+<li>Choose a JPG, a PNG and a PDF: previews appear and <strong>Upload</strong> is enabled. Click it: the progress bar fills and the message <em>3 file(s) uploaded: …</em> appears; the files are listed under <em>Files on the Server</em> and are in the <code>uploads</code> folder in VS Code's Explorer.</li>
+<li><strong>Bypass the browser checks</strong> to test the server – in Command Prompt, in a folder with test files:</li>
+</ol>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>curl -F documents=@photo.jpg -F documents=@marksheet.pdf http://localhost:3000/api/v1/upload
+curl -F documents=@big.pdf http://localhost:3000/api/v1/upload
+curl -F documents=@notes.txt http://localhost:3000/api/v1/upload
+<span class="k">copy</span> notes.txt fake.png
+curl -F <span class="s2">"documents=@fake.png;type=image/png"</span> http://localhost:3000/api/v1/upload
+</code></pre></div>
+<ol start="5">
+<li>In Postman: <strong>POST</strong> <code>http://localhost:3000/api/v1/upload</code>, <strong>Body &gt; form-data</strong>, key <code>documents</code> with type <strong>File</strong>, choose files, <strong>Send</strong>.</li>
+<li>Stop the server with <kbd>Ctrl</kbd>+<kbd>C</kbd>.</li>
+</ol>
+<h2 id="output">Output</h2>
+<p>The server was tested with <code>curl</code> using a 2.5 KB JPG, a 200 × 200 PNG, a minimal PDF, a 3 MB PDF and a text file. The generated part of each stored name is shown as <code>&lt;time&gt;-&lt;random&gt;</code>:</p>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Server-side validation (curl)</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>### 1. Two valid files (photo.jpg, marksheet.pdf)
+{"message":"2 file(s) uploaded","files":[{"originalName":"photo.jpg","savedAs":"&lt;time&gt;-&lt;random&gt;.jpg","type":"image/jpeg","sizeKB":2.5,"url":"/uploads/&lt;time&gt;-&lt;random&gt;.jpg"},{"originalName":"marksheet.pdf","savedAs":"&lt;time&gt;-&lt;random&gt;.pdf","type":"application/pdf","sizeKB":0,"url":"/uploads/&lt;time&gt;-&lt;random&gt;.pdf"}]}  [201]
+### 2. File larger than 2 MB (big.pdf, 3 MB)
+{"error":"Each file must be at most 2 MB"}  [400]
+### 3. Wrong type (notes.txt)
+{"error":"notes.txt: only JPG, PNG and PDF files are allowed"}  [400]
+### 4. Text file renamed to fake.png and sent as image/png
+{"error":"fake.png: the file content is not a real image/png file"}  [400]
+### 5. Four files
+{"error":"You can upload at most 3 files at a time"}  [400]
+### 6. No file
+{"error":"Please choose at least one file"}  [400]
+### 7. Wrong field name
+{"error":"Unexpected file field"}  [400]
+### 8. List files
+[{"name":"&lt;time&gt;-&lt;random&gt;.jpg","sizeKB":2.5,"url":"/uploads/&lt;time&gt;-&lt;random&gt;.jpg"},{"name":"&lt;time&gt;-&lt;random&gt;.pdf","sizeKB":0,"url":"/uploads/&lt;time&gt;-&lt;random&gt;.pdf"}]
+</code></pre></div></div>
+<p>After these eight requests the <code>uploads</code> folder contained exactly the two accepted files – nothing from the rejected requests:</p>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Contents of uploads/ after the tests</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>1796541373794-3f94170309a4.jpg
+1796541373796-5f28c6049c74.pdf
+</code></pre></div></div>
+<p>(The PDF shows <code>sizeKB: 0</code> because the test PDF is only 45 bytes, which rounds to 0.0 KB.)</p>
+<figure class="fig" id="fig-prc-19-001"><a href="../assets/images/practicals/prc-19-001.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-19-001.png" alt="Front-End Validation of Wrong Files" loading="lazy"></a><figcaption><strong>Figure PRC-19-001:</strong> Front-End Validation of Wrong Files <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig" id="fig-prc-19-002"><a href="../assets/images/practicals/prc-19-002.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-19-002.png" alt="Previews of Three Valid Files" loading="lazy"></a><figcaption><strong>Figure PRC-19-002:</strong> Previews of Three Valid Files <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig" id="fig-prc-19-003"><a href="../assets/images/practicals/prc-19-003.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-19-003.png" alt="Upload Completed and Files Listed from the Server" loading="lazy"></a><figcaption><strong>Figure PRC-19-003:</strong> Upload Completed and Files Listed from the Server <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-19-004"><div class="ph" role="img" aria-label="Screenshot placeholder: Uploaded Files in the uploads Folder (VS Code Explorer)"><span class="ph-id">PRC-19-004</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">VS Code Explorer with the uploads folder expanded, showing the stored files with names such as 1796541373794-3f94170309a4.jpg, and the server terminal showing Saved 3 file(s): ….</span></div><figcaption><strong>Figure PRC-19-004:</strong> Uploaded Files in the uploads Folder (VS Code Explorer)</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-19-005"><div class="ph" role="img" aria-label="Screenshot placeholder: Uploading with Postman form-data"><span class="ph-id">PRC-19-005</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Postman with POST http://localhost:3000/api/v1/upload, the Body tab set to form-data, key documents of type File with two files selected, and the response 201 Created with the JSON list of saved files.</span></div><figcaption><strong>Figure PRC-19-005:</strong> Uploading with Postman form-data</figcaption></figure>
+<h2 id="testing-and-verification">Testing and Verification</h2>
+<p>The verified outputs above cover every rule: valid files (201), size limit, type filter, disguised file (magic number), file count, missing file and wrong field name (all 400), and the absence of leftovers in <code>uploads/</code>. In addition, check in the browser that the progress bar appears for a 1–2 MB file when the Network panel is throttled to <em>Fast 4G</em>.</p>
+<h2 id="common-errors-and-troubleshooting">Common Errors and Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Unexpected file field</em></td>
+<td>The field name in <code>FormData</code>/Postman differs from <code>upload.array('documents')</code></td>
+<td>Use the name <code>documents</code> everywhere.</td>
+</tr>
+<tr>
+<td><code>req.files</code> is <code>undefined</code></td>
+<td>Request not sent as <code>multipart/form-data</code>, or Multer middleware missing</td>
+<td>Send <code>FormData</code>; do not set <code>Content-Type</code> by hand; add <code>upload.array(...)</code> to the route.</td>
+</tr>
+<tr>
+<td><em>ENOENT: no such file or directory, open '…uploads/…'</em></td>
+<td>Upload folder missing</td>
+<td><code>mkdirSync(UPLOAD_DIR, { recursive: true })</code> (already in the code), or create <code>uploads</code>.</td>
+</tr>
+<tr>
+<td>Every PNG is rejected as "not a real image/png file"</td>
+<td>The test file is not really a PNG (renamed from another format)</td>
+<td>Save the image as PNG in an image editor.</td>
+</tr>
+<tr>
+<td>Progress bar jumps from 0 to 100</td>
+<td>Local uploads are very fast</td>
+<td>Throttle the network in DevTools to see progress.</td>
+</tr>
+<tr>
+<td><code>fetch</code> used and no progress events</td>
+<td><code>fetch</code> has no upload progress</td>
+<td>Use <code>XMLHttpRequest</code> as in the code.</td>
+</tr>
+<tr>
+<td>Files with the same name overwrite each other</td>
+<td>Original names used for storage</td>
+<td>Keep the generated unique names.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<p>A file-upload feature was implemented with two layers of validation. The browser checked the number, type, extension and size of the chosen files, previewed images and showed upload progress. The Express server, using Multer, enforced type, size and count limits, verified each file's magic number, stored accepted files under unique generated names, removed every file of a rejected request, and returned clear error messages. All eight test cases produced the expected responses.</p>
+<h2 id="viva-voce-questions-with-answers">Viva-Voce Questions with Answers</h2>
+<details class="qa"><summary>1. What is multipart/form-data?</summary><div class="qa-body"><p>A request body format in which each form field or file is sent as a separate part, divided by a boundary string, with its own headers. It is required for uploading files.</p></div></details>
+<details class="qa"><summary>2. What is Multer?</summary><div class="qa-body"><p>An Express middleware that parses <code>multipart/form-data</code> requests, stores the uploaded files (on disk or in memory) and provides their details in <code>req.file</code>/<code>req.files</code>.</p></div></details>
+<details class="qa"><summary>3. Difference between upload.single(), upload.array() and upload.fields()?</summary><div class="qa-body"><p><code>single('f')</code> accepts one file in field <code>f</code> (<code>req.file</code>); <code>array('f', n)</code> accepts up to <code>n</code> files in field <code>f</code> (<code>req.files</code> array); <code>fields([...])</code> accepts files in several named fields.</p></div></details>
+<details class="qa"><summary>4. Why is front-end validation not enough?</summary><div class="qa-body"><p>It can be bypassed with DevTools, Postman or curl. The server must validate every file again.</p></div></details>
+<details class="qa"><summary>5. Why should the original file name not be used for storage?</summary><div class="qa-body"><p>It may contain path characters (<code>../</code>), dangerous or very long names, and can collide with other files. A generated unique name is safe.</p></div></details>
+<details class="qa"><summary>6. What is a magic number and why is it checked?</summary><div class="qa-body"><p>The fixed bytes at the beginning of a file that identify its real format (e.g. <code>%PDF</code> for PDF). Checking it detects files whose extension or declared type has been falsified.</p></div></details>
+<details class="qa"><summary>7. Why is XMLHttpRequest used for uploading here?</summary><div class="qa-body"><p>Its <code>upload</code> object fires <code>progress</code> events, which show how much of the file has been sent; <code>fetch</code> does not provide upload progress.</p></div></details>
+<details class="qa"><summary>8. What does the accept attribute do?</summary><div class="qa-body"><p>It suggests to the browser which file types to show in the file dialog; the user can still choose other files, so it is not a security measure.</p></div></details>
+<details class="qa"><summary>9. What happens when a file exceeds the size limit in Multer?</summary><div class="qa-body"><p>Multer stops receiving it, removes the partial file, and raises a <code>MulterError</code> with code <code>LIMIT_FILE_SIZE</code>, which the error handler turns into a 400 response.</p></div></details>
+<details class="qa"><summary>10. What is URL.createObjectURL()?</summary><div class="qa-body"><p>It creates a temporary <code>blob:</code> address for a local <code>File</code> or <code>Blob</code>, so it can be shown in an <code>&lt;img&gt;</code> before uploading; <code>URL.revokeObjectURL()</code> releases it.</p></div></details>
+<h2 id="additional-practice-tasks">Additional Practice Tasks</h2>
+<ol>
+<li>Add drag-and-drop: let users drop files on a highlighted area (<code>dragover</code> and <code>drop</code> events) in addition to the file input.</li>
+<li>Store the details of each upload (original name, stored name, size, time, student roll number) in MongoDB (Practical 13).</li>
+<li>Protect the upload route with the JWT middleware of Practical 14 and store files in a separate folder per student.</li>
+<li>Resize uploaded photographs to at most 800 px wide with the <code>sharp</code> package (Program 7.4).</li>
+</ol>
+<h2 id="downloadable-source-code">Downloadable Source Code</h2>
+<p>Download <code>file-upload.zip</code> with the button at the top of the page, then run <code>npm install</code> and <code>npm start</code>.</p>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="mongodb-indexing.html"><span>Previous</span>Practical 18</a><span></span></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Companion website to the textbook <em>Advanced Web Development</em> by Dr. Puneet Kumar.</p>
+  <p><a href="../index.html">Home</a> · <a href="../installations/index.html">Installation guides</a> · <a href="../practicals/index.html">Laboratory exercises</a> · <a href="#content">Back to top</a></p>
+</footer>
+<script src="../assets/js/site.js?v=3" defer></script>
+</body>
+</html>

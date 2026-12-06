@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RESTful API with CRUD Operations – Advanced Web Development Companion</title>
+<meta name="description" content="Build a RESTful API with CRUD operations using Express.js.">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AWD</span><span>Practical Companion</span></a>
+  <nav aria-label="Main" class="topnav">
+    <a href="../installations/index.html">Installations</a>
+    <a href="../practicals/index.html">Practicals</a>
+    <a href="../index.html#search" class="search-link">Search</a>
+  </nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 12</span></nav>
+<div class="layout">
+  <main id="content" tabindex="-1">
+    <p class="kicker">Practical 12 · 11 of 18 prescribed exercises</p><h1>RESTful API with CRUD Operations</h1>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <div class="statement"><p class="label">Prescribed exercise</p><p>Build a RESTful API with CRUD operations using Express.js.</p><p class="book-ref"><strong>In the book:</strong> Programs 5.12–5.18 (Chapter 5)</p><div class="actions"><a class="btn" href="../downloads/rest-api-crud.zip" download>Download source code (ZIP, 7 KB)</a><span class="chip">Runs on your computer (needs Node.js)</span></div></div><h2 id="aim">Aim</h2>
+<p>To build the <strong>Student API</strong> – a RESTful API with full <strong>CRUD operations</strong> (Create, Read, Update, Delete) using Express.js – with resource-based endpoints, validation of incoming data, meaningful HTTP status codes and a consistent error format, and to test every endpoint with Postman.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<ol>
+<li>Apply REST principles: resources, URIs, HTTP methods, statelessness and JSON representations.</li>
+<li>Map CRUD operations to <code>POST</code>, <code>GET</code>, <code>PUT</code>, <code>PATCH</code> and <code>DELETE</code>.</li>
+<li>Organise an API into an application module, a router, a data module and a validation module.</li>
+<li>Validate input, allow only known fields and detect duplicates.</li>
+<li>Return correct status codes (200, 201, 204, 400, 404, 409, 413, 500) and the <code>Location</code> header.</li>
+<li>Test an API with a Postman collection containing automated tests.</li>
+</ol>
+<h2 id="software-and-tools-required">Software and Tools Required</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js 26 LTS with npm</td>
+<td>Running the API</td>
+<td><a href="../installations/nodejs.html">Install</a></td>
+</tr>
+<tr>
+<td>VS Code</td>
+<td>Editing</td>
+<td><a href="../installations/vscode.html">Install</a></td>
+</tr>
+<tr>
+<td>Postman</td>
+<td>Sending requests; running the collection</td>
+<td><a href="../installations/postman.html">Install</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Practical 11 (Express basics).</li>
+<li>Sections 5.6–5.9 of the book (RESTful APIs, endpoint design, CRUD, testing with Postman), Programs 5.12–5.18. The code of this practical is the book's Student API, assembled into a complete project.</li>
+</ul>
+<h2 id="conceptual-background">Conceptual Background</h2>
+<p><strong>REST</strong> (Representational State Transfer) is a style for designing web APIs around <strong>resources</strong> – things such as students – each identified by a <strong>URI</strong> and manipulated with standard HTTP methods. The server keeps no client session between requests (<em>stateless</em>); each request carries everything needed to process it. Data is exchanged as <strong>JSON</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Success response</th>
+<th>Typical errors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create</td>
+<td><code>POST</code></td>
+<td><code>/api/v1/students</code></td>
+<td>201 + new student + <code>Location</code> header</td>
+<td>400 invalid data; 409 duplicate roll number</td>
+</tr>
+<tr>
+<td>Read all</td>
+<td><code>GET</code></td>
+<td><code>/api/v1/students</code> (optional <code>?course=BCA</code>)</td>
+<td>200 + array</td>
+<td>400 unknown course</td>
+</tr>
+<tr>
+<td>Read one</td>
+<td><code>GET</code></td>
+<td><code>/api/v1/students/:id</code></td>
+<td>200 + student</td>
+<td>400 invalid ID; 404 not found</td>
+</tr>
+<tr>
+<td>Replace</td>
+<td><code>PUT</code></td>
+<td><code>/api/v1/students/:id</code></td>
+<td>200 + updated student</td>
+<td>400; 404; 409</td>
+</tr>
+<tr>
+<td>Update part</td>
+<td><code>PATCH</code></td>
+<td><code>/api/v1/students/:id</code></td>
+<td>200 + updated student</td>
+<td>400; 404; 409</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td><code>DELETE</code></td>
+<td><code>/api/v1/students/:id</code></td>
+<td>204, no body</td>
+<td>400; 404</td>
+</tr>
+</tbody>
+</table>
+<p><strong>PUT versus PATCH.</strong> <code>PUT</code> <em>replaces</em> the whole resource, so every field must be sent; <code>PATCH</code> changes only the fields that are sent.</p>
+<p><strong>Idempotency.</strong> <code>GET</code>, <code>PUT</code> and <code>DELETE</code> are idempotent: repeating the same request leaves the server in the same state (deleting student 5 twice still means student 5 is gone; the second call answers 404). <code>POST</code> is not idempotent: repeating it creates another student, or here a 409 conflict.</p>
+<p><strong>Versioning.</strong> The <code>/v1/</code> in the path lets a future, incompatible version (<code>/v2/</code>) run beside the old one.</p>
+<p><strong>Layered structure.</strong> The book divides the API into modules, each with one responsibility:</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>server.js</code></td>
+<td>Starts the HTTP server on a port</td>
+</tr>
+<tr>
+<td><code>app.js</code></td>
+<td>Creates the Express app, body parsing, mounts routers, 404 and error handling</td>
+</tr>
+<tr>
+<td><code>routes/students.js</code></td>
+<td>HTTP layer: reads the request, calls validation and the store, sends the response</td>
+</tr>
+<tr>
+<td><code>validation/student.js</code></td>
+<td>Rules for valid student data; picks allowed fields</td>
+</tr>
+<tr>
+<td><code>data/studentStore.js</code></td>
+<td>Data access: stores and finds students (an in-memory array here; MySQL, PostgreSQL or MongoDB in Chapter 6)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="problem-statement">Problem Statement</h2>
+<p>Implement the Student API of Chapter 5 with the endpoints in the table above. A student has <code>id</code> (assigned by the server), <code>rollNo</code> (3–4 capital letters followed by 4 digits, unique), <code>name</code> (2–60 characters), <code>course</code> (<code>BCA</code>, <code>B.Sc.</code> or <code>B.Com</code>), <code>semester</code> (whole number 1–6) and <code>email</code>. All errors must be JSON objects with an <code>error</code> message (and <code>details</code> for validation errors). Request bodies larger than 10 KB and invalid JSON must be rejected. Provide a Postman collection that tests all endpoints.</p>
+<h2 id="project-folder-structure">Project Folder Structure</h2>
+<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-12-rest-api-crud/
+├── package.json
+├── .env.example                          PORT=3000 (copy to .env)
+├── .gitignore
+├── server.js                             Program 5.14 (server part)
+├── app.js                                Program 5.14 (application part)
+├── routes/
+│   └── students.js                       Programs 5.15–5.18
+├── validation/
+│   └── student.js                        Program 5.12
+├── data/
+│   └── studentStore.js                   Program 5.13
+└── student-api.postman_collection.json   12 requests with tests
+</code></pre></div>
+<h2 id="project-setup">Project Setup</h2>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">md</span> C:\awd\practical-12-rest-api-crud
+<span class="k">cd</span> C:\awd\practical-12-rest-api-crud
+npm init -y
+npm install express
+<span class="k">md</span> routes validation data
+code .
+</code></pre></div>
+<p>Add <code>"type": "module"</code> and the scripts to <code>package.json</code>, create the files, and copy <code>.env.example</code> to <code>.env</code>:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">copy</span> .env.example .env
+</code></pre></div>
+<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version range</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>express</code></td>
+<td>^5.3</td>
+<td>Web framework (routing, JSON parsing)</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>dev</code> script uses <code>node --watch --env-file=.env</code>, both built into Node.js, to restart on changes and to load <code>.env</code>.</p>
+<h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
+<ol>
+<li><strong>Validation module</strong> (<code>validation/student.js</code>): export <code>COURSES</code>, <code>validateStudent(data, { partial })</code> returning an array of messages, and <code>pickStudentFields(data)</code> that keeps only the five allowed fields and trims strings.</li>
+<li><strong>Data module</strong> (<code>data/studentStore.js</code>): an array of four students and the functions <code>findAll</code>, <code>findById</code>, <code>isRollNoTaken</code>, <code>create</code>, <code>update</code>, <code>remove</code>.</li>
+<li><strong>Router</strong> (<code>routes/students.js</code>): a helper <code>getStudentOr404()</code> that validates the ID and finds the student; then the POST, GET (list and one), PUT/PATCH (sharing <code>updateStudent()</code>) and DELETE handlers.</li>
+<li><strong>Application</strong> (<code>app.js</code>): <code>express.json({ limit: '10kb' })</code>, mount the router at <code>/api/v1/students</code>, add the 404 handler and the error handler that converts body-parsing errors into 400 and 413.</li>
+<li><strong>Server</strong> (<code>server.js</code>): import the app and listen on <code>PORT</code>.</li>
+<li><strong>Test</strong> with Postman: import the collection and run it.</li>
+</ol>
+<h2 id="complete-source-code">Complete Source Code</h2>
+<div class="code code"><div class="code-head"><span class="code-name">package.json</span><span class="code-actions"><a class="btn-sm" href="../code/rest-api-crud/package.json" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"student-api"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0.0"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"RESTful Student API with CRUD operations (Express 5)"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"module"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"main"</span><span class="p">:</span><span class="w"> </span><span class="s2">"server.js"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"scripts"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"start"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node server.js"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"dev"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --watch --env-file=.env server.js"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"dependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"express"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^5.3.0"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">.env.example</span><span class="code-actions"><a class="btn-sm" href="../code/rest-api-crud/.env.example" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1"># File: .env.example (copy to .env and change the values if needed)</span>
+<span class="nv">PORT</span><span class="o">=</span><span class="m">3000</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">server.js</span><span class="code-actions"><a class="btn-sm" href="../code/rest-api-crud/server.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: server.js</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./app.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">PORT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">PORT</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">3000</span><span class="p">;</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">listen</span><span class="p">(</span><span class="nx">PORT</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`Student API on port </span><span class="si">${</span><span class="nx">PORT</span><span class="si">}</span><span class="sb">`</span><span class="p">));</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">app.js</span><span class="code-actions"><a class="btn-sm" href="../code/rest-api-crud/app.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: app.js</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">express</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'express'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">studentsRouter</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./routes/students.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">express</span><span class="p">();</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">express</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">limit</span><span class="o">:</span><span class="w"> </span><span class="s1">'10kb'</span><span class="w"> </span><span class="p">}));</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="s1">'/api/v1/students'</span><span class="p">,</span><span class="w"> </span><span class="nx">studentsRouter</span><span class="p">);</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">((</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">404</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Route not found'</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">((</span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">.</span><span class="nx">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'entity.parse.failed'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Request body is not valid JSON'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">.</span><span class="nx">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'entity.too.large'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">413</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Request body is too large'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">500</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Internal server error'</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">app</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">routes/students.js</span><span class="code-actions"><a class="btn-sm" href="../code/rest-api-crud/routes/students.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: routes/students.js</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Router</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'express'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="nx">store</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'../data/studentStore.js'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">validateStudent</span><span class="p">,</span><span class="w"> </span><span class="nx">pickStudentFields</span><span class="p">,</span><span class="w"> </span><span class="nx">COURSES</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="kr">from</span><span class="w"> </span><span class="s1">'../validation/student.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">router</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">Router</span><span class="p">();</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">getStudentOr404</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">params</span><span class="p">.</span><span class="nx">id</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nb">Number</span><span class="p">.</span><span class="nx">isInteger</span><span class="p">(</span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">id</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'ID must be a positive whole number'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">student</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">store</span><span class="p">.</span><span class="nx">findById</span><span class="p">(</span><span class="nx">id</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">student</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">404</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="sb">`Student </span><span class="si">${</span><span class="nx">id</span><span class="si">}</span><span class="sb"> not found`</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">student</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nx">router</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s1">'/'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">pickStudentFields</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">body</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="p">{});</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">errors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">validateStudent</span><span class="p">(</span><span class="nx">data</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">errors</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">)</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Validation failed'</span><span class="p">,</span><span class="w"> </span><span class="nx">details</span><span class="o">:</span><span class="w"> </span><span class="nx">errors</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">store</span><span class="p">.</span><span class="nx">isRollNoTaken</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">rollNo</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">409</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Roll number already exists'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">student</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">store</span><span class="p">.</span><span class="nx">create</span><span class="p">(</span><span class="nx">data</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">location</span><span class="p">(</span><span class="sb">`/api/v1/students/</span><span class="si">${</span><span class="nx">student</span><span class="p">.</span><span class="nx">id</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">201</span><span class="p">).</span><span class="nx">json</span><span class="p">(</span><span class="nx">student</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="nx">router</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'/'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">course</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">query</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">course</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="kc">undefined</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="nx">COURSES</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">course</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">)</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="sb">`course must be one of </span><span class="si">${</span><span class="nx">COURSES</span><span class="p">.</span><span class="nx">join</span><span class="p">(</span><span class="s1">', '</span><span class="p">)</span><span class="si">}</span><span class="sb">`</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">store</span><span class="p">.</span><span class="nx">findAll</span><span class="p">(</span><span class="nx">course</span><span class="p">));</span>
+<span class="p">});</span>
+
+<span class="nx">router</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'/:id'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">student</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">getStudentOr404</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">student</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">student</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">});</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">updateStudent</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">partial</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">student</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">getStudentOr404</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">student</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">pickStudentFields</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">body</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="p">{});</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">errors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">validateStudent</span><span class="p">(</span><span class="nx">data</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">partial</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">partial</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">Object</span><span class="p">.</span><span class="nx">keys</span><span class="p">(</span><span class="nx">data</span><span class="p">).</span><span class="nx">length</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">errors</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="s1">'at least one field must be supplied'</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">errors</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">)</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Validation failed'</span><span class="p">,</span><span class="w"> </span><span class="nx">details</span><span class="o">:</span><span class="w"> </span><span class="nx">errors</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">rollNo</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">store</span><span class="p">.</span><span class="nx">isRollNoTaken</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">rollNo</span><span class="p">,</span><span class="w"> </span><span class="nx">student</span><span class="p">.</span><span class="nx">id</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">409</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Roll number already exists'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">store</span><span class="p">.</span><span class="nx">update</span><span class="p">(</span><span class="nx">student</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">data</span><span class="p">));</span>
+<span class="p">}</span>
+
+<span class="nx">router</span><span class="p">.</span><span class="nx">put</span><span class="p">(</span><span class="s1">'/:id'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">updateStudent</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="kc">false</span><span class="p">));</span>
+<span class="nx">router</span><span class="p">.</span><span class="nx">patch</span><span class="p">(</span><span class="s1">'/:id'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">updateStudent</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">));</span>
+
+<span class="nx">router</span><span class="p">.</span><span class="ow">delete</span><span class="p">(</span><span class="s1">'/:id'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">student</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">getStudentOr404</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">student</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">store</span><span class="p">.</span><span class="nx">remove</span><span class="p">(</span><span class="nx">student</span><span class="p">.</span><span class="nx">id</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">204</span><span class="p">).</span><span class="nx">end</span><span class="p">();</span>
+<span class="p">});</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">router</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">validation/student.js</span><span class="code-actions"><a class="btn-sm" href="../code/rest-api-crud/validation/student.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: validation/student.js</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">COURSES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s1">'BCA'</span><span class="p">,</span><span class="w"> </span><span class="s1">'B.Sc.'</span><span class="p">,</span><span class="w"> </span><span class="s1">'B.Com'</span><span class="p">];</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">ROLL_PATTERN</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sr">/^[A-Z]{3,4}\d{4}$/</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">EMAIL_PATTERN</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sr">/^[^\s@]+@[^\s@]+\.[^\s@]+$/</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">validateStudent</span><span class="p">(</span><span class="nx">data</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">partial</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">errors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[];</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">check</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">field</span><span class="p">,</span><span class="w"> </span><span class="nx">ok</span><span class="p">,</span><span class="w"> </span><span class="nx">message</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">partial</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">data</span><span class="p">[</span><span class="nx">field</span><span class="p">]</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="kc">undefined</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">ok</span><span class="p">)</span><span class="w"> </span><span class="nx">errors</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="nx">message</span><span class="p">);</span>
+<span class="w">  </span><span class="p">};</span>
+
+<span class="w">  </span><span class="nx">check</span><span class="p">(</span><span class="s1">'rollNo'</span><span class="p">,</span><span class="w"> </span><span class="nx">ROLL_PATTERN</span><span class="p">.</span><span class="nx">test</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">rollNo</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">''</span><span class="p">),</span>
+<span class="w">    </span><span class="s1">'rollNo must be 3 or 4 capital letters followed by 4 digits'</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">check</span><span class="p">(</span><span class="s1">'name'</span><span class="p">,</span><span class="w"> </span><span class="ow">typeof</span><span class="w"> </span><span class="nx">data</span><span class="p">.</span><span class="nx">name</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'string'</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">    </span><span class="nx">data</span><span class="p">.</span><span class="nx">name</span><span class="p">.</span><span class="nx">trim</span><span class="p">().</span><span class="nx">length</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">2</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">data</span><span class="p">.</span><span class="nx">name</span><span class="p">.</span><span class="nx">trim</span><span class="p">().</span><span class="nx">length</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mf">60</span><span class="p">,</span>
+<span class="w">    </span><span class="s1">'name must be 2 to 60 characters'</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">check</span><span class="p">(</span><span class="s1">'course'</span><span class="p">,</span><span class="w"> </span><span class="nx">COURSES</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">course</span><span class="p">),</span>
+<span class="w">    </span><span class="sb">`course must be one of </span><span class="si">${</span><span class="nx">COURSES</span><span class="p">.</span><span class="nx">join</span><span class="p">(</span><span class="s1">', '</span><span class="p">)</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">check</span><span class="p">(</span><span class="s1">'semester'</span><span class="p">,</span><span class="w"> </span><span class="nb">Number</span><span class="p">.</span><span class="nx">isInteger</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">semester</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">    </span><span class="nx">data</span><span class="p">.</span><span class="nx">semester</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">data</span><span class="p">.</span><span class="nx">semester</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mf">6</span><span class="p">,</span>
+<span class="w">    </span><span class="s1">'semester must be a whole number from 1 to 6'</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">check</span><span class="p">(</span><span class="s1">'email'</span><span class="p">,</span><span class="w"> </span><span class="nx">EMAIL_PATTERN</span><span class="p">.</span><span class="nx">test</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">email</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">''</span><span class="p">),</span>
+<span class="w">    </span><span class="s1">'email must be a valid e-mail address'</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">errors</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">pickStudentFields</span><span class="p">(</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">fields</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s1">'rollNo'</span><span class="p">,</span><span class="w"> </span><span class="s1">'name'</span><span class="p">,</span><span class="w"> </span><span class="s1">'course'</span><span class="p">,</span><span class="w"> </span><span class="s1">'semester'</span><span class="p">,</span><span class="w"> </span><span class="s1">'email'</span><span class="p">];</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">trim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">v</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="ow">typeof</span><span class="w"> </span><span class="nx">v</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'string'</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">v</span><span class="p">.</span><span class="nx">trim</span><span class="p">()</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="nx">v</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nb">Object</span><span class="p">.</span><span class="nx">fromEntries</span><span class="p">(</span><span class="nx">fields</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">f</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">data</span><span class="p">[</span><span class="nx">f</span><span class="p">]</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="kc">undefined</span><span class="p">).</span><span class="nx">map</span><span class="p">((</span><span class="nx">f</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">[</span><span class="nx">f</span><span class="p">,</span><span class="w"> </span><span class="nx">trim</span><span class="p">(</span><span class="nx">data</span><span class="p">[</span><span class="nx">f</span><span class="p">])]));</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">data/studentStore.js</span><span class="code-actions"><a class="btn-sm" href="../code/rest-api-crud/data/studentStore.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: data/studentStore.js</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">students</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA2301'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Aman Sharma'</span><span class="p">,</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA'</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">6</span><span class="p">,</span><span class="w"> </span><span class="nx">email</span><span class="o">:</span><span class="w"> </span><span class="s1">'aman.sharma@example.in'</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">2</span><span class="p">,</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA2302'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Simran Kaur'</span><span class="p">,</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA'</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">6</span><span class="p">,</span><span class="w"> </span><span class="nx">email</span><span class="o">:</span><span class="w"> </span><span class="s1">'simran.kaur@example.in'</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">3</span><span class="p">,</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BSC2305'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Harpreet Singh'</span><span class="p">,</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'B.Sc.'</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">4</span><span class="p">,</span><span class="w"> </span><span class="nx">email</span><span class="o">:</span><span class="w"> </span><span class="s1">'harpreet.singh@example.in'</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">4</span><span class="p">,</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCOM2310'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Neha Verma'</span><span class="p">,</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'B.Com'</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">2</span><span class="p">,</span><span class="w"> </span><span class="nx">email</span><span class="o">:</span><span class="w"> </span><span class="s1">'neha.verma@example.in'</span><span class="w"> </span><span class="p">}</span>
+<span class="p">];</span>
+<span class="kd">let</span><span class="w"> </span><span class="nx">nextId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">5</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">findAll</span><span class="p">(</span><span class="nx">course</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">course</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">s</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">s</span><span class="p">.</span><span class="nx">course</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">course</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="nx">students</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">findById</span><span class="p">(</span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">find</span><span class="p">((</span><span class="nx">s</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">s</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">id</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">isRollNoTaken</span><span class="p">(</span><span class="nx">rollNo</span><span class="p">,</span><span class="w"> </span><span class="nx">exceptId</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">some</span><span class="p">((</span><span class="nx">s</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">s</span><span class="p">.</span><span class="nx">rollNo</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">rollNo</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">s</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nx">exceptId</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">create</span><span class="p">(</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">student</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="nx">nextId</span><span class="o">++</span><span class="p">,</span><span class="w"> </span><span class="p">...</span><span class="nx">data</span><span class="w"> </span><span class="p">};</span>
+<span class="w">  </span><span class="nx">students</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="nx">student</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">student</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">update</span><span class="p">(</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nb">Object</span><span class="p">.</span><span class="nx">assign</span><span class="p">(</span><span class="nx">findById</span><span class="p">(</span><span class="nx">id</span><span class="p">),</span><span class="w"> </span><span class="nx">data</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">remove</span><span class="p">(</span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">students</span><span class="p">.</span><span class="nx">splice</span><span class="p">(</span><span class="nx">students</span><span class="p">.</span><span class="nx">findIndex</span><span class="p">((</span><span class="nx">s</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">s</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">id</span><span class="p">),</span><span class="w"> </span><span class="mf">1</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">student-api.postman_collection.json (Postman collection)</span><span class="code-actions"><a class="btn-sm" href="../code/rest-api-crud/student-api.postman_collection.json" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>{
+  "info": {
+    "name": "Student API",
+    "description": "Practical 12 \u2013 RESTful API with CRUD operations. Start the server (npm run dev) and run the requests in order, or use the Collection Runner.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. List all students",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", () =&gt; pm.response.to.have.status(200));",
+              "pm.test(\"Returns an array\", () =&gt; pm.expect(pm.response.json()).to.be.an(\"array\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. List students of one course",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students?course=BCA",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students"
+          ],
+          "query": [
+            {
+              "key": "course",
+              "value": "BCA"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", () =&gt; pm.response.to.have.status(200));",
+              "pm.test(\"Every student is in BCA\", () =&gt; pm.response.json().forEach(s =&gt; pm.expect(s.course).to.eql(\"BCA\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Get one student",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students/2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students",
+            "2"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", () =&gt; pm.response.to.have.status(200));",
+              "pm.test(\"Student 2 is Simran Kaur\", () =&gt; pm.expect(pm.response.json().name).to.eql(\"Simran Kaur\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Get a missing student (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students/99",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students",
+            "99"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 404\", () =&gt; pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Get with an invalid ID (400)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students/abc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students",
+            "abc"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 400\", () =&gt; pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Create a student (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/students",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rollNo\": \"BCA2306\",\n  \"name\": \"Gurpreet Kaur\",\n  \"course\": \"BCA\",\n  \"semester\": 6,\n  \"email\": \"gurpreet.kaur@example.in\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201\", () =&gt; pm.response.to.have.status(201));",
+              "pm.test(\"Location header is set\", () =&gt; pm.response.to.have.header(\"Location\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Create with invalid data (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/students",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rollNo\": \"bca1\",\n  \"name\": \"A\",\n  \"course\": \"MBA\",\n  \"semester\": 9,\n  \"email\": \"wrong\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 400\", () =&gt; pm.response.to.have.status(400));",
+              "pm.test(\"Five validation messages\", () =&gt; pm.expect(pm.response.json().details).to.have.lengthOf(5));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Create with a duplicate roll number (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/students",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rollNo\": \"BCA2301\",\n  \"name\": \"Aman Sharma\",\n  \"course\": \"BCA\",\n  \"semester\": 6,\n  \"email\": \"aman2@example.in\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 409\", () =&gt; pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Replace student 3 (PUT)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/students/3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students",
+            "3"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rollNo\": \"BSC2305\",\n  \"name\": \"Harpreet Singh\",\n  \"course\": \"B.Sc.\",\n  \"semester\": 5,\n  \"email\": \"harpreet.singh@example.in\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", () =&gt; pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Change one field (PATCH)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/students/4",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students",
+            "4"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"semester\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", () =&gt; pm.response.to.have.status(200));",
+              "pm.test(\"Semester is now 3\", () =&gt; pm.expect(pm.response.json().semester).to.eql(3));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Delete student 5 (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students/5",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students",
+            "5"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 204\", () =&gt; pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Delete student 5 again (404)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students/5",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students",
+            "5"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 404\", () =&gt; pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
+</code></pre></div>
+<h2 id="explanation-of-the-source-code">Explanation of the Source Code</h2>
+<p><strong>Separation of <code>app.js</code> and <code>server.js</code>.</strong> <code>app.js</code> only builds and exports the application; <code>server.js</code> starts listening. Tests (Section 4.4 and Chapter 8) can import <code>app</code> without opening a port.</p>
+<p><strong><code>pickStudentFields()</code></strong> copies only <code>rollNo</code>, <code>name</code>, <code>course</code>, <code>semester</code> and <code>email</code> from the request body. A client sending <code>{"id": 1, "isAdmin": true, …}</code> cannot set fields it should not control – protection against <em>mass assignment</em>.</p>
+<p><strong><code>validateStudent(data, { partial })</code>.</strong> Each <code>check(field, ok, message)</code> adds a message when a rule fails. With <code>partial: true</code> (used by PATCH), fields that were not sent are skipped. All problems are collected, so the client receives every message at once.</p>
+<p><strong><code>getStudentOr404()</code>.</strong> It converts <code>req.params.id</code> to a number, answers <strong>400</strong> if it is not a positive whole number and <strong>404</strong> if no student has it, and otherwise returns the student. Returning <code>null</code> after sending a response tells the caller to stop.</p>
+<p><strong>POST.</strong> Validation (400) is checked before the duplicate test (409). The new student is returned with <strong>201</strong> and a <code>Location: /api/v1/students/5</code> header that tells the client the address of the new resource.</p>
+<p><strong>GET list.</strong> An unknown <code>course</code> value is reported with 400 instead of silently returning an empty list.</p>
+<p><strong>PUT/PATCH.</strong> One function serves both, differing only in <code>partial</code>. A PATCH with an empty body is rejected with <em>at least one field must be supplied</em>. The duplicate check excludes the student being updated (<code>isRollNoTaken(rollNo, student.id)</code>), so a student can keep their own roll number.</p>
+<p><strong>DELETE</strong> answers <strong>204 No Content</strong> with <code>res.status(204).end()</code> – there is nothing to return.</p>
+<p><strong>Error handler.</strong> <code>express.json()</code> raises errors with <code>type</code> <code>'entity.parse.failed'</code> (invalid JSON) and <code>'entity.too.large'</code> (over 10 KB); they become 400 and 413 with clear messages. Anything else is logged and answered with a general 500, never with the internal error text.</p>
+<p><strong>In-memory store.</strong> Data lives in an array, so it returns to the four original students whenever the server restarts. Practical 13 and Chapter 6 replace this module with database versions without changing the router.</p>
+<h2 id="steps-to-execute-the-program">Steps to Execute the Program</h2>
+<ol>
+<li>Start the API:</li>
+</ol>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm install
+<span class="k">copy</span> .env.example .env
+npm run dev
+</code></pre></div>
+<p>The terminal shows <code>Student API on port 3000</code>.</p>
+<ol start="2">
+<li>Open <code>http://localhost:3000/api/v1/students</code> in the browser – a JSON array of four students.</li>
+<li>In Postman, click <strong>Import</strong> and choose <code>student-api.postman_collection.json</code>. The collection <strong>Student API</strong> appears, with the collection variable <code>baseUrl = http://localhost:3000/api/v1</code>.</li>
+<li>Send the requests 1 to 12 in order and compare each status code and body with the <em>Output</em> section; or right-click the collection &gt; <strong>Run collection</strong> &gt; <strong>Run Student API</strong> to send all of them and see the test results.</li>
+<li>Restart the server (<kbd>Ctrl</kbd>+<kbd>C</kbd>, <code>npm run dev</code>) before running the collection again, so that the IDs start from 5 again.</li>
+</ol>
+<h2 id="output">Output</h2>
+<p>Each request below was sent with <code>curl -i</code> to the running API; the response status line, important headers and body are shown:</p>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Create, read, update and delete</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>POST /api/v1/students  {"rollNo":"BCA2306","name":"Gurpreet Kaur","course":"BCA","semester":6,"email":"gurpreet.kaur@example.in"}
+HTTP/1.1 201 Created
+Location: /api/v1/students/5
+{"id":5,"rollNo":"BCA2306","name":"Gurpreet Kaur","course":"BCA","semester":6,"email":"gurpreet.kaur@example.in"}
+
+GET /api/v1/students?course=BCA
+HTTP/1.1 200 OK
+[{"id":1,"rollNo":"BCA2301","name":"Aman Sharma","course":"BCA","semester":6,"email":"aman.sharma@example.in"},{"id":2,"rollNo":"BCA2302","name":"Simran Kaur","course":"BCA","semester":6,"email":"simran.kaur@example.in"}]
+   (sent before the POST above; after it, Gurpreet Kaur is included as well)
+
+GET /api/v1/students/2
+HTTP/1.1 200 OK
+{"id":2,"rollNo":"BCA2302","name":"Simran Kaur","course":"BCA","semester":6,"email":"simran.kaur@example.in"}
+
+PUT /api/v1/students/3  {"rollNo":"BSC2305","name":"Harpreet Singh","course":"B.Sc.","semester":5,"email":"harpreet.singh@example.in"}
+HTTP/1.1 200 OK
+{"id":3,"rollNo":"BSC2305","name":"Harpreet Singh","course":"B.Sc.","semester":5,"email":"harpreet.singh@example.in"}
+
+PATCH /api/v1/students/4  {"semester":3}
+HTTP/1.1 200 OK
+{"id":4,"rollNo":"BCOM2310","name":"Neha Verma","course":"B.Com","semester":3,"email":"neha.verma@example.in"}
+
+DELETE /api/v1/students/5
+HTTP/1.1 204 No Content
+</code></pre></div></div>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Error responses</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>GET /api/v1/students?course=MBA
+HTTP/1.1 400 Bad Request
+{"error":"course must be one of BCA, B.Sc., B.Com"}
+
+GET /api/v1/students/99
+HTTP/1.1 404 Not Found
+{"error":"Student 99 not found"}
+
+GET /api/v1/students/abc
+HTTP/1.1 400 Bad Request
+{"error":"ID must be a positive whole number"}
+
+POST /api/v1/students  {"rollNo":"bca1","name":"A","course":"MBA","semester":9,"email":"wrong"}
+HTTP/1.1 400 Bad Request
+{"error":"Validation failed","details":["rollNo must be 3 or 4 capital letters followed by 4 digits","name must be 2 to 60 characters","course must be one of BCA, B.Sc., B.Com","semester must be a whole number from 1 to 6","email must be a valid e-mail address"]}
+
+POST /api/v1/students  (roll number BCA2301 again)
+HTTP/1.1 409 Conflict
+{"error":"Roll number already exists"}
+
+PUT /api/v1/students/3  {"semester":5}
+HTTP/1.1 400 Bad Request
+{"error":"Validation failed","details":["rollNo must be 3 or 4 capital letters followed by 4 digits","name must be 2 to 60 characters","course must be one of BCA, B.Sc., B.Com","email must be a valid e-mail address"]}
+
+PATCH /api/v1/students/4  {}
+HTTP/1.1 400 Bad Request
+{"error":"Validation failed","details":["at least one field must be supplied"]}
+
+DELETE /api/v1/students/5  (second time)
+HTTP/1.1 404 Not Found
+{"error":"Student 5 not found"}
+
+POST /api/v1/students  with the body {rollNo:   (invalid JSON)
+HTTP/1.1 400 Bad Request
+{"error":"Request body is not valid JSON"}
+</code></pre></div></div>
+<p>The Postman collection was also run with <strong>Newman</strong>, Postman's command-line collection runner, against a freshly started server:</p>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Postman collection run (Newman), summary</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>→ 1. List all students              GET  …/students            [200 OK]          ✓ Status code is 200  ✓ Returns an array
+→ 2. List students of one course    GET  …/students?course=BCA [200 OK]          ✓ Status code is 200  ✓ Every student is in BCA
+→ 3. Get one student                GET  …/students/2          [200 OK]          ✓ Status code is 200  ✓ Student 2 is Simran Kaur
+→ 4. Get a missing student (404)    GET  …/students/99         [404 Not Found]   ✓ Status code is 404
+→ 5. Get with an invalid ID (400)   GET  …/students/abc        [400 Bad Request] ✓ Status code is 400
+→ 6. Create a student (201)         POST …/students            [201 Created]     ✓ Status code is 201  ✓ Location header is set
+→ 7. Create with invalid data (400) POST …/students            [400 Bad Request] ✓ Status code is 400  ✓ Five validation messages
+→ 8. Create with a duplicate (409)  POST …/students            [409 Conflict]    ✓ Status code is 409
+→ 9. Replace student 3 (PUT)        PUT  …/students/3          [200 OK]          ✓ Status code is 200
+→ 10. Change one field (PATCH)      PATCH …/students/4         [200 OK]          ✓ Status code is 200  ✓ Semester is now 3
+→ 11. Delete student 5 (204)        DELETE …/students/5        [204 No Content]  ✓ Status code is 204
+→ 12. Delete student 5 again (404)  DELETE …/students/5        [404 Not Found]   ✓ Status code is 404
+
+requests: 12 executed, 0 failed     assertions: 18 executed, 0 failed
+</code></pre></div></div>
+<figure class="fig placeholder" id="fig-prc-12-001"><div class="ph" role="img" aria-label="Screenshot placeholder: Postman – Creating a Student with POST (201 Created)"><span class="ph-id">PRC-12-001</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Postman with the request 6. Create a student (201) open: method POST, URL {{baseUrl}}/students, Body raw JSON with the new student; the response pane shows 201 Created, the JSON of the student with id 5, and the Headers tab shows Location: /api/v1/students/5.</span></div><figcaption><strong>Figure PRC-12-001:</strong> Postman – Creating a Student with POST (201 Created)</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-12-002"><div class="ph" role="img" aria-label="Screenshot placeholder: Postman – Validation Errors (400 Bad Request)"><span class="ph-id">PRC-12-002</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The request 7. Create with invalid data (400) with the response 400 Bad Request and the JSON body containing error &quot;Validation failed&quot; and the details array of five messages.</span></div><figcaption><strong>Figure PRC-12-002:</strong> Postman – Validation Errors (400 Bad Request)</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-12-003"><div class="ph" role="img" aria-label="Screenshot placeholder: Postman Collection Runner – All Tests Passed"><span class="ph-id">PRC-12-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Postman Collection Runner results for the Student API collection: 12 requests, all tests passed (18 assertions), each request listed with its status code.</span></div><figcaption><strong>Figure PRC-12-003:</strong> Postman Collection Runner – All Tests Passed</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-12-004"><div class="ph" role="img" aria-label="Screenshot placeholder: Server Terminal of the Student API"><span class="ph-id">PRC-12-004</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The VS Code terminal showing npm run dev, the Node.js --watch command line, and Student API on port 3000.</span></div><figcaption><strong>Figure PRC-12-004:</strong> Server Terminal of the Student API</figcaption></figure>
+<h2 id="testing-and-verification">Testing and Verification</h2>
+<p>Testing covered the success case and the main failure cases of every endpoint – the approach of Section 5.9.7 – as shown in the two verified outputs and the Newman run: 12 requests, 18 assertions, 0 failures.</p>
+<h2 id="common-errors-and-troubleshooting">Common Errors and Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>node: .env: not found</em></td>
+<td><code>.env</code> not created</td>
+<td><code>copy .env.example .env</code></td>
+</tr>
+<tr>
+<td>Every POST returns <em>Validation failed</em> for all fields</td>
+<td>Body sent as text or form data</td>
+<td>In Postman choose <strong>Body &gt; raw &gt; JSON</strong>.</td>
+</tr>
+<tr>
+<td><code>semester must be a whole number</code> although 6 was sent</td>
+<td>Sent as the string <code>"6"</code></td>
+<td>Send a number: <code>"semester": 6</code>.</td>
+</tr>
+<tr>
+<td>IDs in your results differ from the page</td>
+<td>The collection was run before without restarting</td>
+<td>Restart the server; the in-memory data resets.</td>
+</tr>
+<tr>
+<td><em>Route not found</em> for <code>/api/students</code></td>
+<td>Missing <code>/v1</code></td>
+<td>Use <code>/api/v1/students</code>.</td>
+</tr>
+<tr>
+<td><code>{{baseUrl}}</code> not replaced</td>
+<td>Collection variable not saved</td>
+<td>Open the collection &gt; <strong>Variables</strong> and check <code>baseUrl</code>.</td>
+</tr>
+<tr>
+<td><em>Cannot set headers after they are sent</em></td>
+<td>A handler continued after sending an error</td>
+<td><code>return</code> after each error response (as in the code).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<p>A RESTful Student API with complete CRUD operations was built with Express.js using the modular design of Chapter 5. It validated input, accepted only known fields, prevented duplicate roll numbers, returned the correct status codes and headers, and reported errors in a consistent JSON format. A Postman collection of 12 requests with 18 automated assertions passed completely.</p>
+<h2 id="viva-voce-questions-with-answers">Viva-Voce Questions with Answers</h2>
+<details class="qa"><summary>1. What is REST? State its main constraints.</summary><div class="qa-body"><p>An architectural style for web APIs in which resources are identified by URIs and manipulated through a uniform interface of HTTP methods. Constraints: client–server, stateless, cacheable, uniform interface, layered system (and optional code on demand).</p></div></details>
+<details class="qa"><summary>2. Map CRUD to HTTP methods.</summary><div class="qa-body"><p>Create → POST; Read → GET; Update → PUT (replace) or PATCH (partial); Delete → DELETE.</p></div></details>
+<details class="qa"><summary>3. Difference between PUT and PATCH?</summary><div class="qa-body"><p>PUT replaces the whole resource and expects all fields; PATCH applies a partial update with only the fields that change.</p></div></details>
+<details class="qa"><summary>4. What does idempotent mean? Which methods are idempotent?</summary><div class="qa-body"><p>Repeating the same request has the same effect on the server as sending it once. GET, PUT and DELETE (and HEAD, OPTIONS) are idempotent; POST is not.</p></div></details>
+<details class="qa"><summary>5. When are 400, 404 and 409 used?</summary><div class="qa-body"><p>400 Bad Request – the request is malformed or invalid; 404 Not Found – the resource does not exist; 409 Conflict – the request conflicts with the current state, such as a duplicate unique value.</p></div></details>
+<details class="qa"><summary>6. Why does DELETE return 204?</summary><div class="qa-body"><p>204 No Content means the request succeeded and there is no body to return.</p></div></details>
+<details class="qa"><summary>7. What is the Location header in a 201 response?</summary><div class="qa-body"><p>It gives the URI of the newly created resource, for example <code>/api/v1/students/5</code>.</p></div></details>
+<details class="qa"><summary>8. Why is pickStudentFields() used?</summary><div class="qa-body"><p>To accept only the expected fields and ignore any others in the request body, preventing clients from setting fields such as <code>id</code> or roles (mass assignment).</p></div></details>
+<details class="qa"><summary>9. Why is the API versioned (/api/v1)?</summary><div class="qa-body"><p>So that incompatible changes can be published as a new version while existing clients continue using the old one.</p></div></details>
+<details class="qa"><summary>10. Why are app.js and server.js separate?</summary><div class="qa-body"><p><code>app.js</code> defines the application without starting it, so it can be imported by tests or another server; <code>server.js</code> only starts listening on a port.</p></div></details>
+<h2 id="additional-practice-tasks">Additional Practice Tasks</h2>
+<ol>
+<li>Add pagination: <code>GET /api/v1/students?page=1&amp;limit=2</code> returning the page, the total count and the data.</li>
+<li>Add <code>GET /api/v1/students?search=kaur</code> that searches names case-insensitively.</li>
+<li>Replace the in-memory store with the MongoDB data module of Program 6.19 (see Practical 13).</li>
+<li>Add Postman tests that check the response time is below 200 ms and that every error response has an <code>error</code> property.</li>
+</ol>
+<h2 id="downloadable-source-code">Downloadable Source Code</h2>
+<p>Download <code>rest-api-crud.zip</code> (including the Postman collection) with the button at the top of the page.</p>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="express-server.html"><span>Previous</span>Practical 11</a><a class="next" href="mongodb-queries.html"><span>Next</span>Practical 13</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Companion website to the textbook <em>Advanced Web Development</em> by Dr. Puneet Kumar.</p>
+  <p><a href="../index.html">Home</a> · <a href="../installations/index.html">Installation guides</a> · <a href="../practicals/index.html">Laboratory exercises</a> · <a href="#content">Back to top</a></p>
+</footer>
+<script src="../assets/js/site.js?v=3" defer></script>
+</body>
+</html>

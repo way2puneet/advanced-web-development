@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login System with JWT and bcrypt – Advanced Web Development Companion</title>
+<meta name="description" content="Implement a login system with user authentication using JWT and bcrypt.">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AWD</span><span>Practical Companion</span></a>
+  <nav aria-label="Main" class="topnav">
+    <a href="../installations/index.html">Installations</a>
+    <a href="../practicals/index.html">Practicals</a>
+    <a href="../index.html#search" class="search-link">Search</a>
+  </nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 14</span></nav>
+<div class="layout">
+  <main id="content" tabindex="-1">
+    <p class="kicker">Practical 14 · 13 of 18 prescribed exercises</p><h1>Login System with JWT and bcrypt</h1>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <div class="statement"><p class="label">Prescribed exercise</p><p>Implement a login system with user authentication using JWT and bcrypt.</p><p class="book-ref"><strong>In the book:</strong> Programs 6.20, 6.23 and 6.27–6.30 (Chapter 6)</p><div class="actions"><a class="btn" href="../downloads/jwt-login.zip" download>Download source code (ZIP, 9 KB)</a><span class="chip">Runs on your computer (needs Node.js)</span></div></div><h2 id="aim">Aim</h2>
+<p>To implement a login system for the Student Portal in which passwords are stored only as <strong>bcrypt hashes</strong> and successful logins receive a signed <strong>JSON Web Token (JWT)</strong>; protected routes accept requests only with a valid, unexpired token, and a role check allows teachers – but not students – to open staff notices. A small web page provides registration, login, profile display and logout.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<ol>
+<li>Distinguish authentication from authorisation.</li>
+<li>Hash passwords with bcrypt (salt, cost factor) and verify them with <code>bcrypt.compare()</code>.</li>
+<li>Describe the three parts of a JWT and the claims <code>sub</code>, <code>role</code>, <code>iss</code>, <code>iat</code> and <code>exp</code>.</li>
+<li>Create tokens with <code>jwt.sign()</code> and verify them with <code>jwt.verify()</code>, fixing the algorithm and issuer.</li>
+<li>Protect routes with middleware that reads the <code>Authorization: Bearer</code> header, and add role-based authorisation.</li>
+<li>Keep secrets in <code>.env</code> and answer login failures without revealing which part was wrong.</li>
+</ol>
+<h2 id="software-and-tools-required">Software and Tools Required</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js 26 LTS with npm</td>
+<td>Running the server</td>
+<td><a href="../installations/nodejs.html">Install</a></td>
+</tr>
+<tr>
+<td>VS Code</td>
+<td>Editing</td>
+<td><a href="../installations/vscode.html">Install</a></td>
+</tr>
+<tr>
+<td>Browser and/or Postman</td>
+<td>Using the login page; sending requests with a Bearer token</td>
+<td><a href="../installations/postman.html">Postman</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Practicals 11 and 12.</li>
+<li>Sections 6.7 (authentication), 6.8.1–6.8.3, and 6.10 (JSON Web Tokens) of the book, Programs 6.20, 6.23 and 6.27–6.30; Section 8.8 (secure cookies) for the discussion of token storage.</li>
+</ul>
+<h2 id="conceptual-background">Conceptual Background</h2>
+<p><strong>Authentication</strong> answers <em>who are you?</em> (checking a password); <strong>authorisation</strong> answers <em>what may you do?</em> (checking a role or ownership). A login system needs both.</p>
+<p><strong>Password hashing.</strong> Passwords must never be stored as plain text or with reversible encryption. A <strong>hash function</strong> turns the password into a fixed-length value that cannot be turned back. <strong>bcrypt</strong> is designed for passwords: it adds a random <strong>salt</strong> (so the same password gives a different hash each time, defeating pre-computed tables) and is deliberately slow, controlled by a <strong>cost factor</strong> (12 here, meaning 2¹² rounds), which makes guessing millions of passwords impractical. A bcrypt hash is 60 characters long and begins with the algorithm and cost, e.g. <code>$2b$12$…</code>. To check a login, <code>bcrypt.compare(password, hash)</code> repeats the calculation with the salt stored in the hash.</p>
+<p><strong>JSON Web Token.</strong> A JWT is a compact, signed string with three Base64URL-encoded parts separated by dots:</p>
+<div class="code output"><div class="code-head"><span class="code-name">Text</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9 . eyJzdWIiOiIxIiwicm9sZSI6InN0dWRlbnQiLC4uLn0 . &lt;signature&gt;
+        header                                 payload (claims)                              signature
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Header</td>
+<td>Algorithm and type: <code>{"alg":"HS256","typ":"JWT"}</code></td>
+</tr>
+<tr>
+<td>Payload</td>
+<td>Claims: <code>sub</code> (subject – the user id), <code>role</code>, <code>iss</code> (issuer), <code>iat</code> (issued at), <code>exp</code> (expiry)</td>
+</tr>
+<tr>
+<td>Signature</td>
+<td>HMAC-SHA256 of header and payload with the server's secret</td>
+</tr>
+</tbody>
+</table>
+<p>The payload is only <em>encoded</em>, not encrypted – anyone can read it – so it must contain no secrets. The <strong>signature</strong> guarantees that it has not been changed: altering one character of the payload makes verification fail. Because the token itself carries the user's identity, the server needs no session store; it only verifies the signature and expiry on each request (<em>stateless authentication</em>). The disadvantage is that a token cannot easily be withdrawn before it expires, so access tokens are kept short-lived (15 minutes here).</p>
+<p><strong>Bearer tokens.</strong> The client sends the token in a header: <code>Authorization: Bearer &lt;token&gt;</code>. Middleware verifies it and stores the user in <code>req.user</code>; a second middleware checks the role.</p>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning in this practical</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>401 Unauthorized</td>
+<td>No token, an altered token, an expired token, or wrong login details</td>
+</tr>
+<tr>
+<td>403 Forbidden</td>
+<td>A valid token, but the role is not allowed</td>
+</tr>
+</tbody>
+</table>
+<h2 id="problem-statement">Problem Statement</h2>
+<p>Build an authentication API at <code>/api/v1/auth</code> with: <code>POST /register</code> (name 2–60 characters, valid e-mail, password 8–64 characters; 409 for an e-mail already registered, compared case-insensitively); <code>POST /login</code> returning a 15-minute HS256 token with issuer <code>student-portal</code>; <code>GET /profile</code> (any valid token); and <code>GET /staff-notices</code> (role <code>teacher</code> only). Store users with hashed passwords in <code>data/users.json</code>. Refuse to start if <code>JWT_SECRET</code> is shorter than 32 characters. Provide a script that creates a teacher account and a web page for registering, logging in, viewing the profile and logging out.</p>
+<h2 id="project-folder-structure">Project Folder Structure</h2>
+<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-14-jwt-login/
+├── package.json
+├── .env.example           PORT, JWT_SECRET, TEACHER_PASSWORD (copy to .env; never commit .env)
+├── .gitignore             also ignores data/users.json
+├── server.js              app setup, secret check, error handler
+├── errors.js              ConflictError
+├── create-teacher.js      creates a teacher account for testing roles
+├── data/
+│   └── userStore.js       users.json with bcrypt hashes (based on Program 6.23)
+├── middleware/
+│   └── auth-jwt.js        requireToken and requireRole (Program 6.29)
+├── routes/
+│   └── auth.js            register, login, profile, staff-notices (Programs 6.24 and 6.30)
+└── public/
+    ├── index.html         register/login forms, profile panel
+    ├── app.js             browser code: stores the token, calls the API
+    └── style.css
+</code></pre></div>
+<h2 id="project-setup">Project Setup</h2>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">md</span> C:\awd\practical-14-jwt-login
+<span class="k">cd</span> C:\awd\practical-14-jwt-login
+npm init -y
+npm install express bcrypt jsonwebtoken
+code .
+</code></pre></div>
+<p>Create the folders and files, then create <code>.env</code> from <code>.env.example</code> and replace the placeholder values. Generate a secret with Node.js:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">copy</span> .env.example .env
+node -e <span class="s2">"console.log(require('crypto').randomBytes(48).toString('hex'))"</span>
+</code></pre></div>
+<p>Paste the printed 96-character string as the value of <code>JWT_SECRET</code> in <code>.env</code>, and choose a teacher password for <code>TEACHER_PASSWORD</code>.</p>
+<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version range</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>express</code></td>
+<td>^5.3</td>
+<td>Web framework</td>
+</tr>
+<tr>
+<td><code>bcrypt</code></td>
+<td>^6.0</td>
+<td>Password hashing (ships ready-built for Windows x64)</td>
+</tr>
+<tr>
+<td><code>jsonwebtoken</code></td>
+<td>^9.0</td>
+<td>Creating and verifying JWTs</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
+<ol>
+<li><strong><code>.env</code>:</strong> <code>JWT_SECRET</code> (at least 32 random characters) and <code>TEACHER_PASSWORD</code>. The file is listed in <code>.gitignore</code>.</li>
+<li><strong>User store</strong> (<code>data/userStore.js</code>): load and save <code>users.json</code> with <code>fs/promises</code>; <code>createUser()</code> normalises the e-mail, rejects duplicates with <code>ConflictError</code>, hashes the password with cost 12 and returns the user <em>without</em> the hash; <code>verifyCredentials()</code> finds the user and runs <code>bcrypt.compare()</code>.</li>
+<li><strong>Middleware</strong> (<code>middleware/auth-jwt.js</code>): <code>requireToken</code> splits the <code>Authorization</code> header, verifies the token with the fixed algorithm <code>HS256</code> and issuer, sets <code>req.user</code>, and answers 401 with <em>Access token expired</em> or <em>Invalid access token</em>; <code>requireRole(role)</code> answers 403 for other roles.</li>
+<li><strong>Routes</strong> (<code>routes/auth.js</code>): validate registration input; on login sign a token <code>{ sub, role }</code> for 15 minutes; protect <code>/profile</code> with <code>requireToken</code> and <code>/staff-notices</code> with <code>requireToken</code> and <code>requireRole('teacher')</code>.</li>
+<li><strong>Server</strong> (<code>server.js</code>): exit if the secret is missing or short; serve <code>public/</code>; parse JSON; mount the router; map <code>ConflictError</code> to 409.</li>
+<li><strong>Front end</strong> (<code>public/</code>): forms for registration and login, a profile panel, a staff-notices button and logout.</li>
+</ol>
+<h2 id="complete-source-code">Complete Source Code</h2>
+<div class="code code"><div class="code-head"><span class="code-name">package.json</span><span class="code-actions"><a class="btn-sm" href="../code/jwt-login/package.json" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"jwt-login"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0.0"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Login system with bcrypt password hashing and JSON Web Tokens"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"module"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"scripts"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"start"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --env-file=.env server.js"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"dev"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --watch --env-file=.env server.js"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"create-teacher"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --env-file=.env create-teacher.js"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"dependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"bcrypt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^6.0.0"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"express"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^5.3.0"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"jsonwebtoken"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^9.0.3"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">.env.example</span><span class="code-actions"><a class="btn-sm" href="../code/jwt-login/.env.example" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1"># File: .env.example  (copy to .env, then replace every value)</span>
+<span class="nv">PORT</span><span class="o">=</span><span class="m">3000</span>
+<span class="c1"># A long random secret. Generate one with:</span>
+<span class="c1">#   node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"</span>
+<span class="nv">JWT_SECRET</span><span class="o">=</span>replace-with-a-random-string-of-at-least-32-characters
+<span class="c1"># Password for the demo teacher account made by "npm run create-teacher"</span>
+<span class="nv">TEACHER_PASSWORD</span><span class="o">=</span>choose-a-password-of-8-to-64-characters
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">server.js</span><span class="code-actions"><a class="btn-sm" href="../code/jwt-login/server.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: server.js</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">express</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'express'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">authRouter</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./routes/auth.js'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">ConflictError</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./errors.js'</span><span class="p">;</span>
+
+<span class="c1">// Stop at once if the secret is missing or too short</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">JWT_SECRET</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">JWT_SECRET</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">32</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="s1">'JWT_SECRET must be set in .env and be at least 32 characters long.'</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">process</span><span class="p">.</span><span class="nx">exit</span><span class="p">(</span><span class="mf">1</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">express</span><span class="p">();</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">PORT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">PORT</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">3000</span><span class="p">;</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">express</span><span class="p">.</span><span class="k">static</span><span class="p">(</span><span class="s1">'public'</span><span class="p">));</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">express</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">limit</span><span class="o">:</span><span class="w"> </span><span class="s1">'10kb'</span><span class="w"> </span><span class="p">}));</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="s1">'/api/v1/auth'</span><span class="p">,</span><span class="w"> </span><span class="nx">authRouter</span><span class="p">);</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">((</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">404</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Route not found'</span><span class="w"> </span><span class="p">}));</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">((</span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="w"> </span><span class="ow">instanceof</span><span class="w"> </span><span class="nx">ConflictError</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">409</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">message</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">.</span><span class="nx">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'entity.parse.failed'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Request body is not valid JSON'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">500</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Internal server error'</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">listen</span><span class="p">(</span><span class="nx">PORT</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`Auth API on http://localhost:</span><span class="si">${</span><span class="nx">PORT</span><span class="si">}</span><span class="sb">`</span><span class="p">));</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">errors.js</span><span class="code-actions"><a class="btn-sm" href="../code/jwt-login/errors.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: errors.js</span>
+<span class="c1">// A custom error class, so the error handler can recognise duplicate e-mails.</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nx">ConflictError</span><span class="w"> </span><span class="k">extends</span><span class="w"> </span><span class="ne">Error</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kr">constructor</span><span class="p">(</span><span class="nx">message</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">super</span><span class="p">(</span><span class="nx">message</span><span class="p">);</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'ConflictError'</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">data/userStore.js</span><span class="code-actions"><a class="btn-sm" href="../code/jwt-login/data/userStore.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: data/userStore.js</span>
+<span class="c1">// Stores users in data/users.json. Only the bcrypt HASH of each password is</span>
+<span class="c1">// saved, never the password itself.</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">readFile</span><span class="p">,</span><span class="w"> </span><span class="nx">writeFile</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'node:fs/promises'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">bcrypt</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'bcrypt'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">ConflictError</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'../errors.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">FILE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">URL</span><span class="p">(</span><span class="s1">'./users.json'</span><span class="p">,</span><span class="w"> </span><span class="k">import</span><span class="p">.</span><span class="nx">meta</span><span class="p">.</span><span class="nx">url</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">SALT_ROUNDS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">12</span><span class="p">;</span>
+
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">loadUsers</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="k">await</span><span class="w"> </span><span class="nx">readFile</span><span class="p">(</span><span class="nx">FILE</span><span class="p">,</span><span class="w"> </span><span class="s1">'utf8'</span><span class="p">));</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">.</span><span class="nx">code</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'ENOENT'</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="p">[];</span><span class="w">      </span><span class="c1">// the file does not exist yet</span>
+<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="nx">err</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">saveUsers</span><span class="p">(</span><span class="nx">users</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">writeFile</span><span class="p">(</span><span class="nx">FILE</span><span class="p">,</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">users</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="mf">2</span><span class="p">));</span>
+<span class="p">}</span>
+
+<span class="c1">// The fields that may be sent to the browser (no passwordHash)</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">publicUser</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">({</span><span class="w"> </span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">email</span><span class="p">,</span><span class="w"> </span><span class="nx">role</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">({</span><span class="w"> </span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">email</span><span class="p">,</span><span class="w"> </span><span class="nx">role</span><span class="w"> </span><span class="p">});</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">createUser</span><span class="p">({</span><span class="w"> </span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">email</span><span class="p">,</span><span class="w"> </span><span class="nx">password</span><span class="p">,</span><span class="w"> </span><span class="nx">role</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'student'</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">users</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">loadUsers</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">normalEmail</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">email</span><span class="p">.</span><span class="nx">trim</span><span class="p">().</span><span class="nx">toLowerCase</span><span class="p">();</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">users</span><span class="p">.</span><span class="nx">some</span><span class="p">((</span><span class="nx">u</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">u</span><span class="p">.</span><span class="nx">email</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">normalEmail</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">ConflictError</span><span class="p">(</span><span class="s1">'Email is already registered'</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">passwordHash</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">bcrypt</span><span class="p">.</span><span class="nx">hash</span><span class="p">(</span><span class="nx">password</span><span class="p">,</span><span class="w"> </span><span class="nx">SALT_ROUNDS</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">users</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">max</span><span class="p">(...</span><span class="nx">users</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">u</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">u</span><span class="p">.</span><span class="nx">id</span><span class="p">))</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="nx">name</span><span class="p">.</span><span class="nx">trim</span><span class="p">(),</span><span class="w"> </span><span class="nx">email</span><span class="o">:</span><span class="w"> </span><span class="nx">normalEmail</span><span class="p">,</span><span class="w"> </span><span class="nx">role</span><span class="p">,</span><span class="w"> </span><span class="nx">passwordHash</span><span class="w"> </span><span class="p">};</span>
+<span class="w">  </span><span class="nx">users</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="nx">user</span><span class="p">);</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">saveUsers</span><span class="p">(</span><span class="nx">users</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">publicUser</span><span class="p">(</span><span class="nx">user</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">findUserById</span><span class="p">(</span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">await</span><span class="w"> </span><span class="nx">loadUsers</span><span class="p">()).</span><span class="nx">find</span><span class="p">((</span><span class="nx">u</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">u</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">id</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">publicUser</span><span class="p">(</span><span class="nx">user</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">verifyCredentials</span><span class="p">(</span><span class="nx">email</span><span class="p">,</span><span class="w"> </span><span class="nx">password</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">await</span><span class="w"> </span><span class="nx">loadUsers</span><span class="p">()).</span><span class="nx">find</span><span class="p">((</span><span class="nx">u</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">u</span><span class="p">.</span><span class="nx">email</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">email</span><span class="p">.</span><span class="nx">trim</span><span class="p">().</span><span class="nx">toLowerCase</span><span class="p">());</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">user</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">bcrypt</span><span class="p">.</span><span class="nx">compare</span><span class="p">(</span><span class="nx">password</span><span class="p">,</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">passwordHash</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">ok</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">publicUser</span><span class="p">(</span><span class="nx">user</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">middleware/auth-jwt.js</span><span class="code-actions"><a class="btn-sm" href="../code/jwt-login/middleware/auth-jwt.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: middleware/auth-jwt.js</span>
+<span class="c1">// requireToken  – lets a request through only with a valid Bearer token</span>
+<span class="c1">// requireRole   – lets it through only if the token's role matches</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">jwt</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'jsonwebtoken'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">OPTIONS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">algorithms</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'HS256'</span><span class="p">],</span><span class="w"> </span><span class="nx">issuer</span><span class="o">:</span><span class="w"> </span><span class="s1">'student-portal'</span><span class="w"> </span><span class="p">};</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">requireToken</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">header</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'Authorization'</span><span class="p">)</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">''</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">scheme</span><span class="p">,</span><span class="w"> </span><span class="nx">token</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">header</span><span class="p">.</span><span class="nx">split</span><span class="p">(</span><span class="s1">' '</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">scheme</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">'Bearer'</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="nx">token</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">401</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Access token required'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">claims</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">jwt</span><span class="p">.</span><span class="nx">verify</span><span class="p">(</span><span class="nx">token</span><span class="p">,</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">JWT_SECRET</span><span class="p">,</span><span class="w"> </span><span class="nx">OPTIONS</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">req</span><span class="p">.</span><span class="nx">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">claims</span><span class="p">.</span><span class="nx">sub</span><span class="p">),</span><span class="w"> </span><span class="nx">role</span><span class="o">:</span><span class="w"> </span><span class="nx">claims</span><span class="p">.</span><span class="nx">role</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="nx">next</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">message</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">name</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'TokenExpiredError'</span>
+<span class="w">      </span><span class="o">?</span><span class="w"> </span><span class="s1">'Access token expired'</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s1">'Invalid access token'</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">401</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="nx">message</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">requireRole</span><span class="p">(</span><span class="nx">role</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">user</span><span class="o">?</span><span class="p">.</span><span class="nx">role</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nx">role</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">403</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Permission denied'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">next</span><span class="p">();</span>
+<span class="w">  </span><span class="p">};</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">routes/auth.js</span><span class="code-actions"><a class="btn-sm" href="../code/jwt-login/routes/auth.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: routes/auth.js</span>
+<span class="c1">// POST /register, POST /login, GET /profile, GET /staff-notices</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Router</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'express'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">jwt</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'jsonwebtoken'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createUser</span><span class="p">,</span><span class="w"> </span><span class="nx">verifyCredentials</span><span class="p">,</span><span class="w"> </span><span class="nx">findUserById</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'../data/userStore.js'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">requireToken</span><span class="p">,</span><span class="w"> </span><span class="nx">requireRole</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'../middleware/auth-jwt.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">router</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">Router</span><span class="p">();</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">EXPIRES_IN_SECONDS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">15</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">60</span><span class="p">;</span><span class="w">            </span><span class="c1">// 15 minutes</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">EMAIL_PATTERN</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sr">/^[^\s@]+@[^\s@]+\.[^\s@]+$/</span><span class="p">;</span>
+
+<span class="nx">router</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s1">'/register'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">email</span><span class="p">,</span><span class="w"> </span><span class="nx">password</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">body</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="p">{};</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="ow">typeof</span><span class="w"> </span><span class="nx">name</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">'string'</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">name</span><span class="p">.</span><span class="nx">trim</span><span class="p">().</span><span class="nx">length</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">2</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">name</span><span class="p">.</span><span class="nx">trim</span><span class="p">().</span><span class="nx">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">60</span><span class="w"> </span><span class="o">||</span>
+<span class="w">      </span><span class="ow">typeof</span><span class="w"> </span><span class="nx">email</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">'string'</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="nx">EMAIL_PATTERN</span><span class="p">.</span><span class="nx">test</span><span class="p">(</span><span class="nx">email</span><span class="p">.</span><span class="nx">trim</span><span class="p">())</span><span class="w"> </span><span class="o">||</span>
+<span class="w">      </span><span class="ow">typeof</span><span class="w"> </span><span class="nx">password</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">'string'</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">password</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">8</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">password</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">64</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span>
+<span class="w">      </span><span class="s1">'name (2-60 characters), a valid email and a password of 8 to 64 characters are required'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">201</span><span class="p">).</span><span class="nx">json</span><span class="p">(</span><span class="k">await</span><span class="w"> </span><span class="nx">createUser</span><span class="p">({</span><span class="w"> </span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">email</span><span class="p">,</span><span class="w"> </span><span class="nx">password</span><span class="w"> </span><span class="p">}));</span>
+<span class="p">});</span>
+
+<span class="nx">router</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s1">'/login'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">email</span><span class="p">,</span><span class="w"> </span><span class="nx">password</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">body</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="p">{};</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">typeof</span><span class="w"> </span><span class="nx">email</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'string'</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="ow">typeof</span><span class="w"> </span><span class="nx">password</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'string'</span>
+<span class="w">    </span><span class="o">?</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">verifyCredentials</span><span class="p">(</span><span class="nx">email</span><span class="p">,</span><span class="w"> </span><span class="nx">password</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">user</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// The same message for a wrong e-mail and a wrong password</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">401</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Invalid email or password'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">accessToken</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">jwt</span><span class="p">.</span><span class="nx">sign</span><span class="p">(</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nx">sub</span><span class="o">:</span><span class="w"> </span><span class="nb">String</span><span class="p">(</span><span class="nx">user</span><span class="p">.</span><span class="nx">id</span><span class="p">),</span><span class="w"> </span><span class="nx">role</span><span class="o">:</span><span class="w"> </span><span class="nx">user</span><span class="p">.</span><span class="nx">role</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">JWT_SECRET</span><span class="p">,</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nx">algorithm</span><span class="o">:</span><span class="w"> </span><span class="s1">'HS256'</span><span class="p">,</span><span class="w"> </span><span class="nx">expiresIn</span><span class="o">:</span><span class="w"> </span><span class="nx">EXPIRES_IN_SECONDS</span><span class="p">,</span><span class="w"> </span><span class="nx">issuer</span><span class="o">:</span><span class="w"> </span><span class="s1">'student-portal'</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">accessToken</span><span class="p">,</span><span class="w"> </span><span class="nx">tokenType</span><span class="o">:</span><span class="w"> </span><span class="s1">'Bearer'</span><span class="p">,</span><span class="w"> </span><span class="nx">expiresIn</span><span class="o">:</span><span class="w"> </span><span class="nx">EXPIRES_IN_SECONDS</span><span class="p">,</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="nx">router</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'/profile'</span><span class="p">,</span><span class="w"> </span><span class="nx">requireToken</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">findUserById</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">user</span><span class="p">.</span><span class="nx">id</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">user</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">404</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'User not found'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">user</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="nx">router</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'/staff-notices'</span><span class="p">,</span><span class="w"> </span><span class="nx">requireToken</span><span class="p">,</span><span class="w"> </span><span class="nx">requireRole</span><span class="p">(</span><span class="s1">'teacher'</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">([{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s1">'Marks entry closes Friday'</span><span class="w"> </span><span class="p">}]);</span>
+<span class="p">});</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">router</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">create-teacher.js</span><span class="code-actions"><a class="btn-sm" href="../code/jwt-login/create-teacher.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: create-teacher.js</span>
+<span class="c1">// Creates one teacher account, used to test the role check.</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createUser</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./data/userStore.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">password</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">TEACHER_PASSWORD</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">''</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">password</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">8</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">password</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">64</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="s1">'Set TEACHER_PASSWORD (8 to 64 characters) in .env first.'</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">process</span><span class="p">.</span><span class="nx">exit</span><span class="p">(</span><span class="mf">1</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">teacher</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">createUser</span><span class="p">({</span>
+<span class="w">    </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Harjeet Kaur'</span><span class="p">,</span><span class="w"> </span><span class="nx">email</span><span class="o">:</span><span class="w"> </span><span class="s1">'harjeet.kaur@example.in'</span><span class="p">,</span><span class="w"> </span><span class="nx">password</span><span class="p">,</span><span class="w"> </span><span class="nx">role</span><span class="o">:</span><span class="w"> </span><span class="s1">'teacher'</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Teacher account created:'</span><span class="p">,</span><span class="w"> </span><span class="nx">teacher</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="s1">'Could not create the teacher account:'</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">message</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">public/index.html</span><span class="code-actions"><a class="btn-sm" href="../code/jwt-login/public/index.html" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="p">&lt;</span><span class="nt">html</span> <span class="na">lang</span><span class="o">=</span><span class="s">"en"</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"UTF-8"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">name</span><span class="o">=</span><span class="s">"viewport"</span> <span class="na">content</span><span class="o">=</span><span class="s">"width=device-width, initial-scale=1"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span>Login – Student Portal<span class="p">&lt;/</span><span class="nt">title</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"style.css"</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">main</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>Student Portal Login<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+
+    <span class="p">&lt;</span><span class="nt">section</span> <span class="na">id</span><span class="o">=</span><span class="s">"auth-forms"</span> <span class="na">class</span><span class="o">=</span><span class="s">"grid"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">form</span> <span class="na">id</span><span class="o">=</span><span class="s">"register-form"</span> <span class="na">class</span><span class="o">=</span><span class="s">"panel"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span>Register<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">"reg-name"</span><span class="p">&gt;</span>Name<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">input</span> <span class="na">id</span><span class="o">=</span><span class="s">"reg-name"</span> <span class="na">name</span><span class="o">=</span><span class="s">"name"</span> <span class="na">required</span> <span class="na">minlength</span><span class="o">=</span><span class="s">"2"</span> <span class="na">maxlength</span><span class="o">=</span><span class="s">"60"</span> <span class="na">autocomplete</span><span class="o">=</span><span class="s">"name"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">"reg-email"</span><span class="p">&gt;</span>E-mail<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">input</span> <span class="na">id</span><span class="o">=</span><span class="s">"reg-email"</span> <span class="na">name</span><span class="o">=</span><span class="s">"email"</span> <span class="na">type</span><span class="o">=</span><span class="s">"email"</span> <span class="na">required</span> <span class="na">autocomplete</span><span class="o">=</span><span class="s">"email"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">"reg-password"</span><span class="p">&gt;</span>Password (8 to 64 characters)<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">input</span> <span class="na">id</span><span class="o">=</span><span class="s">"reg-password"</span> <span class="na">name</span><span class="o">=</span><span class="s">"password"</span> <span class="na">type</span><span class="o">=</span><span class="s">"password"</span> <span class="na">required</span>
+               <span class="na">minlength</span><span class="o">=</span><span class="s">"8"</span> <span class="na">maxlength</span><span class="o">=</span><span class="s">"64"</span> <span class="na">autocomplete</span><span class="o">=</span><span class="s">"new-password"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"submit"</span><span class="p">&gt;</span>Register<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+      <span class="p">&lt;/</span><span class="nt">form</span><span class="p">&gt;</span>
+
+      <span class="p">&lt;</span><span class="nt">form</span> <span class="na">id</span><span class="o">=</span><span class="s">"login-form"</span> <span class="na">class</span><span class="o">=</span><span class="s">"panel"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span>Log in<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">"login-email"</span><span class="p">&gt;</span>E-mail<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">input</span> <span class="na">id</span><span class="o">=</span><span class="s">"login-email"</span> <span class="na">name</span><span class="o">=</span><span class="s">"email"</span> <span class="na">type</span><span class="o">=</span><span class="s">"email"</span> <span class="na">required</span> <span class="na">autocomplete</span><span class="o">=</span><span class="s">"username"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">"login-password"</span><span class="p">&gt;</span>Password<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">input</span> <span class="na">id</span><span class="o">=</span><span class="s">"login-password"</span> <span class="na">name</span><span class="o">=</span><span class="s">"password"</span> <span class="na">type</span><span class="o">=</span><span class="s">"password"</span> <span class="na">required</span>
+               <span class="na">autocomplete</span><span class="o">=</span><span class="s">"current-password"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"submit"</span><span class="p">&gt;</span>Log in<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+      <span class="p">&lt;/</span><span class="nt">form</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
+
+    <span class="p">&lt;</span><span class="nt">section</span> <span class="na">id</span><span class="o">=</span><span class="s">"dashboard"</span> <span class="na">class</span><span class="o">=</span><span class="s">"panel"</span> <span class="na">hidden</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span>Profile<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">pre</span> <span class="na">id</span><span class="o">=</span><span class="s">"profile"</span><span class="p">&gt;&lt;/</span><span class="nt">pre</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">p</span> <span class="na">id</span><span class="o">=</span><span class="s">"expiry"</span><span class="p">&gt;&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"actions"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"button"</span> <span class="na">id</span><span class="o">=</span><span class="s">"staff-btn"</span><span class="p">&gt;</span>Open staff notices (teachers only)<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"button"</span> <span class="na">id</span><span class="o">=</span><span class="s">"logout-btn"</span><span class="p">&gt;</span>Log out<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+      <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
+
+    <span class="p">&lt;</span><span class="nt">p</span> <span class="na">id</span><span class="o">=</span><span class="s">"message"</span> <span class="na">role</span><span class="o">=</span><span class="s">"status"</span> <span class="na">aria-live</span><span class="o">=</span><span class="s">"polite"</span><span class="p">&gt;&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">main</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">script</span> <span class="na">src</span><span class="o">=</span><span class="s">"app.js"</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">public/app.js</span><span class="code-actions"><a class="btn-sm" href="../code/jwt-login/public/app.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: public/app.js</span>
+<span class="c1">// The token is kept in sessionStorage: it is removed when the tab is closed.</span>
+<span class="c1">// (A production system would usually keep it in memory or in an HttpOnly</span>
+<span class="c1">// cookie to reduce the risk from cross-site scripting.)</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">message</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#message'</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">forms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#auth-forms'</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">dashboard</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#dashboard'</span><span class="p">);</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">show</span><span class="p">(</span><span class="nx">text</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">message</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">text</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">callApi</span><span class="p">(</span><span class="nx">path</span><span class="p">,</span><span class="w"> </span><span class="nx">options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">token</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">sessionStorage</span><span class="p">.</span><span class="nx">getItem</span><span class="p">(</span><span class="s1">'accessToken'</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">headers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s1">'Content-Type'</span><span class="o">:</span><span class="w"> </span><span class="s1">'application/json'</span><span class="w"> </span><span class="p">};</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">token</span><span class="p">)</span><span class="w"> </span><span class="nx">headers</span><span class="p">.</span><span class="nx">Authorization</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`Bearer </span><span class="si">${</span><span class="nx">token</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="sb">`/api/v1/auth</span><span class="si">${</span><span class="nx">path</span><span class="si">}</span><span class="sb">`</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="nx">options</span><span class="p">,</span><span class="w"> </span><span class="nx">headers</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">status</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">204</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">status</span><span class="o">:</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">status</span><span class="p">,</span><span class="w"> </span><span class="nx">ok</span><span class="o">:</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">ok</span><span class="p">,</span><span class="w"> </span><span class="nx">body</span><span class="w"> </span><span class="p">};</span>
+<span class="p">}</span>
+
+<span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#register-form'</span><span class="p">).</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'submit'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">event</span><span class="p">.</span><span class="nx">preventDefault</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Object</span><span class="p">.</span><span class="nx">fromEntries</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="nx">FormData</span><span class="p">(</span><span class="nx">event</span><span class="p">.</span><span class="nx">target</span><span class="p">));</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">callApi</span><span class="p">(</span><span class="s1">'/register'</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">method</span><span class="o">:</span><span class="w"> </span><span class="s1">'POST'</span><span class="p">,</span><span class="w"> </span><span class="nx">body</span><span class="o">:</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">show</span><span class="p">(</span><span class="nx">result</span><span class="p">.</span><span class="nx">ok</span>
+<span class="w">    </span><span class="o">?</span><span class="w"> </span><span class="sb">`Registered </span><span class="si">${</span><span class="nx">result</span><span class="p">.</span><span class="nx">body</span><span class="p">.</span><span class="nx">email</span><span class="si">}</span><span class="sb"> (status </span><span class="si">${</span><span class="nx">result</span><span class="p">.</span><span class="nx">status</span><span class="si">}</span><span class="sb">). You can now log in.`</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="sb">`Registration failed (</span><span class="si">${</span><span class="nx">result</span><span class="p">.</span><span class="nx">status</span><span class="si">}</span><span class="sb">): </span><span class="si">${</span><span class="nx">result</span><span class="p">.</span><span class="nx">body</span><span class="p">.</span><span class="nx">error</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">result</span><span class="p">.</span><span class="nx">ok</span><span class="p">)</span><span class="w"> </span><span class="nx">event</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">reset</span><span class="p">();</span>
+<span class="p">});</span>
+
+<span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#login-form'</span><span class="p">).</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'submit'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">event</span><span class="p">.</span><span class="nx">preventDefault</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Object</span><span class="p">.</span><span class="nx">fromEntries</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="nx">FormData</span><span class="p">(</span><span class="nx">event</span><span class="p">.</span><span class="nx">target</span><span class="p">));</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">callApi</span><span class="p">(</span><span class="s1">'/login'</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">method</span><span class="o">:</span><span class="w"> </span><span class="s1">'POST'</span><span class="p">,</span><span class="w"> </span><span class="nx">body</span><span class="o">:</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">result</span><span class="p">.</span><span class="nx">ok</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">show</span><span class="p">(</span><span class="sb">`Login failed (</span><span class="si">${</span><span class="nx">result</span><span class="p">.</span><span class="nx">status</span><span class="si">}</span><span class="sb">): </span><span class="si">${</span><span class="nx">result</span><span class="p">.</span><span class="nx">body</span><span class="p">.</span><span class="nx">error</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nx">sessionStorage</span><span class="p">.</span><span class="nx">setItem</span><span class="p">(</span><span class="s1">'accessToken'</span><span class="p">,</span><span class="w"> </span><span class="nx">result</span><span class="p">.</span><span class="nx">body</span><span class="p">.</span><span class="nx">accessToken</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">sessionStorage</span><span class="p">.</span><span class="nx">setItem</span><span class="p">(</span><span class="s1">'expiresAt'</span><span class="p">,</span><span class="w"> </span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">result</span><span class="p">.</span><span class="nx">body</span><span class="p">.</span><span class="nx">expiresIn</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1000</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">event</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">reset</span><span class="p">();</span>
+<span class="w">  </span><span class="nx">show</span><span class="p">(</span><span class="sb">`Logged in as </span><span class="si">${</span><span class="nx">result</span><span class="p">.</span><span class="nx">body</span><span class="p">.</span><span class="nx">user</span><span class="p">.</span><span class="nx">name</span><span class="si">}</span><span class="sb">.`</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">loadProfile</span><span class="p">();</span>
+<span class="p">});</span>
+
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">loadProfile</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">callApi</span><span class="p">(</span><span class="s1">'/profile'</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">result</span><span class="p">.</span><span class="nx">ok</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">sessionStorage</span><span class="p">.</span><span class="nx">clear</span><span class="p">();</span>
+<span class="w">    </span><span class="nx">forms</span><span class="p">.</span><span class="nx">hidden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">dashboard</span><span class="p">.</span><span class="nx">hidden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">result</span><span class="p">.</span><span class="nx">status</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">401</span><span class="p">)</span><span class="w"> </span><span class="nx">show</span><span class="p">(</span><span class="sb">`Please log in again: </span><span class="si">${</span><span class="nx">result</span><span class="p">.</span><span class="nx">body</span><span class="p">.</span><span class="nx">error</span><span class="si">}</span><span class="sb">.`</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#profile'</span><span class="p">).</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">result</span><span class="p">.</span><span class="nx">body</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="mf">2</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">expires</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">(</span><span class="nb">Number</span><span class="p">(</span><span class="nx">sessionStorage</span><span class="p">.</span><span class="nx">getItem</span><span class="p">(</span><span class="s1">'expiresAt'</span><span class="p">)));</span>
+<span class="w">  </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#expiry'</span><span class="p">).</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="sb">`Token expires at </span><span class="si">${</span><span class="nx">expires</span><span class="p">.</span><span class="nx">toLocaleTimeString</span><span class="p">(</span><span class="s1">'en-IN'</span><span class="p">)</span><span class="si">}</span><span class="sb">.`</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">forms</span><span class="p">.</span><span class="nx">hidden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">dashboard</span><span class="p">.</span><span class="nx">hidden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#staff-btn'</span><span class="p">).</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'click'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">callApi</span><span class="p">(</span><span class="s1">'/staff-notices'</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">show</span><span class="p">(</span><span class="nx">result</span><span class="p">.</span><span class="nx">ok</span>
+<span class="w">    </span><span class="o">?</span><span class="w"> </span><span class="sb">`Staff notices: </span><span class="si">${</span><span class="nx">result</span><span class="p">.</span><span class="nx">body</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">n</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">n</span><span class="p">.</span><span class="nx">title</span><span class="p">).</span><span class="nx">join</span><span class="p">(</span><span class="s1">'; '</span><span class="p">)</span><span class="si">}</span><span class="sb">`</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="sb">`Status </span><span class="si">${</span><span class="nx">result</span><span class="p">.</span><span class="nx">status</span><span class="si">}</span><span class="sb">: </span><span class="si">${</span><span class="nx">result</span><span class="p">.</span><span class="nx">body</span><span class="p">.</span><span class="nx">error</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#logout-btn'</span><span class="p">).</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'click'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// With JWTs, logging out means the client forgets the token</span>
+<span class="w">  </span><span class="nx">sessionStorage</span><span class="p">.</span><span class="nx">clear</span><span class="p">();</span>
+<span class="w">  </span><span class="nx">forms</span><span class="p">.</span><span class="nx">hidden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">dashboard</span><span class="p">.</span><span class="nx">hidden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">show</span><span class="p">(</span><span class="s1">'Logged out.'</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">sessionStorage</span><span class="p">.</span><span class="nx">getItem</span><span class="p">(</span><span class="s1">'accessToken'</span><span class="p">))</span><span class="w"> </span><span class="nx">loadProfile</span><span class="p">();</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">public/style.css</span><span class="code-actions"><a class="btn-sm" href="../code/jwt-login/public/style.css" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c">/* File: public/style.css */</span>
+
+<span class="c">/* The hidden attribute must always win over display: flex/grid set below */</span>
+<span class="o">[</span><span class="nt">hidden</span><span class="o">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="w"> </span><span class="cp">!important</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">body</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-family</span><span class="p">:</span><span class="w"> </span><span class="n">system-ui</span><span class="p">,</span><span class="w"> </span><span class="s2">"Segoe UI"</span><span class="p">,</span><span class="w"> </span><span class="n">Roboto</span><span class="p">,</span><span class="w"> </span><span class="n">Arial</span><span class="p">,</span><span class="w"> </span><span class="kc">sans-serif</span><span class="p">;</span>
+<span class="w">  </span><span class="k">line-height</span><span class="p">:</span><span class="w"> </span><span class="mf">1.5</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#1f2933</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#f4f6f9</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">main</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">max-width</span><span class="p">:</span><span class="w"> </span><span class="mi">760</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="kc">auto</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">grid</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="k">grid</span><span class="p">;</span>
+<span class="w">  </span><span class="k">grid-template-columns</span><span class="p">:</span><span class="w"> </span><span class="nf">repeat</span><span class="p">(</span><span class="kc">auto</span><span class="nv">-fit</span><span class="p">,</span><span class="w"> </span><span class="nf">minmax</span><span class="p">(</span><span class="mi">260</span><span class="kt">px</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="n">fr</span><span class="p">));</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">panel</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="w">  </span><span class="k">box-shadow</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">1</span><span class="kt">px</span><span class="w"> </span><span class="mi">3</span><span class="kt">px</span><span class="w"> </span><span class="nb">rgba</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.12</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">panel</span><span class="w"> </span><span class="nt">h2</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin-top</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">label</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">block</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin-top</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">600</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">input</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">width</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="kt">%</span><span class="p">;</span>
+<span class="w">  </span><span class="k">box-sizing</span><span class="p">:</span><span class="w"> </span><span class="kc">border-box</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font</span><span class="p">:</span><span class="w"> </span><span class="kc">inherit</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">button</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin-top</span><span class="p">:</span><span class="w"> </span><span class="mf">0.75</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.375</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#1a4d8f</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font</span><span class="p">:</span><span class="w"> </span><span class="kc">inherit</span><span class="p">;</span>
+<span class="w">  </span><span class="k">cursor</span><span class="p">:</span><span class="w"> </span><span class="kc">pointer</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">actions</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">flex-wrap</span><span class="p">:</span><span class="w"> </span><span class="kc">wrap</span><span class="p">;</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">pre</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">overflow-x</span><span class="p">:</span><span class="w"> </span><span class="kc">auto</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.75</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#1f2933</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#e4e7eb</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">#</span><span class="nn">message</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">600</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="explanation-of-the-source-code">Explanation of the Source Code</h2>
+<p><strong>Secret check.</strong> The server stops immediately with a clear message if <code>JWT_SECRET</code> is missing or shorter than 32 characters. A short or guessable secret would allow anyone to sign valid tokens.</p>
+<p><strong><code>userStore.js</code>.</strong> E-mails are trimmed and converted to lower case before saving and comparing, so <code>AMAN.SHARMA@example.in</code> and <code>aman.sharma@example.in</code> are the same account. <code>bcrypt.hash(password, 12)</code> generates a new salt each time. <code>publicUser()</code> removes <code>passwordHash</code> from every object leaving the module, so a hash can never be sent to a browser by mistake. The file is read on every request for simplicity; a real application would use a database such as MongoDB (Practical 13).</p>
+<p><strong>Login.</strong> <code>verifyCredentials()</code> returns <code>null</code> both for an unknown e-mail and for a wrong password, and the route answers the same message, <em>Invalid email or password</em>, so that attackers cannot discover which e-mail addresses are registered. The token's <code>sub</code> claim holds the user id as a string (as the JWT standard expects) and <code>role</code> the role; <code>expiresIn: 900</code> adds <code>exp</code> 15 minutes after <code>iat</code>.</p>
+<p><strong><code>requireToken</code>.</strong> <code>header.split(' ')</code> gives <code>['Bearer', '&lt;token&gt;']</code>. <code>jwt.verify()</code> checks the signature, the expiry and the issuer. Passing <code>algorithms: ['HS256']</code> prevents <em>algorithm confusion</em> attacks, in which a token claims a different or no algorithm. <code>TokenExpiredError</code> and other errors are reported with different messages, both with status 401.</p>
+<p><strong><code>requireRole('teacher')</code></strong> runs after <code>requireToken</code>, so <code>req.user</code> already exists. A student with a perfectly valid token receives <strong>403</strong>: they are authenticated but not authorised.</p>
+<p><strong>Logout.</strong> A JWT cannot be deleted on the server; logging out means the client discards the token. That is why access tokens are short-lived. The page keeps the token in <code>sessionStorage</code> (cleared when the tab is closed); the comment in <code>app.js</code> notes the safer alternatives – memory or an <code>HttpOnly</code> cookie – discussed in Sections 6.10 and 8.8.</p>
+<h2 id="steps-to-execute-the-program">Steps to Execute the Program</h2>
+<ol>
+<li>Start the server (after preparing <code>.env</code>):</li>
+</ol>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm install
+npm start
+</code></pre></div>
+<p>The terminal shows <code>Auth API on http://localhost:3000</code>.</p>
+<ol start="2">
+<li>Open <code>http://localhost:3000</code>. Register <em>Aman Sharma</em>, <code>aman.sharma@example.in</code>, password <code>Library@2027</code>. Then log in with a wrong password (error) and with the right one: the profile appears with the token's expiry time.</li>
+<li>Click <strong>Open staff notices (teachers only)</strong>: <em>Status 403: Permission denied</em>.</li>
+<li>In a second terminal, create the teacher account and log in as the teacher on the page; staff notices now open:</li>
+</ol>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm run create-teacher
+</code></pre></div>
+<ol start="5">
+<li><strong>Postman:</strong> send <code>POST http://localhost:3000/api/v1/auth/login</code> with the JSON body <code>{"email":"aman.sharma@example.in","password":"Library@2027"}</code>, copy <code>accessToken</code> from the response, then send <code>GET /api/v1/auth/profile</code> with <strong>Authorization &gt; Auth Type: Bearer Token</strong> and the copied token.</li>
+<li>Paste the token into <a href="https://www.jwt.io/">https://www.jwt.io/</a> – or any JWT decoder – to see its header and payload (decode only test tokens; never paste real tokens into websites).</li>
+<li>Open <code>data/users.json</code>: passwords appear only as <code>$2b$12$…</code> hashes.</li>
+</ol>
+<h2 id="output">Output</h2>
+<p>The requests below were sent to the running server with <code>curl</code>. The token is shortened; the real one is about 200 characters long.</p>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Authentication API</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>### 1. Register
+{"id":1,"name":"Aman Sharma","email":"aman.sharma@example.in","role":"student"}  [201]
+### 2. Register again with the same e-mail in capitals
+{"error":"Email is already registered"}  [409]
+### 3. Register with a short password
+{"error":"name (2-60 characters), a valid email and a password of 8 to 64 characters are required"}  [400]
+### 4. Profile without a token
+{"error":"Access token required"}  [401]
+### 5. Login with a wrong password
+{"error":"Invalid email or password"}  [401]
+### 6. Login with the correct password
+{"accessToken":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9s...","tokenType":"Bearer","expiresIn":900,"user":{"id":1,"name":"Aman Sharma","email":"aman.sharma@example.in","role":"student"}}
+### Number of parts in the token: 3
+### 7. Profile with the token
+{"id":1,"name":"Aman Sharma","email":"aman.sharma@example.in","role":"student"}  [200]
+### 8. Staff notices with the student's token
+{"error":"Permission denied"}  [403]
+### 9. Token with one character changed in the signature
+{"error":"Invalid access token"}  [401]
+### 10. Token whose exp is one minute in the past
+{"error":"Access token expired"}  [401]
+### 11. npm run create-teacher
+Teacher account created: {
+  id: 2,
+  name: 'Harjeet Kaur',
+  email: 'harjeet.kaur@example.in',
+  role: 'teacher'
+}
+### 12. Staff notices with the teacher's token
+[{"id":1,"title":"Marks entry closes Friday"}]  [200]
+</code></pre></div></div>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">data/users.json (hashes shortened)</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>[
+  {
+    "id": 1,
+    "name": "Aman Sharma",
+    "email": "aman.sharma@example.in",
+    "role": "student",
+    "passwordHash": "$2b$12$..."
+  },
+  {
+    "id": 2,
+    "name": "Harjeet Kaur",
+    "email": "harjeet.kaur@example.in",
+    "role": "teacher",
+    "passwordHash": "$2b$12$..."
+  }
+]
+</code></pre></div></div>
+<figure class="fig" id="fig-prc-14-001"><a href="../assets/images/practicals/prc-14-001.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-14-001.png" alt="Registration Completed on the Login Page" loading="lazy"></a><figcaption><strong>Figure PRC-14-001:</strong> Registration Completed on the Login Page <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig" id="fig-prc-14-002"><a href="../assets/images/practicals/prc-14-002.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-14-002.png" alt="Login Rejected with a Wrong Password" loading="lazy"></a><figcaption><strong>Figure PRC-14-002:</strong> Login Rejected with a Wrong Password <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig" id="fig-prc-14-003"><a href="../assets/images/practicals/prc-14-003.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-14-003.png" alt="Profile Loaded with the JWT – Staff Notices Refused (403)" loading="lazy"></a><figcaption><strong>Figure PRC-14-003:</strong> Profile Loaded with the JWT – Staff Notices Refused (403) <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-14-004"><div class="ph" role="img" aria-label="Screenshot placeholder: Bearer Token in Postman"><span class="ph-id">PRC-14-004</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Postman with GET http://localhost:3000/api/v1/auth/profile, the Authorization tab set to Bearer Token with a token pasted, and the response 200 OK with the user&#x27;s JSON.</span></div><figcaption><strong>Figure PRC-14-004:</strong> Bearer Token in Postman</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-14-005"><div class="ph" role="img" aria-label="Screenshot placeholder: Decoded JWT – Header and Payload"><span class="ph-id">PRC-14-005</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">A JWT decoder showing a token from this practical split into header {&quot;alg&quot;:&quot;HS256&quot;,&quot;typ&quot;:&quot;JWT&quot;} and payload {&quot;sub&quot;:&quot;1&quot;,&quot;role&quot;:&quot;student&quot;,&quot;iat&quot;:…,&quot;exp&quot;:…,&quot;iss&quot;:&quot;student-portal&quot;}, with the signature section.</span></div><figcaption><strong>Figure PRC-14-005:</strong> Decoded JWT – Header and Payload</figcaption></figure>
+<h2 id="testing-and-verification">Testing and Verification</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Register a new user</td>
+<td>201; response has no <code>passwordHash</code></td>
+</tr>
+<tr>
+<td>Register the same e-mail (any letter case)</td>
+<td>409</td>
+</tr>
+<tr>
+<td>Short password / invalid e-mail</td>
+<td>400</td>
+</tr>
+<tr>
+<td>Wrong password, unknown e-mail</td>
+<td>401 with the same message</td>
+</tr>
+<tr>
+<td>Correct login</td>
+<td>200 with a 3-part token, <code>expiresIn: 900</code></td>
+</tr>
+<tr>
+<td><code>/profile</code> without, with altered, with expired token</td>
+<td>401 with the matching message</td>
+</tr>
+<tr>
+<td><code>/profile</code> with a valid token</td>
+<td>200</td>
+</tr>
+<tr>
+<td><code>/staff-notices</code> as student / as teacher</td>
+<td>403 / 200</td>
+</tr>
+<tr>
+<td><code>users.json</code></td>
+<td>Only bcrypt hashes beginning <code>$2b$12$</code></td>
+</tr>
+<tr>
+<td>Start without <code>JWT_SECRET</code></td>
+<td>Server prints the error and exits</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-errors-and-troubleshooting">Common Errors and Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>JWT_SECRET must be set in .env…</em> and the server exits</td>
+<td><code>.env</code> missing, secret too short, or the server was started with <code>node server.js</code> (which does not load <code>.env</code>)</td>
+<td>Create <code>.env</code> with a long random secret and start with <code>npm start</code> (it uses <code>--env-file=.env</code>).</td>
+</tr>
+<tr>
+<td><em>Invalid access token</em> for every request</td>
+<td>Token copied with quotes or spaces, or the secret changed after login</td>
+<td>Copy only the token; log in again after changing the secret.</td>
+</tr>
+<tr>
+<td><em>Access token required</em> although a token was sent</td>
+<td>Header written as <code>Authorization: &lt;token&gt;</code> without <code>Bearer</code></td>
+<td>Use <code>Authorization: Bearer &lt;token&gt;</code> or Postman's Bearer Token type.</td>
+</tr>
+<tr>
+<td><code>npm install bcrypt</code> fails with node-gyp errors</td>
+<td>Unusual platform without a ready-built binary</td>
+<td>Use Node.js LTS on x64; as a last resort use the pure-JavaScript package <code>bcryptjs</code> (same API).</td>
+</tr>
+<tr>
+<td>Login always fails after restarting</td>
+<td><code>users.json</code> deleted, or registered with different spelling</td>
+<td>Register again; e-mails are compared in lower case.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<p>A login system was implemented with bcrypt-hashed passwords and JSON Web Tokens. Registration rejected invalid and duplicate users, login issued a signed 15-minute HS256 token, protected routes accepted only valid and unexpired tokens, and role-based middleware separated student and teacher access. All twelve test cases, including altered and expired tokens, produced the expected responses.</p>
+<h2 id="viva-voce-questions-with-answers">Viva-Voce Questions with Answers</h2>
+<details class="qa"><summary>1. Difference between authentication and authorisation?</summary><div class="qa-body"><p>Authentication verifies identity (for example by password); authorisation decides what an authenticated user is allowed to do (for example by role).</p></div></details>
+<details class="qa"><summary>2. Why are passwords hashed and not encrypted?</summary><div class="qa-body"><p>Encryption is reversible with the key; if the key leaked, every password would be exposed. Hashing is one-way: the server can check a password by hashing it again but cannot recover the original.</p></div></details>
+<details class="qa"><summary>3. What are the salt and the cost factor in bcrypt?</summary><div class="qa-body"><p>The salt is a random value added to each password before hashing, so identical passwords give different hashes. The cost factor sets how many rounds are performed (2^cost), making each hash deliberately slow to resist guessing.</p></div></details>
+<details class="qa"><summary>4. What are the three parts of a JWT?</summary><div class="qa-body"><p>Header (algorithm and type), payload (claims such as <code>sub</code>, <code>role</code>, <code>iat</code>, <code>exp</code>, <code>iss</code>) and signature, each Base64URL-encoded and joined with dots.</p></div></details>
+<details class="qa"><summary>5. Is the payload of a JWT secret?</summary><div class="qa-body"><p>No. It is only encoded and can be read by anyone. The signature prevents modification, not reading, so no sensitive data should be put in the payload.</p></div></details>
+<details class="qa"><summary>6. What happens if someone changes the role in the payload from student to teacher?</summary><div class="qa-body"><p>The signature no longer matches the header and payload, so <code>jwt.verify()</code> throws <em>invalid signature</em> and the request is rejected with 401.</p></div></details>
+<details class="qa"><summary>7. Why are access tokens given a short lifetime?</summary><div class="qa-body"><p>A JWT stays valid until it expires and cannot easily be revoked; a short lifetime limits the damage if a token is stolen. Longer sessions use refresh tokens.</p></div></details>
+<details class="qa"><summary>8. Difference between 401 and 403?</summary><div class="qa-body"><p>401 Unauthorized means the request is not authenticated (missing or invalid credentials). 403 Forbidden means the user is authenticated but lacks permission.</p></div></details>
+<details class="qa"><summary>9. Why does the login give the same message for a wrong e-mail and a wrong password?</summary><div class="qa-body"><p>To avoid user enumeration – revealing which e-mail addresses have accounts, which helps attackers.</p></div></details>
+<details class="qa"><summary>10. Compare session-based and token-based authentication.</summary><div class="qa-body"><p>Sessions store the login state on the server (Programs 6.21–6.25) and send only a session ID cookie; they are easy to revoke but need a session store. JWTs carry the state in the signed token, so the server stores nothing and scales easily, but tokens are harder to revoke before they expire.</p></div></details>
+<h2 id="additional-practice-tasks">Additional Practice Tasks</h2>
+<ol>
+<li>Store users in MongoDB instead of <code>users.json</code> (reuse <code>db-mongo.js</code> from Practical 13).</li>
+<li>Add rate limiting to <code>/login</code>: after five failed attempts from the same IP address in ten minutes, answer 429.</li>
+<li>Send the token in an <code>HttpOnly</code>, <code>SameSite=Strict</code> cookie instead of returning it in JSON, and read it in <code>requireToken</code>.</li>
+<li>Add a refresh token with a 7-day lifetime and a <code>/refresh</code> route that issues new access tokens.</li>
+</ol>
+<h2 id="downloadable-source-code">Downloadable Source Code</h2>
+<p>Download <code>jwt-login.zip</code> with the button at the top of the page. It does not contain <code>.env</code> or <code>users.json</code>; create <code>.env</code> from <code>.env.example</code>.</p>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="mongodb-queries.html"><span>Previous</span>Practical 13</a><a class="next" href="websocket-chat.html"><span>Next</span>Practical 15</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Companion website to the textbook <em>Advanced Web Development</em> by Dr. Puneet Kumar.</p>
+  <p><a href="../index.html">Home</a> · <a href="../installations/index.html">Installation guides</a> · <a href="../practicals/index.html">Laboratory exercises</a> · <a href="#content">Back to top</a></p>
+</footer>
+<script src="../assets/js/site.js?v=3" defer></script>
+</body>
+</html>

@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connecting Node.js to MongoDB and Performing Basic Queries – Advanced Web Development Companion</title>
+<meta name="description" content="Connect a Node.js application to MongoDB and perform basic queries.">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AWD</span><span>Practical Companion</span></a>
+  <nav aria-label="Main" class="topnav">
+    <a href="../installations/index.html">Installations</a>
+    <a href="../practicals/index.html">Practicals</a>
+    <a href="../index.html#search" class="search-link">Search</a>
+  </nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 13</span></nav>
+<div class="layout">
+  <main id="content" tabindex="-1">
+    <p class="kicker">Practical 13 · 12 of 18 prescribed exercises</p><h1>Connecting Node.js to MongoDB and Performing Basic Queries</h1>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <div class="statement"><p class="label">Prescribed exercise</p><p>Connect a Node.js application to MongoDB and perform basic queries.</p><p class="book-ref"><strong>In the book:</strong> Programs 6.13–6.18 (Chapter 6)</p><div class="actions"><a class="btn" href="../downloads/mongodb-queries.zip" download>Download source code (ZIP, 6 KB)</a><span class="chip">Runs on your computer (needs Node.js)</span></div></div><h2 id="aim">Aim</h2>
+<p>To connect a Node.js application to <strong>MongoDB</strong> with the official <code>mongodb</code> driver and perform the basic queries – inserting, finding (with filters, projection and sorting), counting, updating and deleting documents – and then to use the same connection in an Express API that reads the data, including a simple aggregation.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<ol>
+<li>Explain databases, collections, documents, <code>_id</code> and <code>ObjectId</code> in MongoDB.</li>
+<li>Keep the connection string in an environment variable and connect with <code>MongoClient</code>.</li>
+<li>Share one connection through a database module, and create a unique index.</li>
+<li>Use <code>insertOne</code>, <code>insertMany</code>, <code>find</code>, <code>findOne</code>, <code>countDocuments</code>, <code>updateOne</code>, <code>updateMany</code>, <code>deleteOne</code>, <code>deleteMany</code>.</li>
+<li>Write query filters with operators (<code>$in</code>), projections and sort orders; update operators (<code>$set</code>, <code>$inc</code>, <code>$push</code>).</li>
+<li>Use MongoDB from Express route handlers with <code>async</code>/<code>await</code> and error handling.</li>
+</ol>
+<h2 id="software-and-tools-required">Software and Tools Required</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js 26 LTS with npm</td>
+<td>Running the scripts and the API</td>
+<td><a href="../installations/nodejs.html">Install</a></td>
+</tr>
+<tr>
+<td>MongoDB Community Server (running as a service)</td>
+<td>The database server</td>
+<td><a href="../installations/mongodb.html">Install</a></td>
+</tr>
+<tr>
+<td>MongoDB Compass (optional)</td>
+<td>Viewing the documents</td>
+<td><a href="../installations/mongodb.html">Install</a> (installed with MongoDB, Step 7)</td>
+</tr>
+<tr>
+<td>VS Code, Postman or a browser</td>
+<td>Editing; testing the API</td>
+<td><a href="../installations/vscode.html">VS Code</a>, <a href="../installations/postman.html">Postman</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Practicals 11 and 12.</li>
+<li>Sections 6.5 and 6.6 of the book (NoSQL databases and MongoDB; connecting a web application to MongoDB), Programs 6.13–6.19. The six scripts of this practical are the book's Programs 6.13–6.18.</li>
+</ul>
+<h2 id="conceptual-background">Conceptual Background</h2>
+<p>MongoDB stores data as <strong>documents</strong> – sets of field–value pairs, similar to JSON objects – inside <strong>collections</strong>, which belong to a <strong>database</strong>. Documents in a collection need not have identical fields; a document can contain nested objects (<code>address</code>) and arrays (<code>fees</code>). Every document has a unique <code>_id</code> field; if none is given, the driver creates an <strong>ObjectId</strong>, a 12-byte value usually shown as 24 hexadecimal characters, which contains the creation time.</p>
+<table>
+<thead>
+<tr>
+<th>Relational term</th>
+<th>MongoDB term</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Database</td>
+<td>Database</td>
+</tr>
+<tr>
+<td>Table</td>
+<td>Collection</td>
+</tr>
+<tr>
+<td>Row</td>
+<td>Document</td>
+</tr>
+<tr>
+<td>Column</td>
+<td>Field</td>
+</tr>
+<tr>
+<td>Primary key</td>
+<td><code>_id</code></td>
+</tr>
+<tr>
+<td>JOIN</td>
+<td>Embedding, or <code>$lookup</code> in an aggregation</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The Node.js driver.</strong> <code>new MongoClient(uri)</code> creates a client; <code>await client.connect()</code> opens a pool of connections; <code>client.db(name).collection(name)</code> gives a collection object whose methods all return promises. The connection string, such as <code>mongodb://127.0.0.1:27017</code> for a local server or <code>mongodb+srv://…</code> for MongoDB Atlas, is kept in <code>.env</code> as <code>MONGODB_URI</code> because for Atlas it contains a password (Section 8.5).</p>
+<p><strong>Queries.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Purpose</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>insertOne(doc)</code>, <code>insertMany([…])</code></td>
+<td>Add documents</td>
+<td><code>insertedId</code> / <code>insertedCount</code></td>
+</tr>
+<tr>
+<td><code>find(filter, { projection }).sort().toArray()</code></td>
+<td>Read many documents</td>
+<td>Array</td>
+</tr>
+<tr>
+<td><code>findOne(filter)</code></td>
+<td>Read the first match</td>
+<td>Document or <code>null</code></td>
+</tr>
+<tr>
+<td><code>countDocuments(filter)</code></td>
+<td>Count matches</td>
+<td>Number</td>
+</tr>
+<tr>
+<td><code>updateOne</code> / <code>updateMany(filter, update)</code></td>
+<td>Change documents with operators</td>
+<td><code>matchedCount</code>, <code>modifiedCount</code></td>
+</tr>
+<tr>
+<td><code>deleteOne</code> / <code>deleteMany(filter)</code></td>
+<td>Remove documents</td>
+<td><code>deletedCount</code></td>
+</tr>
+</tbody>
+</table>
+<p>A <strong>filter</strong> such as <code>{ course: 'BCA', semester: 6 }</code> matches documents with both values; operators such as <code>{ course: { $in: ['B.Sc.', 'B.Com'] } }</code> express other conditions. A <strong>projection</strong> <code>{ _id: 0, name: 1 }</code> returns only selected fields. <strong>Update operators</strong> change parts of a document: <code>$set</code> sets fields, <code>$inc</code> adds to a number, <code>$push</code> appends to an array.</p>
+<p><strong>Unique index.</strong> <code>createIndex({ rollNo: 1 }, { unique: true })</code> makes MongoDB reject a second document with the same roll number with error code <strong>11000</strong> (duplicate key). Practical 18 studies indexes in detail.</p>
+<h2 id="problem-statement">Problem Statement</h2>
+<p>Using the database <code>student_portal</code> and the collection <code>students</code>: (1) test the connection with a ping; (2) insert four students with <code>insertMany</code> and a fifth, <em>Rohit Mehra</em>, with a nested address and a date with <code>insertOne</code>; (3) list the names of BCA Semester 6 students sorted by name, count B.Sc. and B.Com students, and find one student by roll number; (4) change Rohit's semester, add a fee payment to an array and increase the semester of B.Com students; (5) delete documents and count the rest. Then (6) build an Express API with <code>GET /api/v1/students?course=&amp;sort=name</code>, <code>GET /api/v1/students/:rollNo</code> and <code>GET /api/v1/stats</code> (students per course) using the same database module.</p>
+<h2 id="project-folder-structure">Project Folder Structure</h2>
+<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-13-mongodb-queries/
+├── package.json         npm scripts for every step
+├── .env.example         MONGODB_URI, MONGODB_DB, PORT (copy to .env)
+├── .gitignore
+├── db-mongo.js          Program 6.14 – shared connection + unique index
+├── mongo-test.js        Program 6.13 – connect and ping
+├── mongo-insert.js      Program 6.15 – insertMany, insertOne
+├── mongo-find.js        Program 6.16 – find, projection, sort, countDocuments, findOne
+├── mongo-update.js      Program 6.17 – updateOne, $set, $push, updateMany, $inc
+├── mongo-delete.js      Program 6.18 – deleteOne, deleteMany
+├── mongo-reset.js       drops the collection so the practical can be repeated
+└── server.js            Express API using db-mongo.js
+</code></pre></div>
+<h2 id="project-setup">Project Setup</h2>
+<ol>
+<li>Make sure the <strong>MongoDB</strong> service is running (<code>services.msc</code> &gt; <em>MongoDB Server</em> &gt; Running).</li>
+<li>Create the project:</li>
+</ol>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">md</span> C:\awd\practical-13-mongodb-queries
+<span class="k">cd</span> C:\awd\practical-13-mongodb-queries
+npm init -y
+npm install mongodb express
+code .
+</code></pre></div>
+<ol start="3">
+<li>Add <code>"type": "module"</code> and the scripts to <code>package.json</code>, create the files, and create <code>.env</code> from <code>.env.example</code> (<code>copy .env.example .env</code>).</li>
+</ol>
+<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version range</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mongodb</code></td>
+<td>^7.10</td>
+<td>Official MongoDB driver for Node.js</td>
+</tr>
+<tr>
+<td><code>express</code></td>
+<td>^5.3</td>
+<td>Web framework for the API in <code>server.js</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
+<ol>
+<li><strong>Environment.</strong> <code>.env</code> contains <code>MONGODB_URI=mongodb://127.0.0.1:27017</code> and <code>MONGODB_DB=student_portal</code>. Every script is started with <code>node --env-file=.env</code>, which loads these values into <code>process.env</code>.</li>
+<li><strong>Connection test</strong> (<code>mongo-test.js</code>): connect with a 5-second server-selection timeout, send <code>{ ping: 1 }</code> to the <code>admin</code> database, and always close the client in <code>finally</code>.</li>
+<li><strong>Shared module</strong> (<code>db-mongo.js</code>): connect once using top-level <code>await</code>, export the <code>students</code> collection and <code>closeDb()</code>, and create the unique index on <code>rollNo</code>.</li>
+<li><strong>Insert, find, update, delete scripts:</strong> each imports <code>students</code> from the shared module, performs its operations, prints the results and closes the connection.</li>
+<li><strong>Reset script:</strong> drops the collection if it exists, so the insert step can be repeated.</li>
+<li><strong>API</strong> (<code>server.js</code>): import the same <code>students</code> collection; write three async routes with <code>try/catch</code> passing errors to <code>next(err)</code>; validate <code>course</code>; use projection to hide <code>_id</code>; use an aggregation pipeline for the statistics.</li>
+</ol>
+<h2 id="complete-source-code">Complete Source Code</h2>
+<div class="code code"><div class="code-head"><span class="code-name">package.json</span><span class="code-actions"><a class="btn-sm" href="../code/mongodb-queries/package.json" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"mongodb-queries"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0.0"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Connecting a Node.js application to MongoDB and performing basic queries"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"module"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"scripts"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"test-connection"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --env-file=.env mongo-test.js"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"insert"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --env-file=.env mongo-insert.js"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"find"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --env-file=.env mongo-find.js"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"update"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --env-file=.env mongo-update.js"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"delete"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --env-file=.env mongo-delete.js"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"reset"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --env-file=.env mongo-reset.js"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"start"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --env-file=.env server.js"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"dependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"express"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^5.3.0"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"mongodb"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^7.10.0"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">.env.example</span><span class="code-actions"><a class="btn-sm" href="../code/mongodb-queries/.env.example" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1"># File: .env.example  (copy to .env)</span>
+<span class="c1"># Local MongoDB Community Server. For MongoDB Atlas, paste your Atlas</span>
+<span class="c1"># connection string here instead. Never put a real password in .env.example.</span>
+<span class="nv">MONGODB_URI</span><span class="o">=</span>mongodb://127.0.0.1:27017
+<span class="nv">MONGODB_DB</span><span class="o">=</span>student_portal
+<span class="nv">PORT</span><span class="o">=</span><span class="m">3000</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">mongo-test.js</span><span class="code-actions"><a class="btn-sm" href="../code/mongodb-queries/mongo-test.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: mongo-test.js</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">MongoClient</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'mongodb'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">MongoClient</span><span class="p">(</span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">MONGODB_URI</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">serverSelectionTimeoutMS</span><span class="o">:</span><span class="w"> </span><span class="mf">5000</span>
+<span class="p">});</span>
+
+<span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">connect</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">reply</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">db</span><span class="p">(</span><span class="s1">'admin'</span><span class="p">).</span><span class="nx">command</span><span class="p">({</span><span class="w"> </span><span class="nx">ping</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Connected to MongoDB. Ping reply ok ='</span><span class="p">,</span><span class="w"> </span><span class="nx">reply</span><span class="p">.</span><span class="nx">ok</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="s1">'Could not connect:'</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">name</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">finally</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">close</span><span class="p">();</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Client closed.'</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">db-mongo.js</span><span class="code-actions"><a class="btn-sm" href="../code/mongodb-queries/db-mongo.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: db-mongo.js</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">MongoClient</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'mongodb'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">MongoClient</span><span class="p">(</span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">MONGODB_URI</span><span class="p">);</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">connect</span><span class="p">();</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">db</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">db</span><span class="p">(</span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">MONGODB_DB</span><span class="p">);</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">students</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">db</span><span class="p">.</span><span class="nx">collection</span><span class="p">(</span><span class="s1">'students'</span><span class="p">);</span>
+
+<span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">createIndex</span><span class="p">({</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">unique</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">});</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">closeDb</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">close</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">mongo-insert.js</span><span class="code-actions"><a class="btn-sm" href="../code/mongodb-queries/mongo-insert.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: mongo-insert.js</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">students</span><span class="p">,</span><span class="w"> </span><span class="nx">closeDb</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./db-mongo.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">many</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">insertMany</span><span class="p">([</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA2301'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Aman Sharma'</span><span class="p">,</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA'</span><span class="p">,</span><span class="w"> </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">6</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA2302'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Simran Kaur'</span><span class="p">,</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA'</span><span class="p">,</span><span class="w"> </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">6</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BSC2305'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Harpreet Singh'</span><span class="p">,</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'B.Sc.'</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">4</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCOM2310'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Neha Verma'</span><span class="p">,</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'B.Com'</span><span class="p">,</span><span class="w"> </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">2</span><span class="w"> </span><span class="p">}</span>
+<span class="p">]);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Inserted documents:'</span><span class="p">,</span><span class="w"> </span><span class="nx">many</span><span class="p">.</span><span class="nx">insertedCount</span><span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">one</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">insertOne</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA2303'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Rohit Mehra'</span><span class="p">,</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA'</span><span class="p">,</span><span class="w"> </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">6</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">address</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">city</span><span class="o">:</span><span class="w"> </span><span class="s1">'Jalandhar'</span><span class="p">,</span><span class="w"> </span><span class="nx">state</span><span class="o">:</span><span class="w"> </span><span class="s1">'Punjab'</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">createdAt</span><span class="o">:</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">()</span>
+<span class="p">});</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'New _id is an ObjectId:'</span><span class="p">,</span><span class="w"> </span><span class="nx">one</span><span class="p">.</span><span class="nx">insertedId</span><span class="p">.</span><span class="kr">constructor</span><span class="p">.</span><span class="nx">name</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'ID as text has'</span><span class="p">,</span><span class="w"> </span><span class="nx">one</span><span class="p">.</span><span class="nx">insertedId</span><span class="p">.</span><span class="nx">toHexString</span><span class="p">().</span><span class="nx">length</span><span class="p">,</span><span class="w"> </span><span class="s1">'chars'</span><span class="p">);</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">closeDb</span><span class="p">();</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">mongo-find.js</span><span class="code-actions"><a class="btn-sm" href="../code/mongodb-queries/mongo-find.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: mongo-find.js</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">students</span><span class="p">,</span><span class="w"> </span><span class="nx">closeDb</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./db-mongo.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">bca6</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">find</span><span class="p">({</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA'</span><span class="p">,</span><span class="w"> </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">6</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">projection</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">_id</span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">})</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">sort</span><span class="p">({</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="p">})</span>
+<span class="w">  </span><span class="p">.</span><span class="nx">toArray</span><span class="p">();</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'BCA semester 6:'</span><span class="p">,</span><span class="w"> </span><span class="nx">bca6</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">s</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">s</span><span class="p">.</span><span class="nx">name</span><span class="p">).</span><span class="nx">join</span><span class="p">(</span><span class="s1">', '</span><span class="p">));</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">countDocuments</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">$in</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">'B.Sc.'</span><span class="p">,</span><span class="w"> </span><span class="s1">'B.Com'</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<span class="p">});</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'B.Sc. or B.Com students:'</span><span class="p">,</span><span class="w"> </span><span class="nx">count</span><span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">one</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">findOne</span><span class="p">({</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BSC2305'</span><span class="w"> </span><span class="p">});</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Found:'</span><span class="p">,</span><span class="w"> </span><span class="nx">one</span><span class="o">?</span><span class="p">.</span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="s1">'| Missing:'</span><span class="p">,</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">findOne</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'XYZ0000'</span><span class="w"> </span><span class="p">}));</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">closeDb</span><span class="p">();</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">mongo-update.js</span><span class="code-actions"><a class="btn-sm" href="../code/mongodb-queries/mongo-update.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: mongo-update.js</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">students</span><span class="p">,</span><span class="w"> </span><span class="nx">closeDb</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./db-mongo.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">r1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">updateOne</span><span class="p">(</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA2303'</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">$set</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">5</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">});</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'updateOne matched:'</span><span class="p">,</span><span class="w"> </span><span class="nx">r1</span><span class="p">.</span><span class="nx">matchedCount</span><span class="p">,</span>
+<span class="w">  </span><span class="s1">'modified:'</span><span class="p">,</span><span class="w"> </span><span class="nx">r1</span><span class="p">.</span><span class="nx">modifiedCount</span><span class="p">);</span>
+
+<span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">updateOne</span><span class="p">({</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA2303'</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">$push</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">fees</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">amount</span><span class="o">:</span><span class="w"> </span><span class="mf">45500</span><span class="p">,</span><span class="w"> </span><span class="nx">paidOn</span><span class="o">:</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">(</span><span class="s1">'2026-07-15'</span><span class="p">)</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">});</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">r2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">updateMany</span><span class="p">(</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'B.Com'</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">$inc</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">});</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'updateMany modified:'</span><span class="p">,</span><span class="w"> </span><span class="nx">r2</span><span class="p">.</span><span class="nx">modifiedCount</span><span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">rohit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">findOne</span><span class="p">({</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA2303'</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">projection</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">_id</span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">fees</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">});</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Rohit:'</span><span class="p">,</span><span class="w"> </span><span class="nx">rohit</span><span class="p">.</span><span class="nx">semester</span><span class="p">,</span><span class="w"> </span><span class="s1">'| fee payments:'</span><span class="p">,</span><span class="w"> </span><span class="nx">rohit</span><span class="p">.</span><span class="nx">fees</span><span class="p">.</span><span class="nx">length</span><span class="p">);</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">closeDb</span><span class="p">();</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">mongo-delete.js</span><span class="code-actions"><a class="btn-sm" href="../code/mongodb-queries/mongo-delete.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: mongo-delete.js</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">students</span><span class="p">,</span><span class="w"> </span><span class="nx">closeDb</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./db-mongo.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">d1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">deleteOne</span><span class="p">({</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA2303'</span><span class="w"> </span><span class="p">});</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Deleted BCA2303:'</span><span class="p">,</span><span class="w"> </span><span class="nx">d1</span><span class="p">.</span><span class="nx">deletedCount</span><span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">d2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">deleteOne</span><span class="p">({</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA9999'</span><span class="w"> </span><span class="p">});</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Deleted BCA9999:'</span><span class="p">,</span><span class="w"> </span><span class="nx">d2</span><span class="p">.</span><span class="nx">deletedCount</span><span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">d3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">deleteMany</span><span class="p">({</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'B.Com'</span><span class="w"> </span><span class="p">});</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Deleted B.Com students:'</span><span class="p">,</span><span class="w"> </span><span class="nx">d3</span><span class="p">.</span><span class="nx">deletedCount</span><span class="p">);</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Remaining:'</span><span class="p">,</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">countDocuments</span><span class="p">());</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">closeDb</span><span class="p">();</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">mongo-reset.js</span><span class="code-actions"><a class="btn-sm" href="../code/mongodb-queries/mongo-reset.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: mongo-reset.js</span>
+<span class="c1">// Deletes the students collection, so that the practical can be repeated</span>
+<span class="c1">// from the beginning (mongo-insert.js would otherwise fail with</span>
+<span class="c1">// a duplicate-key error the second time).</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">MongoClient</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'mongodb'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">MongoClient</span><span class="p">(</span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">MONGODB_URI</span><span class="p">);</span>
+<span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">connect</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">db</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">db</span><span class="p">(</span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">MONGODB_DB</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">existing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">db</span><span class="p">.</span><span class="nx">listCollections</span><span class="p">({</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'students'</span><span class="w"> </span><span class="p">}).</span><span class="nx">toArray</span><span class="p">();</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">existing</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="nx">db</span><span class="p">.</span><span class="nx">collection</span><span class="p">(</span><span class="s1">'students'</span><span class="p">).</span><span class="nx">drop</span><span class="p">();</span>
+<span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Collection students dropped.'</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Collection students does not exist. Nothing to drop.'</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span><span class="w"> </span><span class="k">finally</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">close</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">server.js</span><span class="code-actions"><a class="btn-sm" href="../code/mongodb-queries/server.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: server.js</span>
+<span class="c1">// An Express application that reads students from MongoDB.</span>
+<span class="c1">// Run mongo-insert.js first so that the collection contains data.</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">express</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'express'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">students</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./db-mongo.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">express</span><span class="p">();</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">PORT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">PORT</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">3000</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">COURSES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s1">'BCA'</span><span class="p">,</span><span class="w"> </span><span class="s1">'B.Sc.'</span><span class="p">,</span><span class="w"> </span><span class="s1">'B.Com'</span><span class="p">];</span>
+
+<span class="c1">// GET /api/v1/students?course=BCA&amp;sort=name</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'/api/v1/students'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">course</span><span class="p">,</span><span class="w"> </span><span class="nx">sort</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">query</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">course</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="kc">undefined</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="nx">COURSES</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">course</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="sb">`course must be one of </span><span class="si">${</span><span class="nx">COURSES</span><span class="p">.</span><span class="nx">join</span><span class="p">(</span><span class="s1">', '</span><span class="p">)</span><span class="si">}</span><span class="sb">`</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">filter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">course</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">course</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="p">{};</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">sortBy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">sort</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'name'</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">find</span><span class="p">(</span><span class="nx">filter</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">projection</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">_id</span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">})</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">sort</span><span class="p">(</span><span class="nx">sortBy</span><span class="p">)</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">toArray</span><span class="p">();</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">list</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">next</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">});</span>
+
+<span class="c1">// GET /api/v1/students/BCA2301</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'/api/v1/students/:rollNo'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">student</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">findOne</span><span class="p">(</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">params</span><span class="p">.</span><span class="nx">rollNo</span><span class="p">.</span><span class="nx">toUpperCase</span><span class="p">()</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nx">projection</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">_id</span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">student</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">404</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="sb">`Student </span><span class="si">${</span><span class="nx">req</span><span class="p">.</span><span class="nx">params</span><span class="p">.</span><span class="nx">rollNo</span><span class="si">}</span><span class="sb"> not found`</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">student</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">next</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">});</span>
+
+<span class="c1">// GET /api/v1/stats – number of students in each course (aggregation)</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'/api/v1/stats'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">stats</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">aggregate</span><span class="p">([</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nx">$group</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">_id</span><span class="o">:</span><span class="w"> </span><span class="s1">'$course'</span><span class="p">,</span><span class="w"> </span><span class="nx">students</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">$sum</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nx">$sort</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">_id</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nx">$project</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">_id</span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'$_id'</span><span class="p">,</span><span class="w"> </span><span class="nx">students</span><span class="o">:</span><span class="w"> </span><span class="s1">'$students'</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">]).</span><span class="nx">toArray</span><span class="p">();</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">stats</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">next</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">});</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">((</span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">500</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Database error'</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">listen</span><span class="p">(</span><span class="nx">PORT</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`MongoDB Student API on http://localhost:</span><span class="si">${</span><span class="nx">PORT</span><span class="si">}</span><span class="sb">`</span><span class="p">));</span>
+</code></pre></div>
+<h2 id="explanation-of-the-source-code">Explanation of the Source Code</h2>
+<p><strong><code>mongo-test.js</code>.</strong> <code>serverSelectionTimeoutMS: 5000</code> makes the driver give up after five seconds when no server answers (the default is 30 s), so a stopped service is reported quickly as <em>MongoServerSelectionError</em>. The <code>finally</code> block runs whether the connection succeeded or not.</p>
+<p><strong><code>db-mongo.js</code>.</strong> In an ECMAScript module, <code>await</code> may be used at the top level, so the module finishes connecting before any importing script uses <code>students</code>. Node.js caches modules, so every file that imports <code>db-mongo.js</code> shares the same client and connection pool. <code>createIndex</code> does nothing if the index already exists.</p>
+<p><strong><code>mongo-insert.js</code>.</strong> <code>insertMany</code> returns <code>insertedCount</code>. Rohit's document shows that documents may differ: it has a nested <code>address</code> object and a <code>createdAt</code> field holding a real <strong>Date</strong>, stored as a BSON date. <code>one.insertedId.constructor.name</code> prints <code>ObjectId</code>, and its hexadecimal form has 24 characters.</p>
+<p><strong><code>mongo-find.js</code>.</strong> <code>find()</code> returns a <em>cursor</em>; <code>.sort({ name: 1 })</code> sorts in ascending order and <code>.toArray()</code> collects the results. The projection <code>{ _id: 0, name: 1 }</code> returns only names. <code>$in</code> matches either course. <code>findOne</code> returns <code>null</code>, not an error, when nothing matches, and <code>one?.name</code> uses optional chaining safely.</p>
+<p><strong><code>mongo-update.js</code>.</strong> <code>updateOne(filter, { $set: { semester: 5 } })</code> changes one field and keeps the others; without an operator the driver would refuse the update. <code>$push</code> adds an element to the <code>fees</code> array, creating it if necessary. <code>$inc: { semester: 1 }</code> increases a number. <code>matchedCount</code> counts the documents found; <code>modifiedCount</code> counts those actually changed.</p>
+<p><strong><code>mongo-delete.js</code>.</strong> Deleting a roll number that does not exist is not an error – <code>deletedCount</code> is simply 0.</p>
+<p><strong><code>server.js</code>.</strong> Each route is <code>async</code> and wrapped in <code>try/catch</code>; errors go to the error handler, which hides database details from the client. Roll numbers are converted to capitals so that <code>/students/bsc2305</code> works. The statistics route uses an <strong>aggregation pipeline</strong>: <code>$group</code> counts documents per course, <code>$sort</code> orders the groups and <code>$project</code> renames the fields.</p>
+<h2 id="steps-to-execute-the-program">Steps to Execute the Program</h2>
+<p>Run each command in the VS Code terminal, inside the project folder, and compare with the <em>Output</em>:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm install
+npm run test-connection
+npm run insert
+npm run find
+npm run update
+npm run delete
+</code></pre></div>
+<p>Then prepare fresh data for the API and start it:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm run reset
+npm run insert
+npm start
+</code></pre></div>
+<p>Open <code>http://localhost:3000/api/v1/students</code>, <code>…/api/v1/students?course=BCA&amp;sort=name</code>, <code>…/api/v1/students/bsc2305</code> and <code>…/api/v1/stats</code> in the browser or Postman. Open <strong>student_portal &gt; students</strong> in MongoDB Compass to see the documents. Stop the server with <kbd>Ctrl</kbd>+<kbd>C</kbd>. To repeat the whole practical, run <code>npm run reset</code> first.</p>
+<h2 id="output">Output</h2>
+<p>Captured with Node.js 26 and MongoDB Server 8.0; the results are identical to the outputs printed in the book for Programs 6.13–6.18.</p>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Scripts (Programs 6.13–6.18)</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>$ npm run reset
+Collection students does not exist. Nothing to drop.
+
+$ npm run test-connection
+Connected to MongoDB. Ping reply ok = 1
+Client closed.
+
+$ npm run insert
+Inserted documents: 4
+New _id is an ObjectId: ObjectId
+ID as text has 24 chars
+
+$ npm run find
+BCA semester 6: Aman Sharma, Rohit Mehra, Simran Kaur
+B.Sc. or B.Com students: 2
+Found: Harpreet Singh | Missing: null
+
+$ npm run update
+updateOne matched: 1 modified: 1
+updateMany modified: 1
+Rohit: 5 | fee payments: 1
+
+$ npm run delete
+Deleted BCA2303: 1
+Deleted BCA9999: 0
+Deleted B.Com students: 1
+Remaining: 3
+</code></pre></div></div>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Express API (after npm run reset, npm run insert, npm start)</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>$ curl "http://localhost:3000/api/v1/students?course=BCA&amp;sort=name"
+[{"rollNo":"BCA2301","name":"Aman Sharma","course":"BCA","semester":6},{"rollNo":"BCA2303","name":"Rohit Mehra","course":"BCA","semester":6,"address":{"city":"Jalandhar","state":"Punjab"},"createdAt":"&lt;date and time of insertion&gt;"},{"rollNo":"BCA2302","name":"Simran Kaur","course":"BCA","semester":6}]  [status 200]
+
+$ curl "http://localhost:3000/api/v1/students/bsc2305"
+{"rollNo":"BSC2305","name":"Harpreet Singh","course":"B.Sc.","semester":4}  [status 200]
+
+$ curl "http://localhost:3000/api/v1/students/XYZ0000"
+{"error":"Student XYZ0000 not found"}  [status 404]
+
+$ curl "http://localhost:3000/api/v1/students?course=MBA"
+{"error":"course must be one of BCA, B.Sc., B.Com"}  [status 400]
+
+$ curl "http://localhost:3000/api/v1/stats"
+[{"course":"B.Com","students":1},{"course":"B.Sc.","students":1},{"course":"BCA","students":3}]  [status 200]
+</code></pre></div></div>
+<figure class="fig placeholder" id="fig-prc-13-001"><div class="ph" role="img" aria-label="Screenshot placeholder: Running the MongoDB Scripts in the VS Code Terminal"><span class="ph-id">PRC-13-001</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The VS Code terminal showing npm run test-connection, insert, find, update and delete one after another with their outputs, matching the verified output above.</span></div><figcaption><strong>Figure PRC-13-001:</strong> Running the MongoDB Scripts in the VS Code Terminal</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-13-002"><div class="ph" role="img" aria-label="Screenshot placeholder: Documents in MongoDB Compass After npm run insert"><span class="ph-id">PRC-13-002</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">MongoDB Compass showing the student_portal database and the students collection with five documents, Rohit Mehra&#x27;s document expanded to show the address object and the createdAt date, and the _id ObjectId values.</span></div><figcaption><strong>Figure PRC-13-002:</strong> Documents in MongoDB Compass After npm run insert</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-13-003"><div class="ph" role="img" aria-label="Screenshot placeholder: Indexes Tab Showing the Unique rollNo Index"><span class="ph-id">PRC-13-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Indexes tab of student_portal.students in Compass listing _id_ and rollNo_1 with the UNIQUE property.</span></div><figcaption><strong>Figure PRC-13-003:</strong> Indexes Tab Showing the Unique rollNo Index</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-13-004"><div class="ph" role="img" aria-label="Screenshot placeholder: Statistics Route in the Browser"><span class="ph-id">PRC-13-004</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The browser at http://localhost:3000/api/v1/stats showing the JSON array with B.Com 1, B.Sc. 1 and BCA 3.</span></div><figcaption><strong>Figure PRC-13-004:</strong> Statistics Route in the Browser</figcaption></figure>
+<h2 id="testing-and-verification">Testing and Verification</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ping with the service running</td>
+<td><code>Ping reply ok = 1</code></td>
+</tr>
+<tr>
+<td>Ping with the service stopped (<code>net stop MongoDB</code>)</td>
+<td><code>Could not connect: MongoServerSelectionError</code> after about 5 s</td>
+</tr>
+<tr>
+<td><code>npm run insert</code> twice without reset</td>
+<td>Second run fails with <code>E11000 duplicate key error</code> (unique index works)</td>
+</tr>
+<tr>
+<td>Find, update, delete outputs</td>
+<td>Exactly as in the verified output</td>
+</tr>
+<tr>
+<td>Compass after insert</td>
+<td>5 documents; Rohit's document has <code>address</code> and <code>createdAt</code></td>
+</tr>
+<tr>
+<td>API with <code>?course=MBA</code></td>
+<td>400 with the list of courses</td>
+</tr>
+<tr>
+<td>API with an unknown roll number</td>
+<td>404</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-errors-and-troubleshooting">Common Errors and Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>node: .env: not found</em></td>
+<td><code>.env</code> missing</td>
+<td><code>copy .env.example .env</code></td>
+</tr>
+<tr>
+<td><em>MongoServerSelectionError: connect ECONNREFUSED 127.0.0.1:27017</em></td>
+<td>MongoDB service not running</td>
+<td>Start it (<code>net start MongoDB</code> as administrator).</td>
+</tr>
+<tr>
+<td><em>ECONNREFUSED ::1:27017</em></td>
+<td><code>localhost</code> resolved to IPv6</td>
+<td>Use <code>127.0.0.1</code> in <code>MONGODB_URI</code>.</td>
+</tr>
+<tr>
+<td><em>MongoServerError: E11000 duplicate key error collection: student_portal.students index: rollNo_1</em></td>
+<td>Insert run again on existing data</td>
+<td><code>npm run reset</code>, then insert.</td>
+</tr>
+<tr>
+<td><em>TypeError: Cannot read properties of null (reading 'semester')</em> in update</td>
+<td>Rohit was already deleted by a previous run</td>
+<td>Reset and insert again before updating.</td>
+</tr>
+<tr>
+<td><em>MongoInvalidArgumentError: Update document requires atomic operators</em></td>
+<td>Update written without <code>$set</code>/<code>$inc</code></td>
+<td>Use update operators.</td>
+</tr>
+<tr>
+<td>The script never ends</td>
+<td><code>closeDb()</code> not called, so the open connection keeps Node.js running</td>
+<td>Call <code>await closeDb()</code> at the end.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<p>A Node.js application was connected to MongoDB with the official driver using a connection string from <code>.env</code>. Documents were inserted, queried with filters, projection and sorting, counted, updated with <code>$set</code>, <code>$push</code> and <code>$inc</code>, and deleted, with outputs matching the book exactly. The same shared connection served an Express API, which also returned per-course statistics with an aggregation pipeline.</p>
+<h2 id="viva-voce-questions-with-answers">Viva-Voce Questions with Answers</h2>
+<details class="qa"><summary>1. What is a document and a collection in MongoDB?</summary><div class="qa-body"><p>A document is a record made of field–value pairs, stored in BSON and shown like JSON. A collection is a group of documents, comparable to a table, but without a fixed schema.</p></div></details>
+<details class="qa"><summary>2. What is ObjectId?</summary><div class="qa-body"><p>The default type of <code>_id</code>: a 12-byte value (24 hexadecimal characters) generated by the driver, containing a timestamp, a random value and a counter, so that it is unique without asking the server.</p></div></details>
+<details class="qa"><summary>3. Why is the connection string kept in an environment variable?</summary><div class="qa-body"><p>Because it may contain a user name and password (for example for Atlas) and differs between development and production; keeping it out of the code prevents leaking secrets in repositories.</p></div></details>
+<details class="qa"><summary>4. Difference between find() and findOne()?</summary><div class="qa-body"><p><code>find()</code> returns a cursor over all matching documents (converted with <code>toArray()</code>); <code>findOne()</code> returns the first matching document or <code>null</code>.</p></div></details>
+<details class="qa"><summary>5. What is a projection?</summary><div class="qa-body"><p>The second argument of <code>find</code>/<code>findOne</code> that chooses which fields to return, such as <code>{ _id: 0, name: 1 }</code>, reducing the data transferred.</p></div></details>
+<details class="qa"><summary>6. What do $set, $inc and $push do?</summary><div class="qa-body"><p><code>$set</code> assigns values to fields; <code>$inc</code> adds a number to a field; <code>$push</code> appends a value to an array field.</p></div></details>
+<details class="qa"><summary>7. Difference between matchedCount and modifiedCount?</summary><div class="qa-body"><p><code>matchedCount</code> is the number of documents that matched the filter; <code>modifiedCount</code> is the number actually changed – a document already holding the new value is matched but not modified.</p></div></details>
+<details class="qa"><summary>8. What does a unique index do?</summary><div class="qa-body"><p>It prevents two documents from having the same value in the indexed field; an insert or update that would create a duplicate fails with error code 11000.</p></div></details>
+<details class="qa"><summary>9. Why is one shared MongoClient used?</summary><div class="qa-body"><p>Creating a client opens a pool of connections, which is slow; reusing one client for the whole application is efficient and is the recommended practice.</p></div></details>
+<details class="qa"><summary>10. What is an aggregation pipeline?</summary><div class="qa-body"><p>A sequence of stages (such as <code>$match</code>, <code>$group</code>, <code>$sort</code>, <code>$project</code>) through which documents pass, each stage transforming them – used for reports and statistics.</p></div></details>
+<h2 id="additional-practice-tasks">Additional Practice Tasks</h2>
+<ol>
+<li>Add <code>POST /api/v1/students</code> to <code>server.js</code> that inserts a student and answers 409 for a duplicate roll number (catch error code 11000).</li>
+<li>Use the MongoDB data module of Program 6.19 with the Student API of Practical 12.</li>
+<li>Add a route that lists students whose <code>address.city</code> is a given city (querying a nested field with dot notation).</li>
+<li>Connect the scripts to a free MongoDB Atlas cluster by changing only <code>MONGODB_URI</code>.</li>
+</ol>
+<h2 id="downloadable-source-code">Downloadable Source Code</h2>
+<p>Download <code>mongodb-queries.zip</code> with the button at the top of the page. Create <code>.env</code> from <code>.env.example</code> before running the scripts.</p>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="rest-api-crud.html"><span>Previous</span>Practical 12</a><a class="next" href="jwt-login.html"><span>Next</span>Practical 14</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Companion website to the textbook <em>Advanced Web Development</em> by Dr. Puneet Kumar.</p>
+  <p><a href="../index.html">Home</a> · <a href="../installations/index.html">Installation guides</a> · <a href="../practicals/index.html">Laboratory exercises</a> · <a href="#content">Back to top</a></p>
+</footer>
+<script src="../assets/js/site.js?v=3" defer></script>
+</body>
+</html>

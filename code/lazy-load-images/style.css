@@ -1,0 +1,97 @@
+/* File: style.css */
+
+/* The hidden attribute must always win over display: flex/grid set below */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.5;
+  color: #1f2933;
+  background: #f4f6f9;
+}
+
+.status-bar {
+  position: sticky;            /* stays at the top while scrolling */
+  top: 0;
+  z-index: 1;
+  padding: 0.5rem 1rem;
+  background: #1a4d8f;
+  color: #ffffff;
+}
+
+.status-bar h1 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.status-bar p {
+  margin: 0;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.tip {
+  padding: 0.75rem;
+  background: #fffbea;
+  border-left: 4px solid #b7791f;
+}
+
+.gallery {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gallery li {
+  margin-bottom: 60vh;          /* large gaps so that most images start off-screen */
+}
+
+/* width and height attributes in the HTML reserve the space,
+   so the page does not jump when an image arrives */
+.gallery img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: #d9e2ec;         /* grey box shown before the image loads */
+}
+
+.lazy {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.lazy.loaded {
+  opacity: 1;
+}
+
+.log {
+  position: fixed;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  max-width: 16rem;
+  max-height: 10rem;
+  overflow: auto;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.375rem;
+  background: rgba(31, 41, 51, 0.9);
+  color: #ffffff;
+  font-size: 0.8rem;
+}
+
+.log ol {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lazy {
+    transition: none;
+  }
+}

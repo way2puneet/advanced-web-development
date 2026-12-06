@@ -1,0 +1,16 @@
+{
+  "name": "jwt-login",
+  "version": "1.0.0",
+  "description": "Login system with bcrypt password hashing and JSON Web Tokens",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file=.env server.js",
+    "dev": "node --watch --env-file=.env server.js",
+    "create-teacher": "node --env-file=.env create-teacher.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3"
+  }
+}

@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple Web Server with Node.js and Express.js – Advanced Web Development Companion</title>
+<meta name="description" content="Set up a simple web server using Node.js and Express.js.">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AWD</span><span>Practical Companion</span></a>
+  <nav aria-label="Main" class="topnav">
+    <a href="../installations/index.html">Installations</a>
+    <a href="../practicals/index.html">Practicals</a>
+    <a href="../index.html#search" class="search-link">Search</a>
+  </nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 11</span></nav>
+<div class="layout">
+  <main id="content" tabindex="-1">
+    <p class="kicker">Practical 11 · 10 of 18 prescribed exercises</p><h1>Simple Web Server with Node.js and Express.js</h1>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <div class="statement"><p class="label">Prescribed exercise</p><p>Set up a simple web server using Node.js and Express.js.</p><p class="book-ref"><strong>In the book:</strong> Program 5.11 (Chapter 5)</p><div class="actions"><a class="btn" href="../downloads/express-server.zip" download>Download source code (ZIP, 5 KB)</a><span class="chip">Runs on your computer (needs Node.js)</span></div></div><h2 id="aim">Aim</h2>
+<p>To set up a simple web server with <strong>Node.js</strong> and <strong>Express.js</strong> that serves static files from a <code>public</code> folder, answers JSON API routes for notices (GET all, GET one, POST), uses its own logging middleware and built-in middleware, and handles unknown routes and errors with proper status codes.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<ol>
+<li>Create a Node.js project with <code>package.json</code>, ECMAScript modules and npm scripts.</li>
+<li>Create an Express application, define routes with <code>app.get()</code>/<code>app.post()</code> and start it with <code>app.listen()</code>.</li>
+<li>Read route parameters (<code>req.params</code>) and JSON bodies (<code>req.body</code>).</li>
+<li>Write custom middleware and use the built-in middleware <code>express.static()</code> and <code>express.json()</code>.</li>
+<li>Group routes with <code>express.Router()</code>.</li>
+<li>Return correct status codes and handle 404s and errors centrally.</li>
+</ol>
+<h2 id="software-and-tools-required">Software and Tools Required</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js 26 LTS with npm</td>
+<td>Running the server</td>
+<td><a href="../installations/nodejs.html">Install</a></td>
+</tr>
+<tr>
+<td>VS Code</td>
+<td>Editing; integrated terminal</td>
+<td><a href="../installations/vscode.html">Install</a></td>
+</tr>
+<tr>
+<td>Browser</td>
+<td>Opening the page and GET routes</td>
+<td>Built into the browser</td>
+</tr>
+<tr>
+<td>Postman (or <code>curl</code>)</td>
+<td>Sending the POST request</td>
+<td><a href="../installations/postman.html">Install</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Sections 5.1–5.5 of the book (Node.js, event-driven and asynchronous I/O, modules, server-side development with Express), Programs 5.8–5.11.</li>
+</ul>
+<h2 id="conceptual-background">Conceptual Background</h2>
+<p><strong>Node.js</strong> runs JavaScript on the server. Its built-in <code>http</code> module can create a web server (Program 5.8), but every route, header and body must then be handled by hand. <strong>Express</strong> is a small framework on top of <code>http</code> that provides:</p>
+<ul>
+<li><strong>Routing</strong> – <code>app.get('/path', handler)</code>, <code>app.post(...)</code>, with parameters such as <code>/:id</code>;</li>
+<li><strong>Request and response helpers</strong> – <code>req.params</code>, <code>req.query</code>, <code>req.body</code>, <code>res.json()</code>, <code>res.status()</code>, <code>res.send()</code>;</li>
+<li><strong>Middleware</strong> – functions <code>(req, res, next)</code> that run in order for each request and can read or change <code>req</code>/<code>res</code>, end the response, or call <code>next()</code> to pass control on.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Middleware in this practical</th>
+<th>Kind</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Logger <code>(req, res, next) =&gt; { console.log(...); next(); }</code></td>
+<td>Custom (application-level)</td>
+<td>Prints the time, method and URL of every request</td>
+</tr>
+<tr>
+<td><code>express.static('public')</code></td>
+<td>Built-in</td>
+<td>Sends files such as <code>index.html</code>, <code>style.css</code>, <code>app.js</code> from the <code>public</code> folder</td>
+</tr>
+<tr>
+<td><code>express.json({ limit: '10kb' })</code></td>
+<td>Built-in</td>
+<td>Parses JSON request bodies into <code>req.body</code>; rejects bodies larger than 10 KB</td>
+</tr>
+<tr>
+<td><code>Router</code> mounted at <code>/api/v1/notices</code></td>
+<td>Router-level</td>
+<td>Groups the notice routes in their own file</td>
+</tr>
+<tr>
+<td>404 handler <code>(req, res) =&gt; …</code> (last)</td>
+<td>Custom</td>
+<td>Runs when no route matched</td>
+</tr>
+<tr>
+<td>Error handler <code>(err, req, res, next) =&gt; …</code></td>
+<td>Error-handling</td>
+<td>Recognised by Express because it has <strong>four</strong> parameters</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Status codes</strong> tell the client what happened: <code>200 OK</code>, <code>201 Created</code> (a new resource was made), <code>400 Bad Request</code> (invalid input), <code>404 Not Found</code>, <code>500 Internal Server Error</code>.</p>
+<p><strong>Express 5</strong>, used by the book and this practical, passes errors from <code>async</code> route handlers to the error handler automatically and requires Node.js 18 or later.</p>
+<h2 id="problem-statement">Problem Statement</h2>
+<p>Create a Student Portal server on port 3000 (or the port in the environment variable <code>PORT</code>) that: logs every request; serves a home page from <code>public/</code> which lists the notices and has a form to add one; offers <code>GET /api/v1/notices</code>, <code>GET /api/v1/notices/:id</code> (404 if missing), <code>POST /api/v1/notices</code> (201 with the new notice; 400 if the title is missing, blank or longer than 100 characters), <code>GET /api/v1/time</code> and <code>GET /hello/:name</code>; answers 400 for invalid JSON and 404 JSON for any other route.</p>
+<h2 id="project-folder-structure">Project Folder Structure</h2>
+<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-11-express-server/
+├── package.json          "type": "module", scripts, dependency on express
+├── .gitignore            node_modules/ and .env
+├── server.js             the Express application
+├── routes/
+│   └── notices.js        Router for /api/v1/notices
+└── public/               static files sent by express.static()
+    ├── index.html
+    ├── style.css
+    └── app.js            browser code that calls the API
+</code></pre></div>
+<h2 id="project-setup">Project Setup</h2>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">md</span> C:\awd\practical-11-express-server
+<span class="k">cd</span> C:\awd\practical-11-express-server
+npm init -y
+npm install express
+code .
+</code></pre></div>
+<p><code>npm init -y</code> creates <code>package.json</code>. Open it and add <code>"type": "module"</code> (so that <code>import</code> works) and the two scripts shown in the complete code. Then create the folders <code>routes</code> and <code>public</code> and the files.</p>
+<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version range</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>express</code></td>
+<td>^5.3</td>
+<td>Web framework</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>node:http</code>, <code>node:fs</code> and other core modules need no installation. The script <code>dev</code> uses Node's built-in <code>--watch</code> option, which restarts the server when a file is saved, so no extra tool such as nodemon is needed.</p>
+<h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
+<ol>
+<li><strong><code>package.json</code>:</strong> <code>"type": "module"</code>, <code>"start": "node server.js"</code>, <code>"dev": "node --watch server.js"</code>.</li>
+<li><strong>Router.</strong> In <code>routes/notices.js</code>, create <code>const router = Router()</code>, keep an array <code>notices</code>, and add <code>router.get('/')</code>, <code>router.get('/:id')</code> and <code>router.post('/')</code> with validation. Export the router.</li>
+<li><strong>Application.</strong> In <code>server.js</code>, create <code>app</code>, add the logger, <code>express.static('public')</code> and <code>express.json()</code>, then the <code>time</code> and <code>hello</code> routes, mount the router with <code>app.use('/api/v1/notices', noticesRouter)</code>, then the 404 handler and finally the error handler.</li>
+<li><strong>Start listening</strong> with <code>app.listen(PORT, callback)</code>.</li>
+<li><strong>Front end.</strong> In <code>public/</code>, write a page that fetches <code>/api/v1/notices</code>, lists them and posts new notices.</li>
+<li><strong>Run and test</strong> with the browser, Postman or <code>curl</code>.</li>
+</ol>
+<h2 id="complete-source-code">Complete Source Code</h2>
+<div class="code code"><div class="code-head"><span class="code-name">package.json</span><span class="code-actions"><a class="btn-sm" href="../code/express-server/package.json" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"express-server"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0.0"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"A simple web server with Node.js and Express"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"module"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"main"</span><span class="p">:</span><span class="w"> </span><span class="s2">"server.js"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"scripts"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"start"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node server.js"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"dev"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --watch server.js"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"dependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"express"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^5.3.0"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">server.js</span><span class="code-actions"><a class="btn-sm" href="../code/express-server/server.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: server.js</span>
+<span class="c1">// A simple web server with Express: static files, routes, middleware,</span>
+<span class="c1">// a 404 handler and an error handler.</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">express</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'express'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">noticesRouter</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./routes/notices.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">express</span><span class="p">();</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">PORT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">PORT</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">3000</span><span class="p">;</span>
+
+<span class="c1">// ---------- Middleware (runs for every request, in this order) ----------</span>
+
+<span class="c1">// 1. Our own logging middleware</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">((</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">().</span><span class="nx">toLocaleTimeString</span><span class="p">(</span><span class="s1">'en-IN'</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`[</span><span class="si">${</span><span class="nx">time</span><span class="si">}</span><span class="sb">] </span><span class="si">${</span><span class="nx">req</span><span class="p">.</span><span class="nx">method</span><span class="si">}</span><span class="sb"> </span><span class="si">${</span><span class="nx">req</span><span class="p">.</span><span class="nx">url</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">next</span><span class="p">();</span><span class="w">                                   </span><span class="c1">// pass control to the next function</span>
+<span class="p">});</span>
+
+<span class="c1">// 2. Built-in middleware: serve files from the public folder</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">express</span><span class="p">.</span><span class="k">static</span><span class="p">(</span><span class="s1">'public'</span><span class="p">));</span>
+
+<span class="c1">// 3. Built-in middleware: read JSON request bodies into req.body</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">express</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">limit</span><span class="o">:</span><span class="w"> </span><span class="s1">'10kb'</span><span class="w"> </span><span class="p">}));</span>
+
+<span class="c1">// ---------- Routes ----------</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'/api/v1/time'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">serverTime</span><span class="o">:</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">().</span><span class="nx">toISOString</span><span class="p">()</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'/hello/:name'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// res.send() with text; the name comes from the address</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">type</span><span class="p">(</span><span class="s1">'text'</span><span class="p">).</span><span class="nx">send</span><span class="p">(</span><span class="sb">`Hello, </span><span class="si">${</span><span class="nx">req</span><span class="p">.</span><span class="nx">params</span><span class="p">.</span><span class="nx">name</span><span class="si">}</span><span class="sb">! Welcome to the Express server.`</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="s1">'/api/v1/notices'</span><span class="p">,</span><span class="w"> </span><span class="nx">noticesRouter</span><span class="p">);</span>
+
+<span class="c1">// ---------- 404 handler: no route matched ----------</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">((</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">404</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Route not found'</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="c1">// ---------- Error handler: has four parameters ----------</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">((</span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">.</span><span class="nx">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'entity.parse.failed'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Request body is not valid JSON'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">500</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Something went wrong'</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">listen</span><span class="p">(</span><span class="nx">PORT</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`Server running at http://localhost:</span><span class="si">${</span><span class="nx">PORT</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="p">});</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">routes/notices.js</span><span class="code-actions"><a class="btn-sm" href="../code/express-server/routes/notices.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: routes/notices.js</span>
+<span class="c1">// A Router groups the routes that begin with /api/v1/notices.</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Router</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'express'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">router</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">Router</span><span class="p">();</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">notices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s1">'Library open on Saturday'</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">2</span><span class="p">,</span><span class="w"> </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s1">'Practical examinations begin on 2 February'</span><span class="w"> </span><span class="p">}</span>
+<span class="p">];</span>
+
+<span class="c1">// GET /api/v1/notices  – all notices</span>
+<span class="nx">router</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'/'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">notices</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="c1">// GET /api/v1/notices/2 – one notice; :id is a route parameter</span>
+<span class="nx">router</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'/:id'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">notice</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">notices</span><span class="p">.</span><span class="nx">find</span><span class="p">((</span><span class="nx">n</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">n</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">params</span><span class="p">.</span><span class="nx">id</span><span class="p">));</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">notice</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">404</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Notice not found'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">notice</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="c1">// POST /api/v1/notices – add a notice sent as JSON: {"title": "..."}</span>
+<span class="nx">router</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s1">'/'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">body</span><span class="o">?</span><span class="p">.</span><span class="nx">title</span><span class="o">?</span><span class="p">.</span><span class="nx">trim</span><span class="p">();</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">title</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Title is required'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">title</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">100</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Title must be at most 100 characters'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">notice</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="nx">notices</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">title</span><span class="w"> </span><span class="p">};</span>
+<span class="w">  </span><span class="nx">notices</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="nx">notice</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">201</span><span class="p">).</span><span class="nx">json</span><span class="p">(</span><span class="nx">notice</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">router</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">public/index.html</span><span class="code-actions"><a class="btn-sm" href="../code/express-server/public/index.html" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="p">&lt;</span><span class="nt">html</span> <span class="na">lang</span><span class="o">=</span><span class="s">"en"</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"UTF-8"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">name</span><span class="o">=</span><span class="s">"viewport"</span> <span class="na">content</span><span class="o">=</span><span class="s">"width=device-width, initial-scale=1"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span>Express Server – Student Portal<span class="p">&lt;/</span><span class="nt">title</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"style.css"</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">main</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>Student Portal Server<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>This page is a static file sent by <span class="p">&lt;</span><span class="nt">code</span><span class="p">&gt;</span>express.static()<span class="p">&lt;/</span><span class="nt">code</span><span class="p">&gt;</span>.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+
+    <span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span>Notices from the API<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">ul</span> <span class="na">id</span><span class="o">=</span><span class="s">"notices"</span><span class="p">&gt;&lt;</span><span class="nt">li</span><span class="p">&gt;</span>Loading<span class="ni">&amp;hellip;</span><span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+
+    <span class="p">&lt;</span><span class="nt">form</span> <span class="na">id</span><span class="o">=</span><span class="s">"notice-form"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">"title"</span><span class="p">&gt;</span>New notice<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">input</span> <span class="na">id</span><span class="o">=</span><span class="s">"title"</span> <span class="na">maxlength</span><span class="o">=</span><span class="s">"100"</span> <span class="na">required</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"submit"</span><span class="p">&gt;</span>Add notice<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">form</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">p</span> <span class="na">id</span><span class="o">=</span><span class="s">"message"</span> <span class="na">role</span><span class="o">=</span><span class="s">"status"</span><span class="p">&gt;&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+
+    <span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span>Try these addresses<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">ul</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"/api/v1/notices"</span><span class="p">&gt;</span>/api/v1/notices<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"/api/v1/notices/1"</span><span class="p">&gt;</span>/api/v1/notices/1<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"/api/v1/time"</span><span class="p">&gt;</span>/api/v1/time<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"/hello/Aman"</span><span class="p">&gt;</span>/hello/Aman<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"/no-such-page"</span><span class="p">&gt;</span>/no-such-page<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span> (404)<span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">main</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">script</span> <span class="na">src</span><span class="o">=</span><span class="s">"app.js"</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">public/app.js</span><span class="code-actions"><a class="btn-sm" href="../code/express-server/public/app.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: public/app.js</span>
+<span class="c1">// Browser code: reads and adds notices through the server's API.</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#notices'</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">form</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#notice-form'</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">message</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#message'</span><span class="p">);</span>
+
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">showNotices</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="s1">'/api/v1/notices'</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">notices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span>
+<span class="w">  </span><span class="nx">list</span><span class="p">.</span><span class="nx">replaceChildren</span><span class="p">(...</span><span class="nx">notices</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">n</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">li</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s1">'li'</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">li</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">n</span><span class="p">.</span><span class="nx">id</span><span class="si">}</span><span class="sb">. </span><span class="si">${</span><span class="nx">n</span><span class="p">.</span><span class="nx">title</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">li</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}));</span>
+<span class="p">}</span>
+
+<span class="nx">form</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'submit'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">event</span><span class="p">.</span><span class="nx">preventDefault</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#title'</span><span class="p">).</span><span class="nx">value</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="s1">'/api/v1/notices'</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">method</span><span class="o">:</span><span class="w"> </span><span class="s1">'POST'</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">headers</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s1">'Content-Type'</span><span class="o">:</span><span class="w"> </span><span class="s1">'application/json'</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="nx">body</span><span class="o">:</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span><span class="w"> </span><span class="nx">title</span><span class="w"> </span><span class="p">})</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span>
+<span class="w">  </span><span class="nx">message</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">ok</span>
+<span class="w">    </span><span class="o">?</span><span class="w"> </span><span class="sb">`Added notice </span><span class="si">${</span><span class="nx">data</span><span class="p">.</span><span class="nx">id</span><span class="si">}</span><span class="sb"> (status </span><span class="si">${</span><span class="nx">response</span><span class="p">.</span><span class="nx">status</span><span class="si">}</span><span class="sb">)`</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="sb">`Error </span><span class="si">${</span><span class="nx">response</span><span class="p">.</span><span class="nx">status</span><span class="si">}</span><span class="sb">: </span><span class="si">${</span><span class="nx">data</span><span class="p">.</span><span class="nx">error</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">form</span><span class="p">.</span><span class="nx">reset</span><span class="p">();</span>
+<span class="w">  </span><span class="nx">showNotices</span><span class="p">();</span>
+<span class="p">});</span>
+
+<span class="nx">showNotices</span><span class="p">();</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">public/style.css</span><span class="code-actions"><a class="btn-sm" href="../code/express-server/public/style.css" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c">/* File: public/style.css */</span>
+
+<span class="c">/* The hidden attribute must always win over display: flex/grid set below */</span>
+<span class="o">[</span><span class="nt">hidden</span><span class="o">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="w"> </span><span class="cp">!important</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">body</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-family</span><span class="p">:</span><span class="w"> </span><span class="n">system-ui</span><span class="p">,</span><span class="w"> </span><span class="s2">"Segoe UI"</span><span class="p">,</span><span class="w"> </span><span class="n">Roboto</span><span class="p">,</span><span class="w"> </span><span class="n">Arial</span><span class="p">,</span><span class="w"> </span><span class="kc">sans-serif</span><span class="p">;</span>
+<span class="w">  </span><span class="k">line-height</span><span class="p">:</span><span class="w"> </span><span class="mf">1.5</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#1f2933</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#f4f6f9</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">main</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">max-width</span><span class="p">:</span><span class="w"> </span><span class="mi">640</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="kc">auto</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">code</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mf">0.25</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#e4e7eb</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">form</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">flex-wrap</span><span class="p">:</span><span class="w"> </span><span class="kc">wrap</span><span class="p">;</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">align-items</span><span class="p">:</span><span class="w"> </span><span class="kc">center</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">input</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">flex</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="k">min-width</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.4</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font</span><span class="p">:</span><span class="w"> </span><span class="kc">inherit</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">button</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.4</span><span class="kt">rem</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font</span><span class="p">:</span><span class="w"> </span><span class="kc">inherit</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">.gitignore</span><span class="code-actions"><a class="btn-sm" href="../code/express-server/.gitignore" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>node_modules/
+.env
+</code></pre></div>
+<h2 id="explanation-of-the-source-code">Explanation of the Source Code</h2>
+<p><strong>Order of middleware.</strong> Express runs middleware and routes in the order they are added. The logger comes first so that every request is logged, including those for static files and unknown routes. <code>express.static()</code> comes before the API routes, so a request for <code>/style.css</code> is answered from the <code>public</code> folder without reaching them. The 404 handler is added after all routes, so it runs only when nothing else answered; the error handler is last.</p>
+<p><strong>Logger.</strong> It must call <code>next()</code>; otherwise the request would never reach the routes and the browser would wait until it timed out.</p>
+<p><strong><code>express.static('public')</code>.</strong> A request for <code>/</code> returns <code>public/index.html</code>; <code>/app.js</code> returns <code>public/app.js</code>. The folder name is not part of the URL.</p>
+<p><strong>Router.</strong> <code>app.use('/api/v1/notices', noticesRouter)</code> <em>mounts</em> the router: inside <code>routes/notices.js</code>, <code>'/'</code> means <code>/api/v1/notices</code> and <code>'/:id'</code> means <code>/api/v1/notices/:id</code>. Splitting routes into routers keeps <code>server.js</code> short as the application grows.</p>
+<p><strong>GET one.</strong> <code>req.params.id</code> is a string, so it is converted with <code>Number()</code> before comparison. <code>return res.status(404).json(...)</code> – the <code>return</code> stops the function so that a second response is not sent.</p>
+<p><strong>POST.</strong> <code>req.body?.title?.trim()</code> uses optional chaining: if there is no body or no title, the result is <code>undefined</code> instead of an error. A blank title becomes <code>''</code> after <code>trim()</code> and is rejected. The new notice is answered with <strong>201 Created</strong>.</p>
+<p><strong>Error handler.</strong> When <code>express.json()</code> cannot parse the body, it raises an error with <code>type === 'entity.parse.failed'</code>; the handler turns it into a clear 400 response. Any other error is logged on the server and answered with a general 500 message, without revealing internal details to the client.</p>
+<p><strong><code>process.env.PORT ?? 3000</code>.</strong> The server uses the port given by the environment (as hosting services do) or 3000 by default.</p>
+<h2 id="steps-to-execute-the-program">Steps to Execute the Program</h2>
+<ol>
+<li>In the VS Code terminal, inside the project folder:</li>
+</ol>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm install
+npm run dev
+</code></pre></div>
+<p>The terminal shows <code>Server running at http://localhost:3000</code>.</p>
+<ol start="2">
+<li>Open <code>http://localhost:3000</code> – the page lists two notices. Type a notice and click <strong>Add notice</strong>.</li>
+<li>Open the links on the page, for example <code>http://localhost:3000/api/v1/notices/1</code> and <code>/hello/Aman</code>.</li>
+<li>Send a POST request with <strong>Postman</strong>: method POST, URL <code>http://localhost:3000/api/v1/notices</code>, <strong>Body &gt; raw &gt; JSON</strong>: <code>{ "title": "Fee deadline extended to 15 January" }</code>. Or, in Command Prompt (not PowerShell):</li>
+</ol>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>curl -X POST -H <span class="s2">"Content-Type: application/json"</span> -d <span class="s2">"{\"</span>title\<span class="s2">":\"</span>Fee deadline extended to 15 January\<span class="s2">"}"</span> http://localhost:3000/api/v1/notices
+</code></pre></div>
+<ol start="5">
+<li>Watch the log lines in the terminal for every request.</li>
+<li>Stop the server with <kbd>Ctrl</kbd>+<kbd>C</kbd>.</li>
+</ol>
+<h2 id="output">Output</h2>
+<p>The following requests were sent with <code>curl</code> to the running server (Node.js 26):</p>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Requests and responses</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>$ curl http://localhost:3000/api/v1/notices
+[{"id":1,"title":"Library open on Saturday"},{"id":2,"title":"Practical examinations begin on 2 February"}]
+
+$ curl http://localhost:3000/api/v1/notices/2
+{"id":2,"title":"Practical examinations begin on 2 February"}
+
+$ curl http://localhost:3000/api/v1/notices/9
+{"error":"Notice not found"}  [status 404]
+
+$ curl http://localhost:3000/hello/Aman
+Hello, Aman! Welcome to the Express server.
+
+$ curl -X POST -H "Content-Type: application/json" -d "{\"title\":\"Fee deadline extended to 15 January\"}" http://localhost:3000/api/v1/notices
+{"id":3,"title":"Fee deadline extended to 15 January"}  [status 201]
+
+$ curl -X POST -H "Content-Type: application/json" -d "{\"title\":\"   \"}" http://localhost:3000/api/v1/notices
+{"error":"Title is required"}  [status 400]
+
+$ curl -X POST -H "Content-Type: application/json" -d "{title:}" http://localhost:3000/api/v1/notices
+{"error":"Request body is not valid JSON"}  [status 400]
+
+$ curl http://localhost:3000/no-such-page
+{"error":"Route not found"}  [status 404]
+</code></pre></div></div>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Server terminal (logging middleware)</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>Server running at http://localhost:3000
+[12:43:08 PM] GET /api/v1/notices
+[12:43:08 PM] GET /api/v1/notices/2
+[12:43:08 PM] GET /api/v1/notices/9
+[12:43:08 PM] GET /hello/Aman
+[12:43:08 PM] POST /api/v1/notices
+[12:43:08 PM] POST /api/v1/notices
+[12:43:08 PM] POST /api/v1/notices
+[12:43:08 PM] GET /no-such-page
+</code></pre></div></div>
+<p>(The <code>[status …]</code> notes were added by the test command to show the HTTP status; <code>curl</code> prints only the body.)</p>
+<figure class="fig" id="fig-prc-11-001"><a href="../assets/images/practicals/prc-11-001.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-11-001.png" alt="Home Page Served by express.static()" loading="lazy"></a><figcaption><strong>Figure PRC-11-001:</strong> Home Page Served by express.static() <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig" id="fig-prc-11-002"><a href="../assets/images/practicals/prc-11-002.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-11-002.png" alt="JSON Response of GET /api/v1/notices in the Browser" loading="lazy"></a><figcaption><strong>Figure PRC-11-002:</strong> JSON Response of GET /api/v1/notices in the Browser <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-11-003"><div class="ph" role="img" aria-label="Screenshot placeholder: POST Request in Postman – 201 Created"><span class="ph-id">PRC-11-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Postman with a POST request to http://localhost:3000/api/v1/notices, Body raw JSON {&quot;title&quot;: &quot;Fee deadline extended to 15 January&quot;}, and the response 201 Created with {&quot;id&quot;: 3, …}.</span></div><figcaption><strong>Figure PRC-11-003:</strong> POST Request in Postman – 201 Created</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-11-004"><div class="ph" role="img" aria-label="Screenshot placeholder: Server Running in the VS Code Terminal"><span class="ph-id">PRC-11-004</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">VS Code with server.js open and the terminal showing npm run dev, Server running at http://localhost:3000, and the log lines of several requests.</span></div><figcaption><strong>Figure PRC-11-004:</strong> Server Running in the VS Code Terminal</figcaption></figure>
+<h2 id="testing-and-verification">Testing and Verification</h2>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Expected status</th>
+<th>Expected body</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /</code></td>
+<td>200</td>
+<td>The HTML page</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/notices</code></td>
+<td>200</td>
+<td>Array of notices</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/notices/2</code></td>
+<td>200</td>
+<td>Notice 2</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/notices/9</code></td>
+<td>404</td>
+<td><code>{"error":"Notice not found"}</code></td>
+</tr>
+<tr>
+<td><code>POST</code> with a valid title</td>
+<td>201</td>
+<td>The new notice with the next id</td>
+</tr>
+<tr>
+<td><code>POST</code> with <code>"   "</code> or no title</td>
+<td>400</td>
+<td><code>{"error":"Title is required"}</code></td>
+</tr>
+<tr>
+<td><code>POST</code> with a 101-character title</td>
+<td>400</td>
+<td><code>{"error":"Title must be at most 100 characters"}</code></td>
+</tr>
+<tr>
+<td><code>POST</code> with invalid JSON</td>
+<td>400</td>
+<td><code>{"error":"Request body is not valid JSON"}</code></td>
+</tr>
+<tr>
+<td>Any other path</td>
+<td>404</td>
+<td><code>{"error":"Route not found"}</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-errors-and-troubleshooting">Common Errors and Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Cannot find package 'express'</em></td>
+<td><code>npm install</code> not run in this folder</td>
+<td>Run <code>npm install</code>.</td>
+</tr>
+<tr>
+<td><em>SyntaxError: Cannot use import statement outside a module</em></td>
+<td><code>"type": "module"</code> missing in <code>package.json</code></td>
+<td>Add it.</td>
+</tr>
+<tr>
+<td><em>EADDRINUSE: address already in use :::3000</em></td>
+<td>Another server is running</td>
+<td>Stop it, or <code>set "PORT=3001" &amp;&amp; npm start</code>.</td>
+</tr>
+<tr>
+<td>Browser keeps loading and never answers</td>
+<td>A middleware does not call <code>next()</code> or send a response</td>
+<td>Check the logger ends with <code>next()</code>.</td>
+</tr>
+<tr>
+<td><code>req.body</code> is <code>undefined</code></td>
+<td><code>express.json()</code> missing, or request sent without <code>Content-Type: application/json</code></td>
+<td>Add the middleware; choose <strong>raw &gt; JSON</strong> in Postman.</td>
+</tr>
+<tr>
+<td><em>Cannot set headers after they are sent</em></td>
+<td>Two responses in one handler (missing <code>return</code>)</td>
+<td>Use <code>return res.status(...).json(...)</code>.</td>
+</tr>
+<tr>
+<td>Static page not found</td>
+<td>Wrong folder name or server started from another folder</td>
+<td>Run the server from the project folder; the folder must be named <code>public</code>.</td>
+</tr>
+<tr>
+<td><code>curl</code> in PowerShell reports parameter errors</td>
+<td>PowerShell's <code>curl</code> is a different command</td>
+<td>Use Command Prompt, or <code>curl.exe</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<p>A web server was set up with Node.js and Express.js. It served static files, answered GET and POST API routes with correct status codes, logged every request with custom middleware, parsed JSON with built-in middleware, grouped routes with a Router, and handled unknown routes and invalid JSON centrally. All responses were verified with real requests.</p>
+<h2 id="viva-voce-questions-with-answers">Viva-Voce Questions with Answers</h2>
+<details class="qa"><summary>1. What is Express.js and why is it used with Node.js?</summary><div class="qa-body"><p>A minimal web framework for Node.js that provides routing, middleware and helpers for requests and responses, so that servers and APIs can be written with much less code than with the <code>http</code> module alone.</p></div></details>
+<details class="qa"><summary>2. What is middleware? What is next()?</summary><div class="qa-body"><p>A function with the signature <code>(req, res, next)</code> that runs during the request–response cycle. It can read or change the request and response, end the response, or call <code>next()</code> to pass control to the next middleware or route.</p></div></details>
+<details class="qa"><summary>3. How is error-handling middleware recognised?</summary><div class="qa-body"><p>By having exactly four parameters <code>(err, req, res, next)</code>. Express calls it when a route or middleware passes an error with <code>next(err)</code> or throws (including rejected promises in Express 5).</p></div></details>
+<details class="qa"><summary>4. What does express.static() do?</summary><div class="qa-body"><p>It serves files from a folder directly, mapping the URL path to file names, for example <code>/style.css</code> to <code>public/style.css</code>.</p></div></details>
+<details class="qa"><summary>5. What does express.json() do?</summary><div class="qa-body"><p>It reads requests whose <code>Content-Type</code> is <code>application/json</code>, parses the body and places the resulting object in <code>req.body</code>.</p></div></details>
+<details class="qa"><summary>6. Difference between req.params, req.query and req.body?</summary><div class="qa-body"><p><code>req.params</code> holds route parameters (<code>/notices/:id</code> → <code>id</code>); <code>req.query</code> holds query-string values (<code>?course=BCA</code>); <code>req.body</code> holds the parsed request body (JSON or form data).</p></div></details>
+<details class="qa"><summary>7. Why is the 404 handler placed after all routes?</summary><div class="qa-body"><p>Because Express tries middleware and routes in order; a handler at the end runs only if no earlier route sent a response.</p></div></details>
+<details class="qa"><summary>8. What is the purpose of express.Router()?</summary><div class="qa-body"><p>It creates a mini-application with its own routes and middleware that can be mounted at a path, which keeps related routes together and the main file small.</p></div></details>
+<details class="qa"><summary>9. Why should the server respond 201 for a successful POST?</summary><div class="qa-body"><p><code>201 Created</code> tells the client that a new resource was created, which is more precise than <code>200 OK</code>.</p></div></details>
+<details class="qa"><summary>10. What does node --watch do?</summary><div class="qa-body"><p>It restarts the Node.js process automatically when one of the files it loaded changes, which is convenient during development.</p></div></details>
+<h2 id="additional-practice-tasks">Additional Practice Tasks</h2>
+<ol>
+<li>Add <code>DELETE /api/v1/notices/:id</code> that removes a notice and answers 204.</li>
+<li>Add a middleware that records the time each request takes and adds an <code>X-Response-Time</code> header.</li>
+<li>Add a <code>GET /api/v1/notices?search=library</code> filter using <code>req.query</code>.</li>
+<li>Serve a custom HTML 404 page for browser requests and JSON for API requests.</li>
+</ol>
+<h2 id="downloadable-source-code">Downloadable Source Code</h2>
+<p>Download <code>express-server.zip</code> with the button at the top of the page, then run <code>npm install</code> and <code>npm run dev</code>.</p>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="pwa-offline.html"><span>Previous</span>Practical 10</a><a class="next" href="rest-api-crud.html"><span>Next</span>Practical 12</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Companion website to the textbook <em>Advanced Web Development</em> by Dr. Puneet Kumar.</p>
+  <p><a href="../index.html">Home</a> · <a href="../installations/index.html">Installation guides</a> · <a href="../practicals/index.html">Laboratory exercises</a> · <a href="#content">Back to top</a></p>
+</footer>
+<script src="../assets/js/site.js?v=3" defer></script>
+</body>
+</html>

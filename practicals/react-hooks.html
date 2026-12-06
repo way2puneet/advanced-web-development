@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React.js Application with Functional Components and Hooks – Advanced Web Development Companion</title>
+<meta name="description" content="Build a React.js application with functional components and hooks.">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AWD</span><span>Practical Companion</span></a>
+  <nav aria-label="Main" class="topnav">
+    <a href="../installations/index.html">Installations</a>
+    <a href="../practicals/index.html">Practicals</a>
+    <a href="../index.html#search" class="search-link">Search</a>
+  </nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 7</span></nav>
+<div class="layout">
+  <main id="content" tabindex="-1">
+    <p class="kicker">Practical 7 · 6 of 18 prescribed exercises</p><h1>React.js Application with Functional Components and Hooks</h1>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <div class="statement"><p class="label">Prescribed exercise</p><p>Build a React.js application with functional components and hooks.</p><p class="book-ref"><strong>In the book:</strong> Programs 3.13–3.16 (Chapter 3)</p><div class="actions"><a class="btn" href="../downloads/react-hooks.zip" download>Download source code (ZIP, 7 KB)</a><a class="btn ghost" href="../demos/react-hooks/" target="_blank" rel="noopener">Open live demo</a></div></div><h2 id="aim">Aim</h2>
+<p>To build a React.js <em>Student Dashboard</em> made entirely of <strong>functional components</strong> that use the hooks <code>useState</code>, <code>useEffect</code> (with and without cleanup), <code>useRef</code> and a <strong>custom hook</strong> <code>useLocalStorage</code>, so that attendance marked by the user is remembered after the page is reloaded.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<ol>
+<li>Create a React project with Vite and organise it into component files.</li>
+<li>Write functional components that receive <strong>props</strong> and return JSX.</li>
+<li>Manage local state with <code>useState</code>, including lazy initial state and functional updates.</li>
+<li>Run side effects with <code>useEffect</code>, control them with the dependency array and clean them up.</li>
+<li>Access a DOM element with <code>useRef</code>.</li>
+<li>Extract reusable logic into a custom hook, and lift state up to a common parent.</li>
+</ol>
+<h2 id="software-and-tools-required">Software and Tools Required</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js 26 LTS with npm</td>
+<td>Installing packages and running Vite</td>
+<td><a href="../installations/nodejs.html">Install</a></td>
+</tr>
+<tr>
+<td>VS Code + ES7 React snippets</td>
+<td>Editing JSX</td>
+<td><a href="../installations/vscode.html">VS Code</a></td>
+</tr>
+<tr>
+<td>React Developer Tools (browser extension)</td>
+<td>Inspecting components, props and hooks</td>
+<td>Chrome Web Store – <em>React Developer Tools</em> by Meta</td>
+</tr>
+</tbody>
+</table>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>JavaScript modules, destructuring and arrow functions (Chapter 1).</li>
+<li>Sections 3.1–3.5 of the book (React, components, JSX, props, state, hooks), Programs 3.10–3.16.</li>
+<li><a href="../installations/nodejs.html">Node.js and npm</a> installed and tested.</li>
+</ul>
+<h2 id="conceptual-background">Conceptual Background</h2>
+<p>A <strong>functional component</strong> is a JavaScript function whose name begins with a capital letter, which receives an object of <strong>props</strong> and returns JSX describing part of the user interface. React calls the function again – <em>re-renders</em> the component – whenever its state or props change, and updates only the parts of the real DOM that differ.</p>
+<p><strong>Hooks</strong> are special functions, whose names start with <code>use</code>, that let functional components use React features:</p>
+<table>
+<thead>
+<tr>
+<th>Hook</th>
+<th>Purpose in this practical</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>useState(initial)</code></td>
+<td>Returns <code>[value, setValue]</code>; calling <code>setValue</code> stores a new value and re-renders. Used for the search text and, through the custom hook, the list of present students</td>
+</tr>
+<tr>
+<td><code>useEffect(fn, deps)</code></td>
+<td>Runs <code>fn</code> after rendering, when a value in <code>deps</code> has changed; <code>fn</code> may return a cleanup function. Used for the document title, the clock timer and focusing the search box</td>
+</tr>
+<tr>
+<td><code>useRef(initial)</code></td>
+<td>Returns an object <code>{ current }</code> that survives re-renders without causing them; with the <code>ref</code> attribute it points to a DOM element. Used to focus the search input</td>
+</tr>
+<tr>
+<td>Custom hook <code>useLocalStorage</code></td>
+<td>Combines <code>useState</code> and <code>useEffect</code> so that a value is saved in the browser's <code>localStorage</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Rules of Hooks:</strong> call hooks only at the top level of a component or custom hook – never inside loops, conditions or nested functions – so that React can match each call with its stored state on every render.</p>
+<p><strong>Dependency array.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Form</th>
+<th>When the effect runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>useEffect(fn)</code></td>
+<td>After every render</td>
+</tr>
+<tr>
+<td><code>useEffect(fn, [])</code></td>
+<td>Once, after the first render</td>
+</tr>
+<tr>
+<td><code>useEffect(fn, [a, b])</code></td>
+<td>After the first render and whenever <code>a</code> or <code>b</code> changes</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Lifting state up.</strong> When two components need the same data – here the attendance sheet changes the list of present students and the student cards display it – the state is kept in their closest common parent (<code>App</code>) and passed down as props, with a function prop (<code>onToggle</code>) for changing it.</p>
+<h2 id="problem-statement">Problem Statement</h2>
+<p>Build a <em>Student Dashboard</em> for four BCA Semester 6 students. It must show: a live clock (updated every second, timer cleaned up); an attendance sheet of checkboxes; the line "Present: <em>n</em> of 4" and the same count in the browser tab title; a search box that receives focus automatically, with a <strong>Clear</strong> button that empties it and puts the cursor back; and a card for each student matching the search, coloured green if present. Attendance must survive a page reload.</p>
+<h2 id="project-folder-structure">Project Folder Structure</h2>
+<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-07-react-hooks/
+├── index.html
+├── package.json
+├── vite.config.js
+└── src/
+    ├── main.jsx                    renders &lt;App /&gt; into #root
+    ├── App.jsx                     root component: state, effect, layout
+    ├── App.css
+    ├── data/
+    │   └── students.js             sample data
+    ├── hooks/
+    │   └── useLocalStorage.js      custom hook
+    └── components/
+        ├── Clock.jsx               useState + useEffect with cleanup
+        ├── SearchBox.jsx           useRef + useEffect
+        ├── AttendanceSheet.jsx     controlled checkboxes (props only)
+        └── StudentCard.jsx         presentational component (props only)
+</code></pre></div>
+<h2 id="project-setup">Project Setup</h2>
+<p><strong>Option A – from scratch (recommended for learning):</strong></p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">cd</span> C:\awd
+npm create vite@latest practical-07-react-hooks -- --template react
+<span class="k">cd</span> practical-07-react-hooks
+npm install
+code .
+</code></pre></div>
+<p>Delete <code>src/assets</code>, <code>src/index.css</code> and the contents of <code>src/App.css</code>, then create the folders and files shown above.</p>
+<p><strong>Option B – from the download:</strong> extract <code>react-hooks.zip</code>, open the folder in VS Code and run <code>npm install</code>.</p>
+<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version range</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>react</code>, <code>react-dom</code></td>
+<td>^19.3</td>
+<td>The React library and its DOM renderer</td>
+</tr>
+<tr>
+<td><code>vite</code> (dev)</td>
+<td>^8.4</td>
+<td>Development server and build tool</td>
+</tr>
+<tr>
+<td><code>@vitejs/plugin-react</code> (dev)</td>
+<td>^6.3</td>
+<td>JSX support and Fast Refresh for Vite</td>
+</tr>
+</tbody>
+</table>
+<p>No other packages are needed; all hooks are part of React.</p>
+<h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
+<ol>
+<li><strong>Data.</strong> Create <code>src/data/students.js</code> exporting an array of four students.</li>
+<li><strong>Custom hook.</strong> Write <code>useLocalStorage(key, initialValue)</code>: read the saved value in a <em>lazy</em> <code>useState</code> initialiser, save in a <code>useEffect</code> that depends on <code>[key, value]</code>, and return <code>[value, setValue]</code>.</li>
+<li><strong>Presentational components.</strong> <code>StudentCard</code> displays its props; <code>AttendanceSheet</code> renders one controlled checkbox per student, with <code>checked</code> from props and <code>onChange</code> calling <code>onToggle(rollNo)</code>.</li>
+<li><strong>Clock.</strong> Keep the time in state, start <code>setInterval</code> in an effect with <code>[]</code>, and return <code>() =&gt; clearInterval(timerId)</code>.</li>
+<li><strong>SearchBox.</strong> Create <code>inputRef = useRef(null)</code>, attach it with <code>ref={inputRef}</code>, focus it in an effect with <code>[]</code>, and re-focus it after <strong>Clear</strong>.</li>
+<li><strong>App.</strong> Keep <code>query</code> in <code>useState</code> and <code>present</code> in <code>useLocalStorage('present', [])</code>. Update <code>document.title</code> in an effect depending on <code>[present]</code>. Write <code>toggle()</code> with a <em>functional update</em>. Filter the students by the query and render the components, passing data and callbacks as props.</li>
+<li><strong>Run</strong> <code>npm run dev</code> and test.</li>
+</ol>
+<h2 id="complete-source-code">Complete Source Code</h2>
+<div class="code code"><div class="code-head"><span class="code-name">package.json</span><span class="code-actions"><a class="btn-sm" href="../code/react-hooks/package.json" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"react-hooks-portal"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"private"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0.0"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"module"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"scripts"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"dev"</span><span class="p">:</span><span class="w"> </span><span class="s2">"vite"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"build"</span><span class="p">:</span><span class="w"> </span><span class="s2">"vite build"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"preview"</span><span class="p">:</span><span class="w"> </span><span class="s2">"vite preview"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"dependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"react"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^19.3.1"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"react-dom"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^19.3.1"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"devDependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"@vitejs/plugin-react"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^6.3.1"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"vite"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^8.4.1"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">vite.config.js</span><span class="code-actions"><a class="btn-sm" href="../code/react-hooks/vite.config.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: vite.config.js</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">defineConfig</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'vite'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">react</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@vitejs/plugin-react'</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">defineConfig</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">plugins</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">react</span><span class="p">()],</span>
+<span class="w">  </span><span class="nx">base</span><span class="o">:</span><span class="w"> </span><span class="s1">'./'</span><span class="w">          </span><span class="c1">// relative paths, so the built app works from any folder</span>
+<span class="p">});</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">index.html</span><span class="code-actions"><a class="btn-sm" href="../code/react-hooks/index.html" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="p">&lt;</span><span class="nt">html</span> <span class="na">lang</span><span class="o">=</span><span class="s">"en"</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"UTF-8"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">name</span><span class="o">=</span><span class="s">"viewport"</span> <span class="na">content</span><span class="o">=</span><span class="s">"width=device-width, initial-scale=1"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span>Student Dashboard<span class="p">&lt;/</span><span class="nt">title</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">div</span> <span class="na">id</span><span class="o">=</span><span class="s">"root"</span><span class="p">&gt;&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">script</span> <span class="na">type</span><span class="o">=</span><span class="s">"module"</span> <span class="na">src</span><span class="o">=</span><span class="s">"/src/main.jsx"</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/main.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-hooks/src/main.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/main.jsx</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">StrictMode</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createRoot</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react-dom/client'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">App</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./App.jsx'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="s1">'./App.css'</span><span class="p">;</span>
+
+<span class="nx">createRoot</span><span class="p">(</span><span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="s1">'root'</span><span class="p">)).</span><span class="nx">render</span><span class="p">(</span>
+<span class="w">  </span><span class="p">&lt;</span><span class="nt">StrictMode</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">App</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">  </span><span class="p">&lt;/</span><span class="nt">StrictMode</span><span class="p">&gt;</span>
+<span class="p">);</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/data/students.js</span><span class="code-actions"><a class="btn-sm" href="../code/react-hooks/src/data/students.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/data/students.js</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">students</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA2301'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Aman Sharma'</span><span class="p">,</span><span class="w"> </span><span class="nx">city</span><span class="o">:</span><span class="w"> </span><span class="s1">'Ludhiana'</span><span class="p">,</span><span class="w"> </span><span class="nx">marks</span><span class="o">:</span><span class="w"> </span><span class="mf">77</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA2302'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Simran Kaur'</span><span class="p">,</span><span class="w"> </span><span class="nx">city</span><span class="o">:</span><span class="w"> </span><span class="s1">'Amritsar'</span><span class="p">,</span><span class="w"> </span><span class="nx">marks</span><span class="o">:</span><span class="w"> </span><span class="mf">84</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA2303'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Rohit Mehra'</span><span class="p">,</span><span class="w"> </span><span class="nx">city</span><span class="o">:</span><span class="w"> </span><span class="s1">'Jalandhar'</span><span class="p">,</span><span class="w"> </span><span class="nx">marks</span><span class="o">:</span><span class="w"> </span><span class="mf">69</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA2304'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Priya Nair'</span><span class="p">,</span><span class="w"> </span><span class="nx">city</span><span class="o">:</span><span class="w"> </span><span class="s1">'Patiala'</span><span class="p">,</span><span class="w"> </span><span class="nx">marks</span><span class="o">:</span><span class="w"> </span><span class="mf">91</span><span class="w"> </span><span class="p">}</span>
+<span class="p">];</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">students</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/hooks/useLocalStorage.js</span><span class="code-actions"><a class="btn-sm" href="../code/react-hooks/src/hooks/useLocalStorage.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/hooks/useLocalStorage.js</span>
+<span class="c1">// A custom hook: works like useState, but also saves the value in localStorage.</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useState</span><span class="p">,</span><span class="w"> </span><span class="nx">useEffect</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react'</span><span class="p">;</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">useLocalStorage</span><span class="p">(</span><span class="nx">key</span><span class="p">,</span><span class="w"> </span><span class="nx">initialValue</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// Lazy initial state: the function runs only on the first render</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">value</span><span class="p">,</span><span class="w"> </span><span class="nx">setValue</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">saved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">localStorage</span><span class="p">.</span><span class="nx">getItem</span><span class="p">(</span><span class="nx">key</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">saved</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">saved</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="nx">initialValue</span><span class="p">;</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="c1">// Save again whenever the key or the value changes</span>
+<span class="w">  </span><span class="nx">useEffect</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">localStorage</span><span class="p">.</span><span class="nx">setItem</span><span class="p">(</span><span class="nx">key</span><span class="p">,</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">value</span><span class="p">));</span>
+<span class="w">  </span><span class="p">},</span><span class="w"> </span><span class="p">[</span><span class="nx">key</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="p">]);</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">[</span><span class="nx">value</span><span class="p">,</span><span class="w"> </span><span class="nx">setValue</span><span class="p">];</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">useLocalStorage</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/components/StudentCard.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-hooks/src/components/StudentCard.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/components/StudentCard.jsx</span>
+<span class="c1">// A presentational component: it only displays the props it receives.</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">StudentCard</span><span class="p">({</span><span class="w"> </span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">rollNo</span><span class="p">,</span><span class="w"> </span><span class="nx">city</span><span class="p">,</span><span class="w"> </span><span class="nx">marks</span><span class="p">,</span><span class="w"> </span><span class="nx">present</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">article</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="p">{</span><span class="nx">present</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s1">'card present'</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s1">'card'</span><span class="p">}&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">h3</span><span class="p">&gt;{</span><span class="nx">name</span><span class="p">}&lt;/</span><span class="nt">h3</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;{</span><span class="nx">rollNo</span><span class="p">}</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">middot</span><span class="p">;</span><span class="w"> </span><span class="p">{</span><span class="nx">city</span><span class="p">}&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span><span class="nx">Marks</span><span class="o">:</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">strong</span><span class="p">&gt;{</span><span class="nx">marks</span><span class="p">}&lt;/</span><span class="nt">strong</span><span class="p">&gt;&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">p</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"tag"</span><span class="p">&gt;{</span><span class="nx">present</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s1">'Present'</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s1">'Absent'</span><span class="p">}&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">article</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">StudentCard</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/components/Clock.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-hooks/src/components/Clock.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/components/Clock.jsx</span>
+<span class="c1">// useEffect with a cleanup function: the timer is stopped when the clock is removed.</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useState</span><span class="p">,</span><span class="w"> </span><span class="nx">useEffect</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react'</span><span class="p">;</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">Clock</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">time</span><span class="p">,</span><span class="w"> </span><span class="nx">setTime</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">());</span>
+
+<span class="w">  </span><span class="nx">useEffect</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">timerId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">setInterval</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setTime</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">()),</span><span class="w"> </span><span class="mf">1000</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">clearInterval</span><span class="p">(</span><span class="nx">timerId</span><span class="p">);</span><span class="w">      </span><span class="c1">// cleanup</span>
+<span class="w">  </span><span class="p">},</span><span class="w"> </span><span class="p">[]);</span><span class="w">                                      </span><span class="c1">// [] = run once after the first render</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">p</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"clock"</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="nx">Time</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="nx">time</span><span class="p">.</span><span class="nx">toLocaleTimeString</span><span class="p">(</span><span class="s1">'en-IN'</span><span class="p">)}</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">Clock</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/components/SearchBox.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-hooks/src/components/SearchBox.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/components/SearchBox.jsx</span>
+<span class="c1">// useRef gives direct access to the input element, to place the cursor in it.</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useEffect</span><span class="p">,</span><span class="w"> </span><span class="nx">useRef</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react'</span><span class="p">;</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">SearchBox</span><span class="p">({</span><span class="w"> </span><span class="nx">query</span><span class="p">,</span><span class="w"> </span><span class="nx">onQueryChange</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">inputRef</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useRef</span><span class="p">(</span><span class="kc">null</span><span class="p">);</span>
+
+<span class="w">  </span><span class="nx">useEffect</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">inputRef</span><span class="p">.</span><span class="nx">current</span><span class="p">.</span><span class="nx">focus</span><span class="p">();</span><span class="w">                  </span><span class="c1">// focus once, after the first render</span>
+<span class="w">  </span><span class="p">},</span><span class="w"> </span><span class="p">[]);</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">div</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"search"</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">label</span><span class="w"> </span><span class="na">htmlFor</span><span class="o">=</span><span class="s">"search"</span><span class="p">&gt;</span><span class="nx">Search</span><span class="w"> </span><span class="nx">students</span><span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">input</span>
+<span class="w">        </span><span class="na">id</span><span class="o">=</span><span class="s">"search"</span>
+<span class="w">        </span><span class="na">ref</span><span class="o">=</span><span class="p">{</span><span class="nx">inputRef</span><span class="p">}</span>
+<span class="w">        </span><span class="na">type</span><span class="o">=</span><span class="s">"search"</span>
+<span class="w">        </span><span class="na">value</span><span class="o">=</span><span class="p">{</span><span class="nx">query</span><span class="p">}</span>
+<span class="w">        </span><span class="na">placeholder</span><span class="o">=</span><span class="s">"Type a name or city"</span>
+<span class="w">        </span><span class="na">onChange</span><span class="o">=</span><span class="p">{(</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">onQueryChange</span><span class="p">(</span><span class="nx">e</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">value</span><span class="p">)}</span>
+<span class="w">      </span><span class="p">/&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">button</span><span class="w"> </span><span class="na">type</span><span class="o">=</span><span class="s">"button"</span><span class="w"> </span><span class="na">onClick</span><span class="o">=</span><span class="p">{()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">onQueryChange</span><span class="p">(</span><span class="s1">''</span><span class="p">);</span><span class="w"> </span><span class="nx">inputRef</span><span class="p">.</span><span class="nx">current</span><span class="p">.</span><span class="nx">focus</span><span class="p">();</span><span class="w"> </span><span class="p">}}&gt;</span>
+<span class="w">        </span><span class="nx">Clear</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">SearchBox</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/components/AttendanceSheet.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-hooks/src/components/AttendanceSheet.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/components/AttendanceSheet.jsx</span>
+<span class="c1">// Checkboxes whose state is kept in the parent and saved by the custom hook.</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">AttendanceSheet</span><span class="p">({</span><span class="w"> </span><span class="nx">students</span><span class="p">,</span><span class="w"> </span><span class="nx">present</span><span class="p">,</span><span class="w"> </span><span class="nx">onToggle</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">fieldset</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"attendance"</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">legend</span><span class="p">&gt;</span><span class="nx">Attendance</span><span class="o">:</span><span class="w"> </span><span class="nx">BCA</span><span class="w"> </span><span class="nx">Semester</span><span class="w"> </span><span class="mf">6</span><span class="p">&lt;/</span><span class="nt">legend</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">{</span><span class="nx">students</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">s</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">label</span><span class="w"> </span><span class="na">key</span><span class="o">=</span><span class="p">{</span><span class="nx">s</span><span class="p">.</span><span class="nx">rollNo</span><span class="p">}&gt;</span>
+<span class="w">          </span><span class="p">&lt;</span><span class="nt">input</span>
+<span class="w">            </span><span class="na">type</span><span class="o">=</span><span class="s">"checkbox"</span>
+<span class="w">            </span><span class="na">checked</span><span class="o">=</span><span class="p">{</span><span class="nx">present</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">s</span><span class="p">.</span><span class="nx">rollNo</span><span class="p">)}</span>
+<span class="w">            </span><span class="na">onChange</span><span class="o">=</span><span class="p">{()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">onToggle</span><span class="p">(</span><span class="nx">s</span><span class="p">.</span><span class="nx">rollNo</span><span class="p">)}</span>
+<span class="w">          </span><span class="p">/&gt;</span>
+<span class="w">          </span><span class="p">{</span><span class="nx">s</span><span class="p">.</span><span class="nx">name</span><span class="p">}</span>
+<span class="w">        </span><span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">))}</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">fieldset</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">AttendanceSheet</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/App.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-hooks/src/App.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/App.jsx</span>
+<span class="c1">// The root component: holds the state and passes it to child components as props.</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useState</span><span class="p">,</span><span class="w"> </span><span class="nx">useEffect</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">students</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./data/students.js'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">useLocalStorage</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./hooks/useLocalStorage.js'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">Clock</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./components/Clock.jsx'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">SearchBox</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./components/SearchBox.jsx'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">AttendanceSheet</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./components/AttendanceSheet.jsx'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">StudentCard</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./components/StudentCard.jsx'</span><span class="p">;</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">App</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">query</span><span class="p">,</span><span class="w"> </span><span class="nx">setQuery</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="s1">''</span><span class="p">);</span><span class="w">                         </span><span class="c1">// useState</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">present</span><span class="p">,</span><span class="w"> </span><span class="nx">setPresent</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useLocalStorage</span><span class="p">(</span><span class="s1">'present'</span><span class="p">,</span><span class="w"> </span><span class="p">[]);</span><span class="w">   </span><span class="c1">// custom hook</span>
+
+<span class="w">  </span><span class="c1">// useEffect: keep the browser tab title in step with the attendance count</span>
+<span class="w">  </span><span class="nx">useEffect</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nb">document</span><span class="p">.</span><span class="nx">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`Present: </span><span class="si">${</span><span class="nx">present</span><span class="p">.</span><span class="nx">length</span><span class="si">}</span><span class="sb">/</span><span class="si">${</span><span class="nx">students</span><span class="p">.</span><span class="nx">length</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
+<span class="w">  </span><span class="p">},</span><span class="w"> </span><span class="p">[</span><span class="nx">present</span><span class="p">]);</span>
+
+<span class="w">  </span><span class="kd">function</span><span class="w"> </span><span class="nx">toggle</span><span class="p">(</span><span class="nx">rollNo</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Functional update: the new list is calculated from the latest list</span>
+<span class="w">    </span><span class="nx">setPresent</span><span class="p">((</span><span class="nx">list</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">list</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">rollNo</span><span class="p">)</span>
+<span class="w">      </span><span class="o">?</span><span class="w"> </span><span class="nx">list</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">r</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">r</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nx">rollNo</span><span class="p">)</span>
+<span class="w">      </span><span class="o">:</span><span class="w"> </span><span class="p">[...</span><span class="nx">list</span><span class="p">,</span><span class="w"> </span><span class="nx">rollNo</span><span class="p">]);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">query</span><span class="p">.</span><span class="nx">trim</span><span class="p">().</span><span class="nx">toLowerCase</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">visible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">s</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span>
+<span class="w">    </span><span class="nx">s</span><span class="p">.</span><span class="nx">name</span><span class="p">.</span><span class="nx">toLowerCase</span><span class="p">().</span><span class="nx">includes</span><span class="p">(</span><span class="nx">text</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">s</span><span class="p">.</span><span class="nx">city</span><span class="p">.</span><span class="nx">toLowerCase</span><span class="p">().</span><span class="nx">includes</span><span class="p">(</span><span class="nx">text</span><span class="p">));</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">main</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"app"</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">header</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"app-header"</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span><span class="nx">Student</span><span class="w"> </span><span class="nx">Dashboard</span><span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">Clock</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">header</span><span class="p">&gt;</span>
+
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">AttendanceSheet</span><span class="w"> </span><span class="na">students</span><span class="o">=</span><span class="p">{</span><span class="nx">students</span><span class="p">}</span><span class="w"> </span><span class="na">present</span><span class="o">=</span><span class="p">{</span><span class="nx">present</span><span class="p">}</span><span class="w"> </span><span class="na">onToggle</span><span class="o">=</span><span class="p">{</span><span class="nx">toggle</span><span class="p">}</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">p</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"summary"</span><span class="p">&gt;</span><span class="nx">Present</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="nx">present</span><span class="p">.</span><span class="nx">length</span><span class="p">}</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="p">{</span><span class="nx">students</span><span class="p">.</span><span class="nx">length</span><span class="p">}&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">SearchBox</span><span class="w"> </span><span class="na">query</span><span class="o">=</span><span class="p">{</span><span class="nx">query</span><span class="p">}</span><span class="w"> </span><span class="na">onQueryChange</span><span class="o">=</span><span class="p">{</span><span class="nx">setQuery</span><span class="p">}</span><span class="w"> </span><span class="p">/&gt;</span>
+
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">section</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"cards"</span><span class="w"> </span><span class="na">aria-label</span><span class="o">=</span><span class="s">"Students"</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">{</span><span class="nx">visible</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span><span class="nx">No</span><span class="w"> </span><span class="nx">student</span><span class="w"> </span><span class="nx">matches</span><span class="w"> </span><span class="s2">"{query}"</span><span class="p">.&lt;/</span><span class="nt">p</span><span class="p">&gt;}</span>
+<span class="w">        </span><span class="p">{</span><span class="nx">visible</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">s</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span>
+<span class="w">          </span><span class="p">&lt;</span><span class="nt">StudentCard</span><span class="w"> </span><span class="na">key</span><span class="o">=</span><span class="p">{</span><span class="nx">s</span><span class="p">.</span><span class="nx">rollNo</span><span class="p">}</span><span class="w"> </span><span class="p">{</span><span class="na">...s</span><span class="p">}</span><span class="w"> </span><span class="na">present</span><span class="o">=</span><span class="p">{</span><span class="nx">present</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">s</span><span class="p">.</span><span class="nx">rollNo</span><span class="p">)}</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">        </span><span class="p">))}</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">main</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">App</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/App.css</span><span class="code-actions"><a class="btn-sm" href="../code/react-hooks/src/App.css" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c">/* File: src/App.css */</span>
+
+<span class="c">/* The hidden attribute must always win over display: flex/grid set below */</span>
+<span class="o">[</span><span class="nt">hidden</span><span class="o">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="w"> </span><span class="cp">!important</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">body</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-family</span><span class="p">:</span><span class="w"> </span><span class="n">system-ui</span><span class="p">,</span><span class="w"> </span><span class="s2">"Segoe UI"</span><span class="p">,</span><span class="w"> </span><span class="n">Roboto</span><span class="p">,</span><span class="w"> </span><span class="n">Arial</span><span class="p">,</span><span class="w"> </span><span class="kc">sans-serif</span><span class="p">;</span>
+<span class="w">  </span><span class="k">line-height</span><span class="p">:</span><span class="w"> </span><span class="mf">1.5</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#1f2933</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#f4f6f9</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">app</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">max-width</span><span class="p">:</span><span class="w"> </span><span class="mi">760</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="kc">auto</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">app-header</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">flex-wrap</span><span class="p">:</span><span class="w"> </span><span class="kc">wrap</span><span class="p">;</span>
+<span class="w">  </span><span class="k">justify-content</span><span class="p">:</span><span class="w"> </span><span class="kc">space-between</span><span class="p">;</span>
+<span class="w">  </span><span class="k">align-items</span><span class="p">:</span><span class="w"> </span><span class="kc">center</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">app-header</span><span class="w"> </span><span class="nt">h1</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">clock</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">font-family</span><span class="p">:</span><span class="w"> </span><span class="n">Consolas</span><span class="p">,</span><span class="w"> </span><span class="kc">monospace</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">700</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">attendance</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">flex-wrap</span><span class="p">:</span><span class="w"> </span><span class="kc">wrap</span><span class="p">;</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#9aa5b1</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">summary</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">700</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">search</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">flex-wrap</span><span class="p">:</span><span class="w"> </span><span class="kc">wrap</span><span class="p">;</span>
+<span class="w">  </span><span class="k">align-items</span><span class="p">:</span><span class="w"> </span><span class="kc">center</span><span class="p">;</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin-bottom</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">search</span><span class="w"> </span><span class="nt">input</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">flex</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="k">min-width</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font</span><span class="p">:</span><span class="w"> </span><span class="kc">inherit</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">button</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font</span><span class="p">:</span><span class="w"> </span><span class="kc">inherit</span><span class="p">;</span>
+<span class="w">  </span><span class="k">cursor</span><span class="p">:</span><span class="w"> </span><span class="kc">pointer</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">cards</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="k">grid</span><span class="p">;</span>
+<span class="w">  </span><span class="k">grid-template-columns</span><span class="p">:</span><span class="w"> </span><span class="nf">repeat</span><span class="p">(</span><span class="kc">auto</span><span class="nv">-fit</span><span class="p">,</span><span class="w"> </span><span class="nf">minmax</span><span class="p">(</span><span class="mi">160</span><span class="kt">px</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="n">fr</span><span class="p">));</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">card</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.75</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-top</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#9aa5b1</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="w">  </span><span class="k">box-shadow</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">1</span><span class="kt">px</span><span class="w"> </span><span class="mi">3</span><span class="kt">px</span><span class="w"> </span><span class="nb">rgba</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.12</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">card</span><span class="p">.</span><span class="nc">present</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">border-top-color</span><span class="p">:</span><span class="w"> </span><span class="mh">#2f855a</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">card</span><span class="w"> </span><span class="nt">h3</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">card</span><span class="w"> </span><span class="nt">p</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mf">0.25</span><span class="kt">rem</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">tag</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mf">0.85</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">700</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="explanation-of-the-source-code">Explanation of the Source Code</h2>
+<p><strong><code>main.jsx</code>.</strong> <code>createRoot(document.getElementById('root')).render(&lt;App /&gt;)</code> attaches React to the <code>&lt;div id="root"&gt;</code> of <code>index.html</code>. <code>&lt;StrictMode&gt;</code> performs extra checks in development; one of them runs each effect twice (mount, cleanup, mount again) to reveal missing cleanups.</p>
+<p><strong><code>useLocalStorage</code>.</strong> <code>useState(() =&gt; …)</code> receives a <em>function</em>; React calls it only on the first render, so <code>localStorage.getItem()</code> and <code>JSON.parse()</code> do not run on every render. <code>localStorage</code> stores only strings, hence <code>JSON.stringify</code> when saving and <code>JSON.parse</code> when reading. Because the effect depends on <code>[key, value]</code>, the array is saved after every change. Any component can now write <code>const [x, setX] = useLocalStorage('x', 0)</code> – the logic is reusable, while each call keeps its own state.</p>
+<p><strong><code>App</code>.</strong> <code>present</code> is an array of roll numbers. <code>toggle(rollNo)</code> uses a functional update, <code>setPresent(list =&gt; …)</code>, so the new array is always calculated from the latest state, even if several updates happen quickly. It never changes the existing array (<code>push</code>/<code>splice</code>); it creates a new one with <code>filter</code> or the spread operator, because React detects changes by comparing references. The title effect runs after the first render and whenever <code>present</code> changes. <code>visible</code> is calculated during rendering from <code>query</code> – it is <em>derived</em> data, so it needs no state of its own.</p>
+<p><strong><code>Clock</code>.</strong> The effect with <code>[]</code> starts one interval after the first render. Without the cleanup function, every remount would add another interval and the timers would keep running after the component disappeared – a memory leak. In development, StrictMode's double mount immediately clears the first interval, which proves that the cleanup works.</p>
+<p><strong><code>SearchBox</code>.</strong> <code>inputRef.current</code> is the real <code>&lt;input&gt;</code> element after rendering, so <code>inputRef.current.focus()</code> can be called in the effect and in the <strong>Clear</strong> handler. Changing a ref does not re-render the component.</p>
+<p><strong><code>AttendanceSheet</code> and <code>StudentCard</code></strong> contain no state. The checkboxes are <em>controlled</em>: their <code>checked</code> value always comes from props, and a change is reported upward through <code>onToggle</code>. <code>{...s}</code> passes all fields of a student object as separate props, and <code>key={s.rollNo}</code> gives each list item a stable identity.</p>
+<h2 id="steps-to-execute-the-program">Steps to Execute the Program</h2>
+<ol>
+<li>In the VS Code terminal inside the project folder, run:</li>
+</ol>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm install
+npm run dev
+</code></pre></div>
+<ol start="2">
+<li>Open <code>http://localhost:5173/</code>. The cursor is already in the search box.</li>
+<li>Tick <strong>Aman Sharma</strong> and <strong>Priya Nair</strong>: the summary and the tab title change to <em>Present: 2/4</em> and their cards turn green.</li>
+<li>Type <code>pa</code> in the search box: only the card of <strong>Priya Nair</strong> remains, because her city, Patiala, contains "pa" (the filter checks the name and the city, ignoring case). Click <strong>Clear</strong> to show all cards again.</li>
+<li>Reload the page (<kbd>F5</kbd>): the two ticks are still there.</li>
+<li>Open DevTools &gt; <strong>⚛ Components</strong>, select <code>App</code> and look at its hooks; select <code>Clock</code> and watch its state change every second.</li>
+<li>Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in the terminal to stop the server.</li>
+</ol>
+<p>To create the production files, run <code>npm run build</code>; the <a href="../demos/react-hooks/">live demo</a> is such a build.</p>
+<h2 id="output">Output</h2>
+<figure class="fig" id="fig-prc-07-001"><a href="../assets/images/practicals/prc-07-001.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-07-001.png" alt="Student Dashboard with Two Students Present and the Search Filter" loading="lazy"></a><figcaption><strong>Figure PRC-07-001:</strong> Student Dashboard with Two Students Present and the Search Filter <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig" id="fig-prc-07-002"><a href="../assets/images/practicals/prc-07-002.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-07-002.png" alt="Dashboard After Reloading – Attendance Restored from localStorage" loading="lazy"></a><figcaption><strong>Figure PRC-07-002:</strong> Dashboard After Reloading – Attendance Restored from localStorage <span class="chip ok">Verified capture</span></figcaption></figure>
+<p>The browser test also read the tab title and the summary before and after the reload:</p>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Values read by the automated browser test</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>Tab title after ticking two students:   Present: 2/4
+Tab title after reloading the page:     Present: 2/4
+Summary after reloading the page:       Present: 2 of 4
+</code></pre></div></div>
+<figure class="fig placeholder" id="fig-prc-07-003"><div class="ph" role="img" aria-label="Screenshot placeholder: React Developer Tools Showing the Hooks of App"><span class="ph-id">PRC-07-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Chrome DevTools with the ⚛ Components tab open, the component tree App &gt; Clock, AttendanceSheet, SearchBox, StudentCard (×4), and App selected, showing its hooks: State (query), State (present) from LocalStorage, and Effect entries.</span></div><figcaption><strong>Figure PRC-07-003:</strong> React Developer Tools Showing the Hooks of App</figcaption></figure>
+<h2 id="testing-and-verification">Testing and Verification</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Page load</td>
+<td>Cursor in the search box (<code>useRef</code> + <code>useEffect</code>)</td>
+</tr>
+<tr>
+<td>Clock</td>
+<td>Time changes every second</td>
+</tr>
+<tr>
+<td>Tick / untick a student</td>
+<td>Card colour, summary and tab title change together</td>
+</tr>
+<tr>
+<td>Search <code>ludhiana</code></td>
+<td>Only Aman Sharma's card</td>
+</tr>
+<tr>
+<td>Search <code>xyz</code></td>
+<td>Message <em>No student matches "xyz".</em></td>
+</tr>
+<tr>
+<td><strong>Clear</strong> button</td>
+<td>Search box emptied and focused again</td>
+</tr>
+<tr>
+<td>Reload</td>
+<td>Attendance ticks restored</td>
+</tr>
+<tr>
+<td>DevTools &gt; Application &gt; Local storage</td>
+<td>Key <code>present</code> holds e.g. <code>["BCA2301","BCA2304"]</code></td>
+</tr>
+<tr>
+<td>Console</td>
+<td>No errors or warnings (in particular no "missing key" warning)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-errors-and-troubleshooting">Common Errors and Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Each child in a list should have a unique "key" prop</em></td>
+<td><code>key</code> missing in <code>.map()</code></td>
+<td>Add <code>key={s.rollNo}</code>.</td>
+</tr>
+<tr>
+<td>Checkbox cannot be ticked; warning about <code>checked</code> without <code>onChange</code></td>
+<td>Controlled input without a change handler</td>
+<td>Pass <code>onChange={() =&gt; onToggle(s.rollNo)}</code>.</td>
+</tr>
+<tr>
+<td>Clock speeds up or several timers run</td>
+<td>Cleanup function missing</td>
+<td>Return <code>() =&gt; clearInterval(timerId)</code> from the effect.</td>
+</tr>
+<tr>
+<td><em>Too many re-renders</em></td>
+<td><code>setState</code> called directly in the component body</td>
+<td>Call it inside an event handler or effect.</td>
+</tr>
+<tr>
+<td>Attendance not saved</td>
+<td><code>JSON.stringify</code> missing, or wrong key name</td>
+<td>Save with <code>JSON.stringify(value)</code>; read with the same key.</td>
+</tr>
+<tr>
+<td><em>Invalid hook call</em></td>
+<td>Hook called inside a loop/condition or outside a component</td>
+<td>Call hooks only at the top level of components and custom hooks.</td>
+</tr>
+<tr>
+<td>Blank page; Console: <em>Failed to resolve import</em></td>
+<td>Wrong path or file extension in an import</td>
+<td>Check names and the <code>.jsx</code>/<code>.js</code> extensions.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<p>A React Student Dashboard was built from functional components. <code>useState</code> managed the search text, <code>useEffect</code> updated the document title and ran a clock with proper cleanup, <code>useRef</code> focused the search box, and the custom hook <code>useLocalStorage</code> kept the attendance across reloads. Shared state was lifted to the <code>App</code> component and passed down through props. The behaviour, including restoration after reload, was verified in the browser.</p>
+<h2 id="viva-voce-questions-with-answers">Viva-Voce Questions with Answers</h2>
+<details class="qa"><summary>1. What is a hook? Name four built-in hooks.</summary><div class="qa-body"><p>A hook is a special function, whose name starts with <code>use</code>, that lets a functional component use React features such as state and side effects. Examples: <code>useState</code>, <code>useEffect</code>, <code>useRef</code>, <code>useContext</code> (also <code>useReducer</code>, <code>useMemo</code>, <code>useCallback</code>).</p></div></details>
+<details class="qa"><summary>2. State the Rules of Hooks.</summary><div class="qa-body"><p>Call hooks only at the top level of a functional component or a custom hook – not inside loops, conditions or nested functions – and only from React functions, so that hooks are called in the same order on every render.</p></div></details>
+<details class="qa"><summary>3. What is the difference between props and state?</summary><div class="qa-body"><p>Props are inputs passed to a component by its parent and are read-only inside it. State is data owned by the component itself, changed with its setter, and a change causes a re-render.</p></div></details>
+<details class="qa"><summary>4. Why use a functional update such as setPresent(list =&gt; …)?</summary><div class="qa-body"><p>It computes the new state from the most recent value, which is safe when several updates are queued or when the update depends on the previous state.</p></div></details>
+<details class="qa"><summary>5. What does the dependency array of useEffect do?</summary><div class="qa-body"><p>It lists the values the effect depends on. React runs the effect after the first render and again only when one of these values changes; an empty array runs it only once, and no array runs it after every render.</p></div></details>
+<details class="qa"><summary>6. Why is a cleanup function needed in the Clock component?</summary><div class="qa-body"><p>The interval would otherwise keep running after the component is removed (and a new one would be added each time it mounts), wasting memory and updating unmounted components. The cleanup clears the interval.</p></div></details>
+<details class="qa"><summary>7. Difference between useRef and useState?</summary><div class="qa-body"><p>Both keep a value between renders, but changing <code>ref.current</code> does not cause a re-render, whereas calling a state setter does. Refs are used for DOM elements and values that are not shown on screen.</p></div></details>
+<details class="qa"><summary>8. What is a custom hook and why write one?</summary><div class="qa-body"><p>A function whose name starts with <code>use</code> and which calls other hooks. It lets several components reuse stateful logic (such as saving to localStorage) without repeating code; each component that calls it gets its own state.</p></div></details>
+<details class="qa"><summary>9. What does &quot;lifting state up&quot; mean?</summary><div class="qa-body"><p>Moving shared state to the closest common parent of the components that need it, and passing the value and change functions down as props, so that the components stay in sync.</p></div></details>
+<details class="qa"><summary>10. Why should state arrays not be changed with push()?</summary><div class="qa-body"><p>React decides whether to re-render by comparing the old and new references. <code>push()</code> changes the existing array, so the reference stays the same and React may not update the screen. A new array must be created instead.</p></div></details>
+<h2 id="additional-practice-tasks">Additional Practice Tasks</h2>
+<ol>
+<li>Add a <strong>Mark all present</strong> button and a <strong>Clear attendance</strong> button.</li>
+<li>Add a <code>useDebounce</code> custom hook so that filtering happens 300 ms after the user stops typing.</li>
+<li>Use <code>useMemo</code> to calculate the class average of the visible students only when the search text changes.</li>
+<li>Store the search text in <code>localStorage</code> too, using the same custom hook.</li>
+</ol>
+<h2 id="downloadable-source-code">Downloadable Source Code</h2>
+<p>Download <code>react-hooks.zip</code> with the button at the top of the page. After extracting it, run <code>npm install</code> and <code>npm run dev</code> in the folder. The ZIP does not contain <code>node_modules</code>.</p>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="lazy-load-images.html"><span>Previous</span>Practical 6</a><a class="next" href="react-state.html"><span>Next</span>Practical 8</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Companion website to the textbook <em>Advanced Web Development</em> by Dr. Puneet Kumar.</p>
+  <p><a href="../index.html">Home</a> · <a href="../installations/index.html">Installation guides</a> · <a href="../practicals/index.html">Laboratory exercises</a> · <a href="#content">Back to top</a></p>
+</footer>
+<script src="../assets/js/site.js?v=3" defer></script>
+</body>
+</html>

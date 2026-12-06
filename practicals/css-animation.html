@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Animation Using CSS Keyframes – Advanced Web Development Companion</title>
+<meta name="description" content="Implement a web animation using CSS keyframes.">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AWD</span><span>Practical Companion</span></a>
+  <nav aria-label="Main" class="topnav">
+    <a href="../installations/index.html">Installations</a>
+    <a href="../practicals/index.html">Practicals</a>
+    <a href="../index.html#search" class="search-link">Search</a>
+  </nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 2</span></nav>
+<div class="layout">
+  <main id="content" tabindex="-1">
+    <p class="kicker">Practical 2 · 2 of 18 prescribed exercises</p><h1>Web Animation Using CSS Keyframes</h1>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <div class="statement"><p class="label">Prescribed exercise</p><p>Implement a web animation using CSS keyframes.</p><p class="book-ref"><strong>In the book:</strong> Program 2.8 (Chapter 2)</p><div class="actions"><a class="btn" href="../downloads/css-animation.zip" download>Download source code (ZIP, 4 KB)</a><a class="btn ghost" href="../demos/css-animation/" target="_blank" rel="noopener">Open live demo</a></div></div><h2 id="aim">Aim</h2>
+<p>To implement web animations on a Student Portal results page using only <strong>CSS <code>@keyframes</code></strong> and the <code>animation</code> properties: a notification badge that drops in and pulses, a loading spinner, result cards that slide in one after another, and a progress bar that fills to the attendance value – while respecting users who prefer reduced motion.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<ol>
+<li>Define multi-step animations with <code>@keyframes</code> and percentage keyframes.</li>
+<li>Use the animation sub-properties: name, duration, timing function, delay, iteration count, direction and fill mode.</li>
+<li>Run two animations on one element and start the second after the first with a delay.</li>
+<li>Stagger animations with a CSS variable and <code>calc()</code>.</li>
+<li>Animate only <code>transform</code> and <code>opacity</code> for smooth performance, and honour <code>prefers-reduced-motion</code>.</li>
+</ol>
+<h2 id="software-and-tools-required">Software and Tools Required</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Visual Studio Code + Live Server</td>
+<td>Editing and serving the page</td>
+<td><a href="../installations/vscode.html">VS Code</a></td>
+</tr>
+<tr>
+<td>Google Chrome DevTools</td>
+<td>The <strong>Animations</strong> drawer to slow down and inspect animations</td>
+<td>Built into the browser</td>
+</tr>
+</tbody>
+</table>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>CSS selectors and the box model.</li>
+<li>Section 2.4 of the book (CSS animations, transforms and transitions) and Program 2.8.</li>
+</ul>
+<h2 id="conceptual-background">Conceptual Background</h2>
+<p>A <strong>CSS animation</strong> is a gradual change of CSS property values over time, defined by a set of <strong>keyframes</strong>. The browser calculates the in-between values.</p>
+<div class="code code"><div class="code-head"><span class="code-name">css</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="p">@</span><span class="k">keyframes</span><span class="w"> </span><span class="nt">slide-in</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nt">from</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">opacity</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="k">transform</span><span class="p">:</span><span class="w"> </span><span class="nb">translateX</span><span class="p">(</span><span class="mi">-30</span><span class="kt">px</span><span class="p">);</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c">/* same as 0%   */</span>
+<span class="w">  </span><span class="nt">to</span><span class="w">   </span><span class="p">{</span><span class="w"> </span><span class="k">opacity</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="k">transform</span><span class="p">:</span><span class="w"> </span><span class="nb">translateX</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span><span class="w"> </span><span class="p">}</span><span class="w">       </span><span class="c">/* same as 100% */</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The animation is attached to an element with the <code>animation</code> shorthand, whose parts are:</p>
+<table>
+<thead>
+<tr>
+<th>Sub-property</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>animation-name</code></td>
+<td>Which <code>@keyframes</code> to use</td>
+<td><code>slide-in</code></td>
+</tr>
+<tr>
+<td><code>animation-duration</code></td>
+<td>Length of one cycle</td>
+<td><code>0.5s</code></td>
+</tr>
+<tr>
+<td><code>animation-timing-function</code></td>
+<td>Speed curve</td>
+<td><code>ease-out</code>, <code>linear</code>, <code>ease-in-out</code></td>
+</tr>
+<tr>
+<td><code>animation-delay</code></td>
+<td>Wait before starting</td>
+<td><code>0.8s</code></td>
+</tr>
+<tr>
+<td><code>animation-iteration-count</code></td>
+<td>Number of cycles</td>
+<td><code>3</code>, <code>infinite</code></td>
+</tr>
+<tr>
+<td><code>animation-direction</code></td>
+<td>Order of each cycle</td>
+<td><code>normal</code>, <code>alternate</code></td>
+</tr>
+<tr>
+<td><code>animation-fill-mode</code></td>
+<td>Styles before the start and after the end</td>
+<td><code>both</code> keeps the first keyframe during the delay and the last one afterwards</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Transitions versus animations.</strong> A <em>transition</em> runs only when a property changes (for example on hover) and goes from one value to another. An <em>animation</em> can start by itself, can have many steps, and can repeat.</p>
+<p><strong>Performance.</strong> Changing <code>width</code>, <code>top</code> or <code>margin</code> forces the browser to recalculate the layout of the page on every frame. Changing <code>transform</code> and <code>opacity</code> can be done by the graphics hardware without new layout, so these two properties give smooth 60-frames-per-second motion (Chapter 7). The progress bar in this practical animates <code>width</code> deliberately, to show the difference in the DevTools <em>Performance</em> panel; for production, <code>transform: scaleX()</code> would be preferable.</p>
+<p><strong>Accessibility.</strong> Large or endless motion can distract readers and can make some users feel unwell. The media query <code>prefers-reduced-motion: reduce</code> is true when the user has turned on <em>Settings &gt; Accessibility &gt; Visual effects &gt; Animation effects: Off</em> in Windows. Inside it the practical shortens all animations to almost zero (Section 2.9 of the book).</p>
+<h2 id="problem-statement">Problem Statement</h2>
+<p>Create a results page for <em>Aman Sharma</em> with: (1) a red <strong>New Result</strong> badge beside the heading that drops in from above, overshoots, settles and then pulses three times; (2) a spinner that rotates continuously beside the text <em>Fetching Semester 5 marks…</em>; (3) four result cards that slide in from the left one after another, 0.15 s apart; (4) an attendance bar that fills from 0 to 88 %. Add a <strong>Replay animations</strong> button and make all motion stop for users who prefer reduced motion.</p>
+<h2 id="project-folder-structure">Project Folder Structure</h2>
+<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-02-css-animation/
+├── index.html    the results page
+├── style.css     the four @keyframes animations and the reduced-motion rule
+└── replay.js     three lines that restart the animations (optional)
+</code></pre></div>
+<h2 id="project-setup">Project Setup</h2>
+<p>Create the folder <code>C:\awd\practical-02-css-animation</code>, open it in VS Code, and create the three files.</p>
+<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
+<p>None.</p>
+<h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
+<ol>
+<li><strong>Write the HTML.</strong> Add the badge <code>&lt;span class="badge"&gt;</code> inside the <code>&lt;h1&gt;</code>, the spinner <code>&lt;span class="spinner" aria-hidden="true"&gt;</code> (hidden from screen readers because it is decorative) next to a <code>role="status"</code> paragraph, four <code>&lt;li class="result-card"&gt;</code> elements with the inline custom property <code>style="--i: 0"</code> … <code>--i: 3</code>, and the progress bar with <code>role="progressbar"</code> and <code>aria-valuenow="88"</code>.</li>
+<li><strong>Badge.</strong> Write two keyframe sets: <code>drop-in</code> (four steps: 0 %, 60 %, 80 %, 100 %) moving with the individual <code>translate</code> property, and <code>pulse</code> changing <code>transform: scale()</code>. Using two different properties lets both animations run on the same element without overriding each other. Attach both with one <code>animation</code> declaration, the second delayed by <code>0.8s</code> and repeated <code>3</code> times.</li>
+<li><strong>Spinner.</strong> A circle with a coloured top border, rotated <code>to { transform: rotate(360deg); }</code> with <code>1s linear infinite</code>.</li>
+<li><strong>Staggered cards.</strong> One <code>slide-in</code> animation for all cards, with <code>animation-delay: calc(var(--i) * 0.15s)</code> and fill mode <code>both</code> so that each card stays invisible until its turn.</li>
+<li><strong>Progress bar.</strong> Animate the width from <code>0</code> to <code>var(--value)</code>.</li>
+<li><strong>Reduced motion.</strong> Add the <code>@media (prefers-reduced-motion: reduce)</code> block at the end.</li>
+<li><strong>Replay.</strong> In <code>replay.js</code>, add a class that switches animations off, force the browser to apply it by reading <code>offsetWidth</code>, and remove the class so every animation starts again.</li>
+</ol>
+<h2 id="complete-source-code">Complete Source Code</h2>
+<div class="code code"><div class="code-head"><span class="code-name">index.html</span><span class="code-actions"><a class="btn-sm" href="../code/css-animation/index.html" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="p">&lt;</span><span class="nt">html</span> <span class="na">lang</span><span class="o">=</span><span class="s">"en"</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"UTF-8"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">name</span><span class="o">=</span><span class="s">"viewport"</span> <span class="na">content</span><span class="o">=</span><span class="s">"width=device-width, initial-scale=1"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span>Results – Student Portal<span class="p">&lt;/</span><span class="nt">title</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"style.css"</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">main</span> <span class="na">class</span><span class="o">=</span><span class="s">"wrapper"</span><span class="p">&gt;</span>
+    <span class="cm">&lt;!-- Animation 1: a badge that drops in, bounces and pulses three times --&gt;</span>
+    <span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>Results <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"badge"</span><span class="p">&gt;</span>New Result<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+
+    <span class="cm">&lt;!-- Animation 2: a loading spinner that rotates forever --&gt;</span>
+    <span class="p">&lt;</span><span class="nt">section</span> <span class="na">class</span><span class="o">=</span><span class="s">"panel"</span> <span class="na">aria-labelledby</span><span class="o">=</span><span class="s">"load-heading"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">h2</span> <span class="na">id</span><span class="o">=</span><span class="s">"load-heading"</span><span class="p">&gt;</span>Loading Marks<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"loader"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"spinner"</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">p</span> <span class="na">role</span><span class="o">=</span><span class="s">"status"</span><span class="p">&gt;</span>Fetching Semester 5 marks<span class="ni">&amp;hellip;</span><span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+      <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
+
+    <span class="cm">&lt;!-- Animation 3: result cards that slide in one after another --&gt;</span>
+    <span class="p">&lt;</span><span class="nt">section</span> <span class="na">class</span><span class="o">=</span><span class="s">"panel"</span> <span class="na">aria-labelledby</span><span class="o">=</span><span class="s">"marks-heading"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">h2</span> <span class="na">id</span><span class="o">=</span><span class="s">"marks-heading"</span><span class="p">&gt;</span>Semester 5 Marks of Aman Sharma<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">ul</span> <span class="na">class</span><span class="o">=</span><span class="s">"results"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">li</span> <span class="na">class</span><span class="o">=</span><span class="s">"result-card"</span> <span class="na">style</span><span class="o">=</span><span class="s">"--i: 0"</span><span class="p">&gt;</span>Java Programming <span class="p">&lt;</span><span class="nt">strong</span><span class="p">&gt;</span>78<span class="p">&lt;/</span><span class="nt">strong</span><span class="p">&gt;&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">li</span> <span class="na">class</span><span class="o">=</span><span class="s">"result-card"</span> <span class="na">style</span><span class="o">=</span><span class="s">"--i: 1"</span><span class="p">&gt;</span>Computer Networks <span class="p">&lt;</span><span class="nt">strong</span><span class="p">&gt;</span>85<span class="p">&lt;/</span><span class="nt">strong</span><span class="p">&gt;&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">li</span> <span class="na">class</span><span class="o">=</span><span class="s">"result-card"</span> <span class="na">style</span><span class="o">=</span><span class="s">"--i: 2"</span><span class="p">&gt;</span>Operating Systems <span class="p">&lt;</span><span class="nt">strong</span><span class="p">&gt;</span>72<span class="p">&lt;/</span><span class="nt">strong</span><span class="p">&gt;&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">li</span> <span class="na">class</span><span class="o">=</span><span class="s">"result-card"</span> <span class="na">style</span><span class="o">=</span><span class="s">"--i: 3"</span><span class="p">&gt;</span>Web Development Lab <span class="p">&lt;</span><span class="nt">strong</span><span class="p">&gt;</span>91<span class="p">&lt;/</span><span class="nt">strong</span><span class="p">&gt;&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+      <span class="p">&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
+
+    <span class="cm">&lt;!-- Animation 4: a progress bar that fills to the attendance value --&gt;</span>
+    <span class="p">&lt;</span><span class="nt">section</span> <span class="na">class</span><span class="o">=</span><span class="s">"panel"</span> <span class="na">aria-labelledby</span><span class="o">=</span><span class="s">"att-heading"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">h2</span> <span class="na">id</span><span class="o">=</span><span class="s">"att-heading"</span><span class="p">&gt;</span>Attendance<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"progress"</span> <span class="na">role</span><span class="o">=</span><span class="s">"progressbar"</span> <span class="na">aria-valuenow</span><span class="o">=</span><span class="s">"88"</span>
+           <span class="na">aria-valuemin</span><span class="o">=</span><span class="s">"0"</span> <span class="na">aria-valuemax</span><span class="o">=</span><span class="s">"100"</span> <span class="na">aria-label</span><span class="o">=</span><span class="s">"Attendance"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"progress-fill"</span> <span class="na">style</span><span class="o">=</span><span class="s">"--value: 88%"</span><span class="p">&gt;&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+      <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>88% of classes attended<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
+
+    <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"button"</span> <span class="na">id</span><span class="o">=</span><span class="s">"replay"</span><span class="p">&gt;</span>Replay animations<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">main</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">script</span> <span class="na">src</span><span class="o">=</span><span class="s">"replay.js"</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">style.css</span><span class="code-actions"><a class="btn-sm" href="../code/css-animation/style.css" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c">/* File: style.css</span>
+
+<span class="c">/* The hidden attribute must always win over display: flex/grid set below */</span>
+<span class="o">[</span><span class="nt">hidden</span><span class="o">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="w"> </span><span class="cp">!important</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="w">   </span><span class="nt">Four</span><span class="w"> </span><span class="nt">animations</span><span class="w"> </span><span class="nt">made</span><span class="w"> </span><span class="nt">only</span><span class="w"> </span><span class="nt">with</span><span class="w"> </span><span class="p">@</span><span class="k">keyframes</span><span class="w"> </span><span class="nt">and</span><span class="w"> </span><span class="nt">the</span><span class="w"> </span><span class="nt">animation</span><span class="w"> </span><span class="nt">property</span><span class="o">.</span><span class="w"> </span><span class="o">*/</span>
+
+<span class="nt">body</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nt">margin</span><span class="o">:</span><span class="w"> </span><span class="nt">0</span><span class="o">;</span>
+<span class="w">  </span><span class="nt">font-family</span><span class="o">:</span><span class="w"> </span><span class="nt">system-ui</span><span class="o">,</span><span class="w"> </span><span class="s2">"Segoe UI"</span><span class="o">,</span><span class="w"> </span><span class="nt">Roboto</span><span class="o">,</span><span class="w"> </span><span class="nt">Arial</span><span class="o">,</span><span class="w"> </span><span class="nt">sans-serif</span><span class="o">;</span>
+<span class="w">  </span><span class="nt">line-height</span><span class="o">:</span><span class="w"> </span><span class="nt">1</span><span class="p">.</span><span class="nc">5</span><span class="o">;</span>
+<span class="w">  </span><span class="nt">color</span><span class="o">:</span><span class="w"> </span><span class="p">#</span><span class="nn">1f2933</span><span class="o">;</span>
+<span class="w">  </span><span class="nt">background</span><span class="o">:</span><span class="w"> </span><span class="p">#</span><span class="nn">f4f6f9</span><span class="o">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">wrapper</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">max-width</span><span class="p">:</span><span class="w"> </span><span class="mi">720</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="kc">auto</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">panel</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="w">  </span><span class="k">box-shadow</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">1</span><span class="kt">px</span><span class="w"> </span><span class="mi">3</span><span class="kt">px</span><span class="w"> </span><span class="nb">rgba</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.12</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">panel</span><span class="w"> </span><span class="nt">h2</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin-top</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mf">1.1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c">/* ---------- Animation 1: badge (two multi-step animations) ---------- */</span>
+<span class="p">.</span><span class="nc">badge</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">inline-block</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.25</span><span class="kt">rem</span><span class="w"> </span><span class="mf">0.75</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#b00020</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">vertical-align</span><span class="p">:</span><span class="w"> </span><span class="kc">middle</span><span class="p">;</span>
+<span class="w">  </span><span class="k">animation</span><span class="p">:</span>
+<span class="w">    </span><span class="n">drop-in</span><span class="w"> </span><span class="mf">0.8</span><span class="kt">s</span><span class="w"> </span><span class="kc">ease-out</span><span class="w"> </span><span class="kc">both</span><span class="p">,</span><span class="w">           </span><span class="c">/* name duration timing fill-mode */</span>
+<span class="w">    </span><span class="n">pulse</span><span class="w"> </span><span class="mi">1</span><span class="kt">s</span><span class="w"> </span><span class="kc">ease-in-out</span><span class="w"> </span><span class="mf">0.8</span><span class="kt">s</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w">          </span><span class="c">/* starts after 0.8 s, runs 3 times */</span>
+<span class="p">}</span>
+
+<span class="p">@</span><span class="k">keyframes</span><span class="w"> </span><span class="nt">drop-in</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nt">0</span><span class="o">%</span><span class="w">   </span><span class="p">{</span><span class="w"> </span><span class="k">opacity</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="k">translate</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">-40</span><span class="kt">px</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="nt">60</span><span class="o">%</span><span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="k">opacity</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="k">translate</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">6</span><span class="kt">px</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="nt">80</span><span class="o">%</span><span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="k">translate</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">-3</span><span class="kt">px</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="nt">100</span><span class="o">%</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">translate</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="p">@</span><span class="k">keyframes</span><span class="w"> </span><span class="nt">pulse</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nt">0</span><span class="o">%,</span><span class="w"> </span><span class="nt">100</span><span class="o">%</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">transform</span><span class="p">:</span><span class="w"> </span><span class="nb">scale</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="nt">50</span><span class="o">%</span><span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="k">transform</span><span class="p">:</span><span class="w"> </span><span class="nb">scale</span><span class="p">(</span><span class="mf">1.15</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c">/* ---------- Animation 2: spinner (infinite, linear) ---------- */</span>
+<span class="p">.</span><span class="nc">loader</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">align-items</span><span class="p">:</span><span class="w"> </span><span class="kc">center</span><span class="p">;</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mf">0.75</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">loader</span><span class="w"> </span><span class="nt">p</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">spinner</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">width</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">height</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#d9e2ec</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-top-color</span><span class="p">:</span><span class="w"> </span><span class="mh">#1a4d8f</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="kt">%</span><span class="p">;</span>
+<span class="w">  </span><span class="k">animation</span><span class="p">:</span><span class="w"> </span><span class="n">spin</span><span class="w"> </span><span class="mi">1</span><span class="kt">s</span><span class="w"> </span><span class="kc">linear</span><span class="w"> </span><span class="kc">infinite</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">@</span><span class="k">keyframes</span><span class="w"> </span><span class="nt">spin</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nt">to</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">transform</span><span class="p">:</span><span class="w"> </span><span class="nb">rotate</span><span class="p">(</span><span class="mi">360</span><span class="kt">deg</span><span class="p">);</span><span class="w"> </span><span class="p">}</span><span class="w">      </span><span class="c">/* 'from' defaults to the current value */</span>
+<span class="p">}</span>
+
+<span class="c">/* ---------- Animation 3: staggered slide-in cards ---------- */</span>
+<span class="p">.</span><span class="nc">results</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">list-style</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">result-card</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">justify-content</span><span class="p">:</span><span class="w"> </span><span class="kc">space-between</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin-bottom</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.75</span><span class="kt">rem</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-left</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#1a4d8f</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#f0f4f8</span><span class="p">;</span>
+<span class="w">  </span><span class="k">animation</span><span class="p">:</span><span class="w"> </span><span class="n">slide-in</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">s</span><span class="w"> </span><span class="kc">ease-out</span><span class="w"> </span><span class="kc">both</span><span class="p">;</span>
+<span class="w">  </span><span class="k">animation-delay</span><span class="p">:</span><span class="w"> </span><span class="nb">calc</span><span class="p">(</span><span class="nf">var</span><span class="p">(</span><span class="nv">--i</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.15</span><span class="kt">s</span><span class="p">);</span><span class="w">  </span><span class="c">/* 0 s, 0.15 s, 0.30 s, 0.45 s */</span>
+<span class="p">}</span>
+
+<span class="p">@</span><span class="k">keyframes</span><span class="w"> </span><span class="nt">slide-in</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nt">from</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">opacity</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="k">transform</span><span class="p">:</span><span class="w"> </span><span class="nb">translateX</span><span class="p">(</span><span class="mi">-30</span><span class="kt">px</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="nt">to</span><span class="w">   </span><span class="p">{</span><span class="w"> </span><span class="k">opacity</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="k">transform</span><span class="p">:</span><span class="w"> </span><span class="nb">translateX</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c">/* ---------- Animation 4: progress bar ---------- */</span>
+<span class="p">.</span><span class="nc">progress</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">height</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">overflow</span><span class="p">:</span><span class="w"> </span><span class="kc">hidden</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#d9e2ec</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">progress-fill</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">block</span><span class="p">;</span>
+<span class="w">  </span><span class="k">height</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="kt">%</span><span class="p">;</span>
+<span class="w">  </span><span class="k">width</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--value</span><span class="p">);</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#2f855a</span><span class="p">;</span>
+<span class="w">  </span><span class="k">animation</span><span class="p">:</span><span class="w"> </span><span class="kc">fill</span><span class="w"> </span><span class="mf">1.5</span><span class="kt">s</span><span class="w"> </span><span class="kc">ease-out</span><span class="w"> </span><span class="kc">both</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">@</span><span class="k">keyframes</span><span class="w"> </span><span class="nt">fill</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nt">from</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">width</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="nt">to</span><span class="w">   </span><span class="p">{</span><span class="w"> </span><span class="k">width</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--value</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c">/* ---------- Replay button ---------- */</span>
+<span class="nt">button</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.6</span><span class="kt">rem</span><span class="w"> </span><span class="mf">1.2</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.375</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#1a4d8f</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font</span><span class="p">:</span><span class="w"> </span><span class="kc">inherit</span><span class="p">;</span>
+<span class="w">  </span><span class="k">cursor</span><span class="p">:</span><span class="w"> </span><span class="kc">pointer</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">button</span><span class="p">:</span><span class="nd">focus-visible</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">outline</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#f6ad55</span><span class="p">;</span>
+<span class="w">  </span><span class="k">outline-offset</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="kt">px</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c">/* While the class 'restart' is on &lt;body&gt;, no animation runs.</span>
+<span class="c">   Removing it starts every animation again from 0%. */</span>
+<span class="p">.</span><span class="nc">restart</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">animation</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="w"> </span><span class="cp">!important</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c">/* ---------- Respect users who prefer less motion ---------- */</span>
+<span class="p">@</span><span class="k">media</span><span class="w"> </span><span class="o">(</span><span class="nt">prefers-reduced-motion</span><span class="o">:</span><span class="w"> </span><span class="nt">reduce</span><span class="o">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="o">*,</span>
+<span class="w">  </span><span class="o">*</span><span class="p">::</span><span class="nd">before</span><span class="o">,</span>
+<span class="w">  </span><span class="o">*</span><span class="p">::</span><span class="nd">after</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">animation-duration</span><span class="p">:</span><span class="w"> </span><span class="mf">0.01</span><span class="kt">ms</span><span class="w"> </span><span class="cp">!important</span><span class="p">;</span>
+<span class="w">    </span><span class="k">animation-iteration-count</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="cp">!important</span><span class="p">;</span>
+<span class="w">    </span><span class="k">animation-delay</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="kt">s</span><span class="w"> </span><span class="cp">!important</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">replay.js</span><span class="code-actions"><a class="btn-sm" href="../code/css-animation/replay.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: replay.js</span>
+<span class="c1">// Restarts every CSS animation on the page when the button is clicked.</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">button</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#replay'</span><span class="p">);</span>
+
+<span class="nx">button</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'click'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nb">document</span><span class="p">.</span><span class="nx">body</span><span class="p">.</span><span class="nx">classList</span><span class="p">.</span><span class="nx">add</span><span class="p">(</span><span class="s1">'restart'</span><span class="p">);</span><span class="w">   </span><span class="c1">// switch all animations off</span>
+<span class="w">  </span><span class="ow">void</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">body</span><span class="p">.</span><span class="nx">offsetWidth</span><span class="p">;</span><span class="w">           </span><span class="c1">// force the browser to apply the change</span>
+<span class="w">  </span><span class="nb">document</span><span class="p">.</span><span class="nx">body</span><span class="p">.</span><span class="nx">classList</span><span class="p">.</span><span class="nx">remove</span><span class="p">(</span><span class="s1">'restart'</span><span class="p">);</span><span class="w"> </span><span class="c1">// switch them on again from 0%</span>
+<span class="p">});</span>
+</code></pre></div>
+<h2 id="explanation-of-the-source-code">Explanation of the Source Code</h2>
+<p><strong>Badge.</strong> <code>animation: drop-in 0.8s ease-out both, pulse 1s ease-in-out 0.8s 3;</code> lists two animations separated by a comma. In <code>drop-in</code>, the badge is invisible and 40 px above its place at 0 %, fully visible and 6 px below at 60 % (overshoot), 3 px above at 80 % and in place at 100 %, giving a small bounce. <code>both</code> keeps it invisible before it starts and in its final position afterwards. <code>pulse</code> begins after 0.8 s, exactly when <code>drop-in</code> ends; its keyframe <code>0%, 100%</code> gives the same value to two selectors, so each cycle starts and ends at normal size and grows to 115 % in the middle.</p>
+<p><strong>Spinner.</strong> Only the <code>to</code> keyframe is given; the browser uses the current value (0 deg) as the start. <code>linear</code> keeps the speed constant, which looks natural for rotation, and <code>infinite</code> repeats it until the element is removed.</p>
+<p><strong>Staggered cards.</strong> Each card has its own value of the custom property <code>--i</code>. <code>calc(var(--i) * 0.15s)</code> therefore gives delays of 0, 0.15, 0.30 and 0.45 s – one rule, four different delays. Without <code>both</code>, cards 2–4 would be visible during their delay and then jump back to the starting keyframe.</p>
+<p><strong>Progress bar.</strong> The bar's final width comes from <code>--value: 88%</code> written in the HTML, so the same CSS can show any percentage.</p>
+<p><strong>Replay.</strong> Setting <code>animation: none !important</code> through the class <code>restart</code> removes all animations; reading <code>document.body.offsetWidth</code> forces the browser to apply that style immediately (a <em>reflow</em>); removing the class adds the animations again, and they start from 0 %.</p>
+<p><strong>Reduced motion.</strong> With <code>animation-duration: 0.01ms</code>, <code>iteration-count: 1</code> and <code>delay: 0s</code>, every element jumps straight to its final keyframe, so content still appears – just without movement.</p>
+<h2 id="steps-to-execute-the-program">Steps to Execute the Program</h2>
+<ol>
+<li>Right-click <code>index.html</code> and choose <strong>Open with Live Server</strong>.</li>
+<li>Watch the sequence: the badge drops and bounces (0–0.8 s) and pulses three times (0.8–3.8 s); the cards slide in; the bar fills over 1.5 s; the spinner keeps turning.</li>
+<li>Click <strong>Replay animations</strong> to see them again.</li>
+<li>In DevTools press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>, type <em>Show Animations</em> and press <kbd>Enter</kbd>. Click <strong>Replay animations</strong>, then set the playback speed to 10 % in the Animations drawer to see each keyframe.</li>
+<li>To test reduced motion: DevTools &gt; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> &gt; <em>Show Rendering</em> &gt; <strong>Emulate CSS media feature prefers-reduced-motion: reduce</strong>, then click <strong>Replay animations</strong>: the page appears in its final state at once, and the spinner stops.</li>
+</ol>
+<p>The <a href="../demos/css-animation/">live demo</a> runs the same code.</p>
+<h2 id="output">Output</h2>
+<figure class="fig" id="fig-prc-02-001"><a href="../assets/images/practicals/prc-02-001.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-02-001.png" alt="Results Page 0.3 Seconds After Loading" loading="lazy"></a><figcaption><strong>Figure PRC-02-001:</strong> Results Page 0.3 Seconds After Loading <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig" id="fig-prc-02-002"><a href="../assets/images/practicals/prc-02-002.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-02-002.png" alt="Results Page After All Animations Have Finished" loading="lazy"></a><figcaption><strong>Figure PRC-02-002:</strong> Results Page After All Animations Have Finished <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-02-003"><div class="ph" role="img" aria-label="Screenshot placeholder: Animations Drawer in Chrome DevTools"><span class="ph-id">PRC-02-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Chrome DevTools with the Animations drawer open after clicking Replay animations, showing the timeline of the drop-in, pulse, slide-in (four staggered bars) and fill animations, with the playback speed set to 10%.</span></div><figcaption><strong>Figure PRC-02-003:</strong> Animations Drawer in Chrome DevTools</figcaption></figure>
+<h2 id="testing-and-verification">Testing and Verification</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Load the page</td>
+<td>Badge drops, bounces once and pulses three times, then stops</td>
+</tr>
+<tr>
+<td>Card order</td>
+<td>Cards appear one after another, top to bottom, about 0.15 s apart</td>
+</tr>
+<tr>
+<td>Spinner</td>
+<td>Rotates continuously at a steady speed</td>
+</tr>
+<tr>
+<td>Replay button</td>
+<td>All animations restart from the beginning</td>
+</tr>
+<tr>
+<td>Keyboard</td>
+<td>Tab reaches the Replay button and shows an orange focus outline</td>
+</tr>
+<tr>
+<td>Reduced motion emulated</td>
+<td>Page shows the final state immediately; nothing moves</td>
+</tr>
+<tr>
+<td>DevTools Performance recording</td>
+<td>Badge, spinner and cards cause no <em>Layout</em> work (transform/opacity); the bar does (width)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-errors-and-troubleshooting">Common Errors and Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nothing animates</td>
+<td>Keyframe name misspelt (<code>dropin</code> vs <code>drop-in</code>), or a missing unit (<code>0.8</code> instead of <code>0.8s</code>)</td>
+<td>Names must match exactly; durations need <code>s</code> or <code>ms</code>.</td>
+</tr>
+<tr>
+<td>The badge pulses but does not drop</td>
+<td>Both animations change <code>transform</code>, so the second overrides the first</td>
+<td>Use <code>translate</code> for one and <code>transform: scale()</code> for the other, as in the code.</td>
+</tr>
+<tr>
+<td>Cards flash visible, then jump</td>
+<td><code>animation-fill-mode: both</code> missing</td>
+<td>Add <code>both</code>.</td>
+</tr>
+<tr>
+<td>All cards appear together</td>
+<td><code>--i</code> missing on the <code>&lt;li&gt;</code> elements, or <code>calc()</code> written without <code>*</code></td>
+<td>Check <code>style="--i: 2"</code> and <code>calc(var(--i) * 0.15s)</code>.</td>
+</tr>
+<tr>
+<td>Spinner is an ellipse</td>
+<td>Width and height differ, or <code>display: inline</code></td>
+<td>Equal width/height; spans need <code>display: inline-block</code> or a flex parent.</td>
+</tr>
+<tr>
+<td>Animations never run on a laptop</td>
+<td>Windows <em>Animation effects</em> are off, so reduced motion is active</td>
+<td>Expected behaviour; turn the Windows setting on to test motion.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<p>Four CSS keyframe animations were implemented without JavaScript – a multi-step drop-in-and-pulse badge, an infinite spinner, staggered slide-in cards and a filling progress bar. Fill modes, delays, iteration counts and a CSS variable with <code>calc()</code> controlled their timing, and the <code>prefers-reduced-motion</code> media query removed motion for users who request it.</p>
+<h2 id="viva-voce-questions-with-answers">Viva-Voce Questions with Answers</h2>
+<details class="qa"><summary>1. What is the difference between a CSS transition and a CSS animation?</summary><div class="qa-body"><p>A transition animates a property only when its value changes (for example on <code>:hover</code>) and has just a start and an end. An animation is defined with <code>@keyframes</code>, can start automatically, can have many intermediate steps, and can repeat or alternate.</p></div></details>
+<details class="qa"><summary>2. What does animation-fill-mode: both do?</summary><div class="qa-body"><p><code>backwards</code> applies the first keyframe during the delay; <code>forwards</code> keeps the last keyframe after the animation ends. <code>both</code> does both, so the element neither flashes before starting nor jumps back after finishing.</p></div></details>
+<details class="qa"><summary>3. How can one element run two animations?</summary><div class="qa-body"><p>List them in one <code>animation</code> declaration separated by commas. They must change different properties, or the later one overrides the earlier one for that property.</p></div></details>
+<details class="qa"><summary>4. Why are transform and opacity preferred for animation?</summary><div class="qa-body"><p>They can be changed without recalculating the layout or repainting the page; the browser's compositor (often on the GPU) moves or fades the existing layer, giving smooth frame rates. Animating <code>width</code>, <code>height</code>, <code>top</code> or <code>margin</code> triggers layout on every frame.</p></div></details>
+<details class="qa"><summary>5. What is the purpose of prefers-reduced-motion?</summary><div class="qa-body"><p>It is a media feature that reports whether the user has asked the operating system to reduce motion. Websites use it to remove or shorten animations, which can cause distraction, dizziness or nausea for some people.</p></div></details>
+<details class="qa"><summary>6. What do from and to mean in @keyframes?</summary><div class="qa-body"><p><code>from</code> is the same as <code>0%</code> and <code>to</code> is the same as <code>100%</code> of the animation's duration.</p></div></details>
+<details class="qa"><summary>7. Explain the timing functions linear, ease-in and ease-out.</summary><div class="qa-body"><p><code>linear</code> keeps a constant speed; <code>ease-in</code> starts slowly and speeds up; <code>ease-out</code> starts quickly and slows down at the end, which looks natural for things arriving on screen. <code>ease-in-out</code> is slow at both ends.</p></div></details>
+<details class="qa"><summary>8. How was the stagger effect created with only one rule?</summary><div class="qa-body"><p>Each card has a different value of the custom property <code>--i</code>, and the delay is calculated as <code>calc(var(--i) * 0.15s)</code>, so the same rule produces delays of 0, 0.15, 0.30 and 0.45 seconds.</p></div></details>
+<details class="qa"><summary>9. How can an animation be paused with CSS?</summary><div class="qa-body"><p>With <code>animation-play-state: paused</code>, for example <code>.spinner:hover { animation-play-state: paused; }</code>.</p></div></details>
+<h2 id="additional-practice-tasks">Additional Practice Tasks</h2>
+<ol>
+<li>Make the badge pulse forever but pause the pulse when the mouse is over it.</li>
+<li>Use <code>animation-direction: alternate</code> to make a card glow (change of <code>box-shadow</code>) in and out continuously.</li>
+<li>Replace the width animation of the progress bar with <code>transform: scaleX()</code> and <code>transform-origin: left</code>, and compare the two in the DevTools Performance panel.</li>
+<li>Create a three-dot "typing…" indicator with one <code>@keyframes</code> and three different delays.</li>
+</ol>
+<h2 id="downloadable-source-code">Downloadable Source Code</h2>
+<p>Download <code>css-animation.zip</code> with the button at the top of the page, or each file with its <strong>Download</strong> button.</p>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="grid-flexbox.html"><span>Previous</span>Practical 1</a><a class="next" href="accessible-page.html"><span>Next</span>Practical 3</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Companion website to the textbook <em>Advanced Web Development</em> by Dr. Puneet Kumar.</p>
+  <p><a href="../index.html">Home</a> · <a href="../installations/index.html">Installation guides</a> · <a href="../practicals/index.html">Laboratory exercises</a> · <a href="#content">Back to top</a></p>
+</footer>
+<script src="../assets/js/site.js?v=3" defer></script>
+</body>
+</html>

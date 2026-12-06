@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live Notices – Student Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <h1>Live Notices <span id="unread" class="unread" hidden>0</span></h1>
+    <span id="status" class="status">Connecting&hellip;</span>
+  </header>
+  <main>
+    <p class="hint">Keep this page open. Open <a href="admin.html" target="_blank">admin.html</a>
+      in another tab and publish a notice: it appears here at once, without reloading.</p>
+    <p id="listeners" class="listeners"></p>
+    <ol id="notices" class="notices" aria-live="polite"></ol>
+  </main>
+  <script src="notifications.js"></script>
+</body>
+</html>

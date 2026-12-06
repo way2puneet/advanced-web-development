@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login – Student Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Student Portal Login</h1>
+
+    <section id="auth-forms" class="grid">
+      <form id="register-form" class="panel">
+        <h2>Register</h2>
+        <label for="reg-name">Name</label>
+        <input id="reg-name" name="name" required minlength="2" maxlength="60" autocomplete="name">
+        <label for="reg-email">E-mail</label>
+        <input id="reg-email" name="email" type="email" required autocomplete="email">
+        <label for="reg-password">Password (8 to 64 characters)</label>
+        <input id="reg-password" name="password" type="password" required
+               minlength="8" maxlength="64" autocomplete="new-password">
+        <button type="submit">Register</button>
+      </form>
+
+      <form id="login-form" class="panel">
+        <h2>Log in</h2>
+        <label for="login-email">E-mail</label>
+        <input id="login-email" name="email" type="email" required autocomplete="username">
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" required
+               autocomplete="current-password">
+        <button type="submit">Log in</button>
+      </form>
+    </section>
+
+    <section id="dashboard" class="panel" hidden>
+      <h2>Profile</h2>
+      <pre id="profile"></pre>
+      <p id="expiry"></p>
+      <div class="actions">
+        <button type="button" id="staff-btn">Open staff notices (teachers only)</button>
+        <button type="button" id="logout-btn">Log out</button>
+      </div>
+    </section>
+
+    <p id="message" role="status" aria-live="polite"></p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

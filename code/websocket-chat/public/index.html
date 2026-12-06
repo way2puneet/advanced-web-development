@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Class Chat – Student Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <h1>BCA Semester 6 Class Chat</h1>
+    <span id="status" class="status">Connecting&hellip;</span>
+  </header>
+
+  <main class="layout">
+    <section class="chat" aria-label="Messages">
+      <!-- role="log" with aria-live announces new messages politely -->
+      <ol id="messages" role="log" aria-live="polite"></ol>
+      <p id="typing" class="typing"></p>
+
+      <form id="join-form" class="bar">
+        <label for="name">Your name</label>
+        <input id="name" maxlength="30" required autocomplete="name">
+        <button type="submit">Join</button>
+      </form>
+
+      <form id="chat-form" class="bar" hidden>
+        <label for="text" class="visually-hidden">Message</label>
+        <input id="text" maxlength="300" required autocomplete="off" placeholder="Type a message">
+        <button type="submit">Send</button>
+      </form>
+    </section>
+
+    <aside class="users" aria-labelledby="users-heading">
+      <h2 id="users-heading">Online (<span id="count">0</span>)</h2>
+      <ul id="users"></ul>
+    </aside>
+  </main>
+  <script src="chat.js"></script>
+</body>
+</html>

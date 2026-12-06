@@ -1,0 +1,180 @@
+/* File: style.css */
+
+/* The hidden attribute must always win over display: flex/grid set below */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #1f2933;            /* contrast with white: about 15:1 */
+  background: #ffffff;
+}
+
+main,
+aside,
+footer {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Skip link: hidden above the page until it receives keyboard focus */
+.skip-link {
+  position: absolute;
+  top: -3rem;
+  left: 1rem;
+  padding: 0.5rem 1rem;
+  background: #1a4d8f;
+  color: #ffffff;
+  z-index: 10;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* A clearly visible focus indicator for every focusable element */
+:focus-visible {
+  outline: 3px solid #b45309;
+  outline-offset: 2px;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  background: #1a4d8f;
+  color: #ffffff;
+}
+
+.site-header a {
+  color: #ffffff;
+}
+
+.logo {
+  margin: 0;
+  font-weight: 700;
+}
+
+.site-header ul {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[aria-current="page"] {
+  font-weight: 700;
+  text-decoration-thickness: 3px;
+}
+
+article {
+  border-bottom: 1px solid #d9e2ec;
+}
+
+/* Tabs */
+[role="tablist"] {
+  display: flex;
+  gap: 0.25rem;
+}
+
+[role="tab"] {
+  padding: 0.5rem 1rem;
+  border: 1px solid #52606d;
+  border-bottom: 0;
+  background: #f0f4f8;
+  font: inherit;
+  cursor: pointer;
+}
+
+[role="tab"][aria-selected="true"] {
+  background: #1a4d8f;
+  color: #ffffff;
+}
+
+[role="tabpanel"] {
+  padding: 1rem;
+  border: 1px solid #52606d;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+caption {
+  font-weight: 700;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.4rem;
+  border-bottom: 1px solid #d9e2ec;
+  text-align: left;
+}
+
+/* FAQ */
+.faq h3 {
+  margin: 0.5rem 0;
+}
+
+.faq button {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #52606d;
+  background: #f0f4f8;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.faq button {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* The + / − sign is drawn inside a span with aria-hidden="true",
+   so screen readers do not read it as part of the button's name */
+.faq .icon::after {
+  content: "+";
+  font-weight: 700;
+}
+
+.faq button[aria-expanded="true"] .icon::after {
+  content: "\2212";              /* minus sign */
+}
+
+#subscribe {
+  padding: 0.5rem 1rem;
+  border: 2px solid #1a4d8f;
+  background: #ffffff;
+  color: #1a4d8f;
+  font: inherit;
+  cursor: pointer;
+}
+
+#subscribe[aria-pressed="true"] {
+  background: #1a4d8f;
+  color: #ffffff;
+}
+
+footer {
+  margin-top: 2rem;
+  padding-bottom: 1rem;
+  border-top: 1px solid #d9e2ec;
+}
+
+footer nav {
+  display: flex;
+  gap: 1rem;
+  padding-top: 0.5rem;
+}

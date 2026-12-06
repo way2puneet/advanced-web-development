@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard – Student Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page">
+  <!-- Area 1: header (a flex container inside the grid) -->
+  <header class="site-header">
+    <p class="logo">Student Portal</p>
+    <nav class="top-links" aria-label="Account">
+      <a href="#">Profile</a>
+      <a href="#">Logout</a>
+    </nav>
+  </header>
+
+  <!-- Area 2: side navigation -->
+  <nav class="side-nav" aria-label="Sections">
+    <a href="#" aria-current="page">Dashboard</a>
+    <a href="#">Marks</a>
+    <a href="#">Attendance</a>
+    <a href="#">Fees</a>
+    <a href="#">Library</a>
+  </nav>
+
+  <!-- Area 3: main content with a grid of cards -->
+  <main class="content">
+    <h1>Welcome, Simran Kaur</h1>
+    <p class="subtitle">BCA Semester 6 &middot; Roll No. BCA2302</p>
+
+    <section class="cards" aria-label="Summary">
+      <article class="card">
+        <h2>Attendance</h2>
+        <p class="figure">88%</p>
+        <p>Minimum required: 75%</p>
+      </article>
+      <article class="card">
+        <h2>CGPA</h2>
+        <p class="figure">8.4</p>
+        <p>After Semester 5</p>
+      </article>
+      <article class="card">
+        <h2>Fee Due</h2>
+        <p class="figure">&#8377;12,500</p>
+        <p>Last date: 15 January</p>
+      </article>
+      <article class="card">
+        <h2>Library Books</h2>
+        <p class="figure">2</p>
+        <p>Return by 20 January</p>
+      </article>
+      <article class="card wide">
+        <h2>Today's Timetable</h2>
+        <ul class="timetable">
+          <li><span>09:00</span> Advanced Web Development</li>
+          <li><span>10:00</span> Computer Networks</li>
+          <li><span>11:30</span> Web Development Laboratory</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <!-- Area 4: notices sidebar -->
+  <aside class="notices" aria-labelledby="notices-heading">
+    <h2 id="notices-heading">Notices</h2>
+    <ul>
+      <li>Semester 6 fee deadline extended to 15 January.</li>
+      <li>Practical examinations begin on 2 February.</li>
+      <li>Library open on Saturday.</li>
+    </ul>
+  </aside>
+
+  <!-- Area 5: footer -->
+  <footer class="site-footer">Student Portal, 2027</footer>
+</body>
+</html>

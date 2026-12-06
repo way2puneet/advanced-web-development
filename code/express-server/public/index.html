@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Express Server – Student Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Student Portal Server</h1>
+    <p>This page is a static file sent by <code>express.static()</code>.</p>
+
+    <h2>Notices from the API</h2>
+    <ul id="notices"><li>Loading&hellip;</li></ul>
+
+    <form id="notice-form">
+      <label for="title">New notice</label>
+      <input id="title" maxlength="100" required>
+      <button type="submit">Add notice</button>
+    </form>
+    <p id="message" role="status"></p>
+
+    <h2>Try these addresses</h2>
+    <ul>
+      <li><a href="/api/v1/notices">/api/v1/notices</a></li>
+      <li><a href="/api/v1/notices/1">/api/v1/notices/1</a></li>
+      <li><a href="/api/v1/time">/api/v1/time</a></li>
+      <li><a href="/hello/Aman">/hello/Aman</a></li>
+      <li><a href="/no-such-page">/no-such-page</a> (404)</li>
+    </ul>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

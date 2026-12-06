@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postman Installation Guide – Advanced Web Development Companion</title>
+<meta name="description" content="Sending requests to REST APIs and checking their responses.">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AWD</span><span>Practical Companion</span></a>
+  <nav aria-label="Main" class="topnav">
+    <a href="../installations/index.html">Installations</a>
+    <a href="../practicals/index.html">Practicals</a>
+    <a href="../index.html#search" class="search-link">Search</a>
+  </nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../installations/index.html">Installation Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">Postman</span></nav>
+<div class="layout">
+  <main id="content" tabindex="-1">
+    <p class="kicker">Installation Guide 4 of 6 · Windows 11 · QR code in Chapter 5</p><h1>Postman Installation Guide</h1>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#introduction-to-postman">Introduction to Postman</a></li><li><a href="#purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</a></li><li><a href="#hardware-and-software-requirements">Hardware and Software Requirements</a></li><li><a href="#prerequisites-and-dependencies">Prerequisites and Dependencies</a></li><li><a href="#official-website-and-download-link">Official Website and Download Link</a></li><li><a href="#selecting-the-appropriate-version">Selecting the Appropriate Version</a></li><li><a href="#downloading-postman">Downloading Postman</a></li><li><a href="#installing-postman">Installing Postman</a></li><li><a href="#launching-postman-and-understanding-the-interface">Launching Postman and Understanding the Interface</a></li><li><a href="#initial-configuration-and-setup">Initial Configuration and Setup</a></li><li><a href="#configuration-of-environment-variables">Configuration of Environment Variables</a></li><li><a href="#importing-a-ready-made-collection">Importing a Ready-Made Collection</a></li><li><a href="#verification-of-successful-installation">Verification of Successful Installation</a></li><li><a href="#creating-and-running-a-simple-test">Creating and Running a Simple Test</a></li><li><a href="#common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</a></li><li><a href="#important-precautions-and-useful-tips">Important Precautions and Useful Tips</a></li><li><a href="#final-installation-verification-checklist">Final Installation Verification Checklist</a></li></ol></details>
+    <h2 id="introduction-to-postman">Introduction to Postman</h2>
+<p><strong>Postman</strong> is an application for sending requests to web APIs and examining their responses. An API (Application Programming Interface) such as the Student API of Chapter 5 has no pages of its own; it only answers HTTP requests with data, usually in JSON. A browser can send only simple GET requests from its address bar. Postman can send requests with any method (GET, POST, PUT, PATCH, DELETE), with headers, JSON bodies and access tokens, and shows the status code, headers, body and response time of each answer.</p>
+<p>Requests can be saved in <strong>collections</strong>, values such as the server address can be stored in <strong>variables</strong>, and small JavaScript <strong>test scripts</strong> can check every response automatically.</p>
+<h2 id="purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chapter 5, Section 5.8 (QR code) and Section 5.9</td>
+<td>Sending the CRUD requests of the Student API; collections, <code>{{baseUrl}}</code>, tests and the Collection Runner</td>
+</tr>
+<tr>
+<td>Chapter 6</td>
+<td>Testing login, sessions and JWT routes (the <em>Authorization</em> tab, Bearer tokens)</td>
+</tr>
+<tr>
+<td>Chapter 8</td>
+<td>Checking security headers, CSRF and input validation</td>
+</tr>
+<tr>
+<td>Practicals 11–14, 16, 17, 19</td>
+<td>Testing every server; Practical 12 includes a ready-made collection to import</td>
+</tr>
+</tbody>
+</table>
+<h2 id="hardware-and-software-requirements">Hardware and Software Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Operating system</td>
+<td>Windows 11 or Windows 10, 64-bit</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>4 GB minimum, 8 GB recommended</td>
+</tr>
+<tr>
+<td>Disk space</td>
+<td>About 600 MB</td>
+</tr>
+<tr>
+<td>Account</td>
+<td>A free Postman account is recommended (needed for saving collections)</td>
+</tr>
+<tr>
+<td>Internet</td>
+<td>Needed to download Postman and to sign in</td>
+</tr>
+</tbody>
+</table>
+<h2 id="prerequisites-and-dependencies">Prerequisites and Dependencies</h2>
+<ul>
+<li><strong>Node.js</strong> (<a href="nodejs.html">guide</a>) so that there is a server to test, for example the test server from the Node.js guide or Practical 11.</li>
+<li>An e-mail address, or a Google account, for the free Postman account.</li>
+</ul>
+<h2 id="official-website-and-download-link">Official Website and Download Link</h2>
+<ul>
+<li><strong>Postman download page:</strong> <a href="https://www.postman.com/downloads/">https://www.postman.com/downloads/</a></li>
+<li><strong>Learning centre:</strong> <a href="https://learning.postman.com/">https://learning.postman.com/</a></li>
+</ul>
+<h2 id="selecting-the-appropriate-version">Selecting the Appropriate Version</h2>
+<p>Download the <strong>Postman desktop app for Windows (x64)</strong>. The <em>web version</em> in the browser cannot reach <code>localhost</code> without installing an extra agent, so the desktop app is much simpler for the practicals. Postman updates itself, so the latest version is always used.</p>
+<h2 id="downloading-postman">Downloading Postman</h2>
+<h3 id="1-download-the-installer">1. Download the Installer</h3>
+<p>Open <code>https://www.postman.com/downloads/</code> and click <strong>Windows 64-bit</strong> (or the large <strong>Download the App</strong> button, which detects Windows). A file named in the form <code>Postman-win64-Setup.exe</code> (about 150 MB) is saved in <strong>Downloads</strong>.</p>
+<figure class="fig placeholder" id="fig-ins-pm-001"><div class="ph" role="img" aria-label="Screenshot placeholder: Postman Download Page"><span class="ph-id">INS-PM-001</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The official Postman downloads page with the Download the App section and the Windows 64-bit button.</span></div><figcaption><strong>Figure INS-PM-001:</strong> Postman Download Page</figcaption></figure>
+<h2 id="installing-postman">Installing Postman</h2>
+<h3 id="2-run-the-installer">2. Run the Installer</h3>
+<p>Double-click <code>Postman-win64-Setup.exe</code>. Postman installs itself for your user account without asking any questions (an animation is shown for a few seconds) and then opens. No administrator rights are needed. It is installed in <code>C:\Users\&lt;your user name&gt;\AppData\Local\Postman</code>, and shortcuts are added to the desktop and the Start menu.</p>
+<figure class="fig placeholder" id="fig-ins-pm-002"><div class="ph" role="img" aria-label="Screenshot placeholder: Postman Installing"><span class="ph-id">INS-PM-002</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Postman installer window showing the Postman logo with its installation animation.</span></div><figcaption><strong>Figure INS-PM-002:</strong> Postman Installing</figcaption></figure>
+<h3 id="3-create-an-account-or-sign-in">3. Create an Account or Sign In</h3>
+<p>On its first start Postman shows a welcome screen with <strong>Create Free Account</strong> and <strong>Sign In</strong>. Create a free account with your e-mail address (or <strong>Sign up with Google</strong>). The browser opens for this step and then returns you to the app; if the browser asks <em>Open Postman?</em>, click <strong>Open Postman</strong>. Postman may also ask a few questions about your role; answer them or click <strong>Skip</strong>.</p>
+<p>Postman can also be used <em>without</em> an account as a lightweight API client, which can send requests but cannot save collections. The account is recommended because the practicals use collections.</p>
+<figure class="fig placeholder" id="fig-ins-pm-003"><div class="ph" role="img" aria-label="Screenshot placeholder: Postman Welcome Screen"><span class="ph-id">INS-PM-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The first screen of the Postman desktop app offering Create Free Account and Sign In, with the option to continue with the lightweight API client.</span></div><figcaption><strong>Figure INS-PM-003:</strong> Postman Welcome Screen</figcaption></figure>
+<h2 id="launching-postman-and-understanding-the-interface">Launching Postman and Understanding the Interface</h2>
+<p>After signing in, Postman opens your personal <strong>workspace</strong> (named <em>My Workspace</em>). The main parts of the window are:</p>
+<ol>
+<li><strong>Sidebar</strong> (left) – lists <strong>Collections</strong>, <strong>Environments</strong> and <strong>History</strong>.</li>
+<li><strong>Tabs</strong> (top) – each open request is a tab; the <strong>+</strong> button opens a new request tab.</li>
+<li><strong>Request builder</strong> – the method drop-down (GET, POST, …), the URL box, the <strong>Send</strong> button, and the tabs <strong>Params</strong>, <strong>Authorization</strong>, <strong>Headers</strong>, <strong>Body</strong>, <strong>Scripts</strong> and <strong>Settings</strong>.</li>
+<li><strong>Response pane</strong> (bottom) – the status code (green for success), time and size, and the <strong>Body</strong>, <strong>Headers</strong> and <strong>Test Results</strong> tabs.</li>
+</ol>
+<figure class="fig placeholder" id="fig-ins-pm-004"><div class="ph" role="img" aria-label="Screenshot placeholder: Main Parts of the Postman Window"><span class="ph-id">INS-PM-004</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Postman window with a GET request to http://localhost:3000/api/v1/students sent, showing the sidebar with a collection, the request builder (method drop-down, URL box, Send button, request tabs) and the response pane with status 200 OK and the JSON body.</span></div><figcaption><strong>Figure INS-PM-004:</strong> Main Parts of the Postman Window</figcaption></figure>
+<h2 id="initial-configuration-and-setup">Initial Configuration and Setup</h2>
+<h3 id="4-settings-worth-checking">4. Settings Worth Checking</h3>
+<p>Open <strong>Settings</strong> (gear icon at the top right &gt; <strong>Settings</strong>):</p>
+<ul>
+<li><strong>General &gt; Request &gt; SSL certificate verification</strong> – leave <strong>On</strong>. It matters only for <code>https://</code> addresses.</li>
+<li><strong>Themes</strong> – choose Light or Dark.</li>
+</ul>
+<p>No other configuration is needed. When Postman sends a request to <code>http://localhost</code>, it connects to the server running on your own computer.</p>
+<h3 id="5-create-a-collection-with-a-baseurl-variable">5. Create a Collection with a baseUrl Variable</h3>
+<p>As described in Section 5.9.4 of the book:</p>
+<ol>
+<li>In the sidebar, click <strong>Collections &gt; +</strong> (or <strong>New &gt; Collection</strong>) and name it <code>Student API</code>.</li>
+<li>Open the collection, click its <strong>Variables</strong> tab, add a variable named <code>baseUrl</code> with the value <code>http://localhost:3000/api/v1</code>, and click <strong>Save</strong> (<kbd>Ctrl</kbd>+<kbd>S</kbd>).</li>
+<li>Requests in this collection can now use addresses such as <code>{{baseUrl}}/students/2</code>.</li>
+</ol>
+<figure class="fig placeholder" id="fig-ins-pm-005"><div class="ph" role="img" aria-label="Screenshot placeholder: Collection Variable baseUrl"><span class="ph-id">INS-PM-005</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Variables tab of the Student API collection showing the variable baseUrl with the value http://localhost:3000/api/v1.</span></div><figcaption><strong>Figure INS-PM-005:</strong> Collection Variable baseUrl</figcaption></figure>
+<h2 id="configuration-of-environment-variables">Configuration of Environment Variables</h2>
+<p>No Windows environment variables are needed. (Postman's own <em>environments</em> – sets of variables such as a development and a production <code>baseUrl</code> – are created inside Postman under <strong>Environments</strong> and are optional for the practicals.)</p>
+<h2 id="importing-a-ready-made-collection">Importing a Ready-Made Collection</h2>
+<p>Practical 12 includes the file <code>student-api.postman_collection.json</code> with twelve requests and tests. To import it, click <strong>Import</strong> (top of the sidebar), drag the file into the dialog (or click <strong>files</strong> and choose it), and click <strong>Import</strong>. The collection <strong>Student API</strong> appears in the sidebar.</p>
+<figure class="fig placeholder" id="fig-ins-pm-006"><div class="ph" role="img" aria-label="Screenshot placeholder: Importing a Collection File"><span class="ph-id">INS-PM-006</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Postman Import dialog with student-api.postman_collection.json dropped into it and the Import button.</span></div><figcaption><strong>Figure INS-PM-006:</strong> Importing a Collection File</figcaption></figure>
+<h2 id="verification-of-successful-installation">Verification of Successful Installation</h2>
+<h3 id="6-send-a-get-request">6. Send a GET Request</h3>
+<p>Start any server on port 3000, for example the Express test server from the <a href="nodejs.html">Node.js guide</a> (<code>node server.js</code>). In Postman click <strong>+</strong> to open a new tab, keep the method <strong>GET</strong>, type <code>http://localhost:3000/</code> and click <strong>Send</strong>. The response pane shows <strong>200 OK</strong> and the body <em>Node.js and Express are working.</em></p>
+<figure class="fig placeholder" id="fig-ins-pm-007"><div class="ph" role="img" aria-label="Screenshot placeholder: First GET Request in Postman"><span class="ph-id">INS-PM-007</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">A new Postman tab with GET http://localhost:3000/ sent; the response pane shows Status 200 OK, the time in ms, and the body Node.js and Express are working.</span></div><figcaption><strong>Figure INS-PM-007:</strong> First GET Request in Postman</figcaption></figure>
+<p>If the server is not running, Postman shows <strong>Error: connect ECONNREFUSED 127.0.0.1:3000</strong> – that message also confirms that Postman itself works; start the server and send again.</p>
+<h2 id="creating-and-running-a-simple-test">Creating and Running a Simple Test</h2>
+<h3 id="7-send-a-post-request-with-a-json-body">7. Send a POST Request with a JSON Body</h3>
+<p>Start the server of <a href="../practicals/express-server.html">Practical 11</a> (<code>npm start</code>). Then:</p>
+<ol>
+<li>Change the method to <strong>POST</strong> and the URL to <code>http://localhost:3000/api/v1/notices</code>.</li>
+<li>Click <strong>Body</strong>, choose <strong>raw</strong> and select <strong>JSON</strong> from the drop-down at the right.</li>
+<li>Type the JSON below and click <strong>Send</strong>.</li>
+</ol>
+<div class="code code"><div class="code-head"><span class="code-name">json</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="p">{</span><span class="w"> </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Library open on Sunday"</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>The response is <strong>201 Created</strong> with the new notice, for example <code>{"id": 3, "title": "Library open on Sunday"}</code>. Choosing <em>JSON</em> made Postman add the header <code>Content-Type: application/json</code>, which <code>express.json()</code> needs (check the <strong>Headers</strong> tab of the request).</p>
+<figure class="fig placeholder" id="fig-ins-pm-008"><div class="ph" role="img" aria-label="Screenshot placeholder: POST Request with a Raw JSON Body"><span class="ph-id">INS-PM-008</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">A POST request to http://localhost:3000/api/v1/notices with the Body tab open, raw and JSON selected, the JSON {&quot;title&quot;: &quot;Library open on Sunday&quot;} typed, and the response 201 Created with the new notice.</span></div><figcaption><strong>Figure INS-PM-008:</strong> POST Request with a Raw JSON Body</figcaption></figure>
+<h3 id="8-add-a-test-script-and-run-the-collection">8. Add a Test Script and Run the Collection</h3>
+<p>Open the <strong>Scripts</strong> tab of a request, choose <strong>Post-response</strong>, and type:</p>
+<div class="code code"><div class="code-head"><span class="code-name">js</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="nx">pm</span><span class="p">.</span><span class="nx">test</span><span class="p">(</span><span class="s1">'Status code is 201'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">pm</span><span class="p">.</span><span class="nx">response</span><span class="p">.</span><span class="nx">to</span><span class="p">.</span><span class="nx">have</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">201</span><span class="p">);</span>
+<span class="p">});</span>
+</code></pre></div>
+<p>After <strong>Send</strong>, the <strong>Test Results</strong> tab of the response shows <em>PASS Status code is 201</em>. To run a whole collection in order, right-click it in the sidebar (or click <strong>⋯</strong>) and choose <strong>Run collection</strong>, then click <strong>Run Student API</strong>. The runner lists every request with its passed and failed tests.</p>
+<figure class="fig placeholder" id="fig-ins-pm-009"><div class="ph" role="img" aria-label="Screenshot placeholder: Collection Runner Results"><span class="ph-id">INS-PM-009</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Postman Collection Runner after running the imported Student API collection of Practical 12, showing 12 requests and all tests passed.</span></div><figcaption><strong>Figure INS-PM-009:</strong> Collection Runner Results</figcaption></figure>
+<h2 id="common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Error: connect ECONNREFUSED 127.0.0.1:3000</em></td>
+<td>The server is not running or uses another port</td>
+<td>Start the server (<code>npm start</code>); check the port printed in the terminal.</td>
+</tr>
+<tr>
+<td><code>req.body</code> is <code>undefined</code> / server says <em>title is required</em></td>
+<td>Body sent as <em>Text</em> or form data, or no <code>Content-Type</code></td>
+<td>Choose <strong>raw</strong> + <strong>JSON</strong> in the Body tab.</td>
+</tr>
+<tr>
+<td><em>Could not send request – Cloud Agent cannot reach localhost</em></td>
+<td>Using Postman in the browser</td>
+<td>Use the desktop app, or select the Desktop Agent.</td>
+</tr>
+<tr>
+<td><em>SyntaxError … Unexpected token</em> in the response</td>
+<td>The JSON body has a mistake, such as single quotes or a trailing comma</td>
+<td>Correct the JSON; Postman underlines errors in the editor.</td>
+</tr>
+<tr>
+<td><code>{{baseUrl}}</code> appears red / <em>Invalid URL</em></td>
+<td>The variable is not defined or not saved</td>
+<td>Define <code>baseUrl</code> in the collection's Variables tab and save.</td>
+</tr>
+<tr>
+<td>Sign-in page does not return to the app</td>
+<td>Browser blocked the <code>postman://</code> link</td>
+<td>Click <strong>Open Postman</strong> in the browser prompt, or copy the sign-in code shown.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="important-precautions-and-useful-tips">Important Precautions and Useful Tips</h2>
+<ul>
+<li>Do not save real passwords or tokens in shared collections; store them in variables with the type <em>secret</em>.</li>
+<li>Restart the server before re-running a collection that creates and deletes records, so that IDs start from the beginning.</li>
+<li>The <strong>Code</strong> icon (<code>&lt;/&gt;</code>) in the right sidebar shows the same request as a <code>curl</code> or <code>fetch</code> command – useful for writing front-end code.</li>
+</ul>
+<h2 id="final-installation-verification-checklist">Final Installation Verification Checklist</h2>
+<ul class="checklist" data-key="postman"><li><label><input type="checkbox"> Postman opens from the Start menu and you are signed in.</label></li><li><label><input type="checkbox"> A GET request to a running local server returns <strong>200 OK</strong>.</label></li><li><label><input type="checkbox"> A POST request with a raw JSON body returns <strong>201 Created</strong>.</label></li><li><label><input type="checkbox"> A collection with the <code>baseUrl</code> variable has been created or imported.</label></li><li><label><input type="checkbox"> A post-response test shows <em>PASS</em> in Test Results.</label></li></ul>
+<p><strong>Next:</strong> <a href="xampp.html">XAMPP</a> (for the MySQL programs of Chapter 6) or go to <a href="mongodb.html">MongoDB</a>.</p>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="nodejs.html"><span>Previous</span>Node.js with npm</a><a class="next" href="mongodb.html"><span>Next</span>MongoDB Community Server and mongosh</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Companion website to the textbook <em>Advanced Web Development</em> by Dr. Puneet Kumar.</p>
+  <p><a href="../index.html">Home</a> · <a href="../installations/index.html">Installation guides</a> · <a href="../practicals/index.html">Laboratory exercises</a> · <a href="#content">Back to top</a></p>
+</footer>
+<script src="../assets/js/site.js?v=3" defer></script>
+</body>
+</html>

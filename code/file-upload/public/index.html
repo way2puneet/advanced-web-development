@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upload Documents – Student Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Upload Admission Documents</h1>
+    <form id="upload-form" class="panel" novalidate>
+      <label for="documents">Choose up to 3 files (JPG, PNG or PDF, at most 2 MB each)</label>
+      <!-- accept only filters the file dialog; it is not a security check -->
+      <input id="documents" name="documents" type="file" multiple
+             accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+             aria-describedby="file-errors">
+      <ul id="file-errors" class="errors" aria-live="polite"></ul>
+      <ul id="preview" class="preview"></ul>
+
+      <progress id="progress" max="100" value="0" hidden></progress>
+      <button type="submit" id="upload-btn" disabled>Upload</button>
+    </form>
+    <p id="result" role="status"></p>
+
+    <section class="panel">
+      <h2>Files on the Server</h2>
+      <ul id="server-files"></ul>
+    </section>
+  </main>
+  <script src="upload.js"></script>
+</body>
+</html>

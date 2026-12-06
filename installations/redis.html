@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redis Server Installation Guide – Advanced Web Development Companion</title>
+<meta name="description" content="The in-memory data store used for sessions (Chapter 6) and caching (Practical 17).">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AWD</span><span>Practical Companion</span></a>
+  <nav aria-label="Main" class="topnav">
+    <a href="../installations/index.html">Installations</a>
+    <a href="../practicals/index.html">Practicals</a>
+    <a href="../index.html#search" class="search-link">Search</a>
+  </nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../installations/index.html">Installation Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">Redis Server</span></nav>
+<div class="layout">
+  <main id="content" tabindex="-1">
+    <p class="kicker">Installation Guide 6 of 6 · Windows 11 · QR code in Chapter 6</p><h1>Redis Server Installation Guide</h1>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#introduction-to-redis">Introduction to Redis</a></li><li><a href="#purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</a></li><li><a href="#hardware-and-software-requirements">Hardware and Software Requirements</a></li><li><a href="#prerequisites-and-dependencies">Prerequisites and Dependencies</a></li><li><a href="#official-website-and-download-link">Official Website and Download Link</a></li><li><a href="#selecting-the-appropriate-version">Selecting the Appropriate Version</a></li><li><a href="#method-a-installing-redis-in-wsl-2">Method A – Installing Redis in WSL 2</a></li><li><a href="#method-b-installing-memurai-windows-native-alternative">Method B – Installing Memurai (Windows-Native Alternative)</a></li><li><a href="#initial-configuration-and-setup">Initial Configuration and Setup</a></li><li><a href="#configuration-of-environment-variables">Configuration of Environment Variables</a></li><li><a href="#installation-of-necessary-packages">Installation of Necessary Packages</a></li><li><a href="#launching-redis-and-understanding-the-basic-interface">Launching Redis and Understanding the Basic Interface</a></li><li><a href="#verification-of-successful-installation">Verification of Successful Installation</a></li><li><a href="#creating-and-running-a-simple-test-program">Creating and Running a Simple Test Program</a></li><li><a href="#common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</a></li><li><a href="#important-precautions-and-useful-tips">Important Precautions and Useful Tips</a></li><li><a href="#final-installation-verification-checklist">Final Installation Verification Checklist</a></li></ol></details>
+    <h2 id="introduction-to-redis">Introduction to Redis</h2>
+<p><strong>Redis</strong> is an <em>in-memory data store</em>: a server that keeps data in the computer's RAM instead of on disk, so that reading and writing take well under a millisecond. Data is stored as <strong>keys</strong> with <strong>values</strong>, for example the key <code>portal:students:BCA</code> with a JSON text as its value. A key can be given a <strong>time to live (TTL)</strong>, after which Redis deletes it automatically. These features make Redis ideal for <strong>caching</strong> (keeping copies of slow results), <strong>session storage</strong> and counters.</p>
+<p>Redis is developed mainly for Linux. Current versions of Redis are not built natively for Windows. On Windows, Redis is therefore run in one of two ways:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>What it is</th>
+<th>Recommended for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. WSL 2 + Ubuntu</strong> (main method of this guide)</td>
+<td>Windows Subsystem for Linux runs a real Ubuntu Linux inside Windows, and the official Redis is installed in it</td>
+<td>Students whose computer supports virtualization (almost all modern laptops)</td>
+</tr>
+<tr>
+<td><strong>B. Memurai</strong></td>
+<td>A Windows-native program, compatible with Redis, from Redis's official Windows partner</td>
+<td>Computers where WSL cannot be enabled, such as some laboratory machines</td>
+</tr>
+</tbody>
+</table>
+<p>In both cases Redis listens on <strong>port 6379</strong> and Node.js programs on Windows connect to <code>redis://localhost:6379</code> in exactly the same way.</p>
+<h2 id="purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chapter 6, Section 6.8 (QR code before 6.8.4)</td>
+<td>Programs 6.21–6.25: session store with <code>express-session</code>, <code>connect-redis</code> and the <code>redis</code> client</td>
+</tr>
+<tr>
+<td>Chapter 7</td>
+<td>Server-side caching concepts</td>
+</tr>
+<tr>
+<td>Practical 17</td>
+<td>Caching API responses in Redis to improve performance</td>
+</tr>
+</tbody>
+</table>
+<h2 id="hardware-and-software-requirements">Hardware and Software Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Operating system</td>
+<td>Windows 11 (or Windows 10 version 2004 or later), 64-bit</td>
+</tr>
+<tr>
+<td>Virtualization</td>
+<td>Enabled in the BIOS/UEFI (needed for WSL 2; usually already on)</td>
+</tr>
+<tr>
+<td>Disk space</td>
+<td>About 2 GB for WSL and Ubuntu; a few MB for Redis</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>8 GB recommended</td>
+</tr>
+<tr>
+<td>Account rights</td>
+<td>Administrator rights to enable WSL</td>
+</tr>
+<tr>
+<td>Internet</td>
+<td>Needed to download Ubuntu and Redis</td>
+</tr>
+</tbody>
+</table>
+<h2 id="prerequisites-and-dependencies">Prerequisites and Dependencies</h2>
+<ul>
+<li><strong>Node.js</strong> (<a href="nodejs.html">guide</a>) for the programs.</li>
+<li>For Method A: Windows Subsystem for Linux (installed in Step 1).</li>
+</ul>
+<h2 id="official-website-and-download-link">Official Website and Download Link</h2>
+<ul>
+<li><strong>Redis on Windows (official documentation):</strong> <a href="https://redis.io/docs/latest/operate/oss_and_stack/install/archive/install-redis/install-redis-on-windows/">https://redis.io/docs/latest/operate/oss_and_stack/install/archive/install-redis/install-redis-on-windows/</a></li>
+<li><strong>Installing WSL (Microsoft):</strong> <a href="https://learn.microsoft.com/windows/wsl/install">https://learn.microsoft.com/windows/wsl/install</a></li>
+<li><strong>Memurai (Method B):</strong> <a href="https://www.memurai.com/">https://www.memurai.com/</a></li>
+</ul>
+<h2 id="selecting-the-appropriate-version">Selecting the Appropriate Version</h2>
+<ul>
+<li><strong>Method A:</strong> Ubuntu's own <code>redis-server</code> package (Redis 7.x on Ubuntu 24.04) is sufficient for the book and is the simplest to install. The newest Redis 8 can be installed from the official <code>packages.redis.io</code> repository (optional, shown at the end of Step 4).</li>
+<li><strong>Method B:</strong> the free <strong>Memurai Developer</strong> edition, meant for development and testing; read its licence terms on the download page.</li>
+</ul>
+<h2 id="method-a-installing-redis-in-wsl-2">Method A – Installing Redis in WSL 2</h2>
+<h3 id="1-install-wsl-and-ubuntu">1. Install WSL and Ubuntu</h3>
+<ol>
+<li>Right-click the <strong>Start</strong> button and choose <strong>Terminal (Admin)</strong> (or open <strong>Windows PowerShell</strong> as administrator). Click <strong>Yes</strong> in the User Account Control prompt.</li>
+<li>Type the following command and press <kbd>Enter</kbd>:</li>
+</ol>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="n">wsl</span> <span class="p">-</span><span class="n">-install</span>
+</code></pre></div>
+<p>Windows downloads and enables WSL and installs <strong>Ubuntu</strong>, the default Linux distribution. The window shows the progress. When it finishes, it asks you to <strong>restart the computer</strong>. Restart it.</p>
+<figure class="fig placeholder" id="fig-ins-rds-001"><div class="ph" role="img" aria-label="Screenshot placeholder: Installing WSL with wsl --install"><span class="ph-id">INS-RDS-001</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">An administrator Terminal (PowerShell) window showing the command wsl --install and its progress messages: Installing: Windows Subsystem for Linux, Installing: Ubuntu, and the message asking to restart.</span></div><figcaption><strong>Figure INS-RDS-001:</strong> Installing WSL with wsl --install</figcaption></figure>
+<p>If WSL is already installed, <code>wsl --install</code> reports that and does nothing. Check that WSL 2 is used with <code>wsl --status</code> (<em>Default Version: 2</em>).</p>
+<h3 id="2-create-the-ubuntu-user">2. Create the Ubuntu User</h3>
+<p>After the restart, an <strong>Ubuntu</strong> window opens by itself (or start <strong>Ubuntu</strong> from the Start menu). It finishes the installation and asks:</p>
+<ul>
+<li><strong>Enter new UNIX username:</strong> type a short name in lower case, for example <code>aman</code>.</li>
+<li><strong>New password</strong> and <strong>Retype new password:</strong> type a password. Nothing appears while you type – this is normal in Linux. Remember it; it is needed for <code>sudo</code> commands.</li>
+</ul>
+<p>The prompt then looks like <code>aman@LAPTOP:~$</code>.</p>
+<figure class="fig placeholder" id="fig-ins-rds-002"><div class="ph" role="img" aria-label="Screenshot placeholder: Creating the Ubuntu User on First Start"><span class="ph-id">INS-RDS-002</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Ubuntu window on first start showing Installing, this may take a few minutes…, the prompts Enter new UNIX username: aman, New password:, Retype new password:, the message passwd: password updated successfully, and the prompt aman@…:~$.</span></div><figcaption><strong>Figure INS-RDS-002:</strong> Creating the Ubuntu User on First Start</figcaption></figure>
+<h3 id="3-update-ubuntus-package-list">3. Update Ubuntu's Package List</h3>
+<p>In the Ubuntu window type:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>sudo<span class="w"> </span>apt<span class="w"> </span>update
+</code></pre></div>
+<p>Type your Ubuntu password when asked. <code>apt</code> is Ubuntu's package manager; <code>update</code> downloads the latest list of available packages.</p>
+<h3 id="4-install-redis">4. Install Redis</h3>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>redis-server
+</code></pre></div>
+<p>Ubuntu installs Redis and starts it automatically as a service. Check that it runs:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>sudo<span class="w"> </span>systemctl<span class="w"> </span>status<span class="w"> </span>redis-server
+</code></pre></div>
+<p>The output contains <strong>Active: active (running)</strong>. Press <kbd>q</kbd> to return to the prompt. Make Redis start whenever Ubuntu starts:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>redis-server
+</code></pre></div>
+<figure class="fig placeholder" id="fig-ins-rds-003"><div class="ph" role="img" aria-label="Screenshot placeholder: Redis Server Running in Ubuntu (WSL)"><span class="ph-id">INS-RDS-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Ubuntu window showing sudo systemctl status redis-server with the green text Active: active (running) and the redis-server process line with port 6379.</span></div><figcaption><strong>Figure INS-RDS-003:</strong> Redis Server Running in Ubuntu (WSL)</figcaption></figure>
+<aside class="callout note"><p class="callout-title">Optional: the newest Redis from the official repository</p><p>To install the latest Redis instead of Ubuntu's version, run these commands in Ubuntu, then install with <code>sudo apt install -y redis</code>:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>lsb-release<span class="w"> </span>curl<span class="w"> </span>gpg
+curl<span class="w"> </span>-fsSL<span class="w"> </span>https://packages.redis.io/gpg<span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>gpg<span class="w"> </span>--dearmor<span class="w"> </span>-o<span class="w"> </span>/usr/share/keyrings/redis-archive-keyring.gpg
+sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">644</span><span class="w"> </span>/usr/share/keyrings/redis-archive-keyring.gpg
+<span class="nb">echo</span><span class="w"> </span><span class="s2">"deb [signed-by=/usr/share/keyrings/redis-archive-keyring.gpg] https://packages.redis.io/deb </span><span class="k">$(</span>lsb_release<span class="w"> </span>-cs<span class="k">)</span><span class="s2"> main"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>tee<span class="w"> </span>/etc/apt/sources.list.d/redis.list
+sudo<span class="w"> </span>apt<span class="w"> </span>update
+</code></pre></div></aside>
+<h3 id="5-keep-ubuntu-running-while-you-use-redis">5. Keep Ubuntu Running While You Use Redis</h3>
+<p>WSL shuts Ubuntu down a short time after its last window is closed, and Redis stops with it. <strong>Keep an Ubuntu window open</strong> (it can be minimised) while you run the Redis programs. To start Ubuntu again later, open <strong>Ubuntu</strong> from the Start menu or type <code>wsl</code> in Command Prompt; Redis starts with it because it was enabled in Step 4.</p>
+<h2 id="method-b-installing-memurai-windows-native-alternative">Method B – Installing Memurai (Windows-Native Alternative)</h2>
+<p>Use this method only if WSL cannot be installed.</p>
+<ol>
+<li>Open <a href="https://www.memurai.com/">https://www.memurai.com/</a>, choose <strong>Get Memurai</strong>, and download the <strong>Developer</strong> edition (an <code>.msi</code> file).</li>
+<li>Double-click the file, accept the licence agreement, keep the installation folder, keep <strong>port 6379</strong>, keep the option to <strong>add a Windows Firewall exception</strong> only if needed, and click <strong>Install</strong>, then <strong>Finish</strong>.</li>
+<li>Memurai is installed as a Windows service named <strong>Memurai</strong> and starts automatically. Its command-line client is <code>memurai-cli.exe</code>, which works like <code>redis-cli</code>.</li>
+</ol>
+<figure class="fig placeholder" id="fig-ins-rds-004"><div class="ph" role="img" aria-label="Screenshot placeholder: Memurai Setup – Port Configuration"><span class="ph-id">INS-RDS-004</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Memurai setup wizard screen showing the port 6379 and the option to add a firewall exception, with the Next button.</span></div><figcaption><strong>Figure INS-RDS-004:</strong> Memurai Setup – Port Configuration</figcaption></figure>
+<h2 id="initial-configuration-and-setup">Initial Configuration and Setup</h2>
+<p>No configuration change is needed: Redis listens on port 6379 and accepts connections only from the same computer, which is the safe default. With WSL 2, Windows programs reach Redis inside Ubuntu at <code>localhost:6379</code> automatically.</p>
+<h2 id="configuration-of-environment-variables">Configuration of Environment Variables</h2>
+<p>No Windows environment variables are needed. Programs read the address from <code>.env</code>:</p>
+<div class="code code"><div class="code-head"><span class="code-name">.env</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="nv">REDIS_URL</span><span class="o">=</span>redis://localhost:6379
+</code></pre></div>
+<h2 id="installation-of-necessary-packages">Installation of Necessary Packages</h2>
+<p>In the Node.js project folder:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm install redis
+</code></pre></div>
+<p>Chapter 6's session programs also use <code>npm install express-session connect-redis</code>.</p>
+<h2 id="launching-redis-and-understanding-the-basic-interface">Launching Redis and Understanding the Basic Interface</h2>
+<p>The command-line client <strong>redis-cli</strong> sends commands to the server. In the Ubuntu window type <code>redis-cli</code>; the prompt becomes <code>127.0.0.1:6379&gt;</code>. Try these commands:</p>
+<div class="code output"><div class="code-head"><span class="code-name">Typed at the redis-cli prompt</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>PING
+SET course:BCA "Bachelor of Computer Applications"
+GET course:BCA
+SET otp:BCA2301 482913 EX 60
+TTL otp:BCA2301
+KEYS *
+DEL course:BCA
+EXIT
+</code></pre></div>
+<div class="code output"><div class="code-head"><span class="code-name">Output</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>PONG
+OK
+"Bachelor of Computer Applications"
+OK
+(integer) 60
+1) "otp:BCA2301"
+2) "course:BCA"
+(integer) 1
+</code></pre></div>
+<p><code>SET … EX 60</code> stores a value that expires after 60 seconds; <code>TTL</code> shows how many seconds are left. (With Memurai, use <code>memurai-cli</code> instead of <code>redis-cli</code>.)</p>
+<figure class="fig placeholder" id="fig-ins-rds-005"><div class="ph" role="img" aria-label="Screenshot placeholder: Basic Commands in redis-cli"><span class="ph-id">INS-RDS-005</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Ubuntu window running redis-cli with the prompt 127.0.0.1:6379&gt;, showing PING returning PONG, SET and GET of course:BCA, SET otp:BCA2301 482913 EX 60, TTL returning a number, KEYS *, and DEL.</span></div><figcaption><strong>Figure INS-RDS-005:</strong> Basic Commands in redis-cli</figcaption></figure>
+<h2 id="verification-of-successful-installation">Verification of Successful Installation</h2>
+<h3 id="6-check-the-version-and-reply">6. Check the Version and Reply</h3>
+<p>In Ubuntu:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>redis-server<span class="w"> </span>--version
+redis-cli<span class="w"> </span>ping
+</code></pre></div>
+<div class="code output"><div class="code-head"><span class="code-name">Output</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>Redis server v=7.x.x sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=...
+PONG
+</code></pre></div>
+<p><strong>PONG</strong> confirms that the server is running and answering.</p>
+<figure class="fig placeholder" id="fig-ins-rds-006"><div class="ph" role="img" aria-label="Screenshot placeholder: Checking the Redis Version and Connection"><span class="ph-id">INS-RDS-006</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Ubuntu window showing redis-server --version with the version line and redis-cli ping returning PONG.</span></div><figcaption><strong>Figure INS-RDS-006:</strong> Checking the Redis Version and Connection</figcaption></figure>
+<h2 id="creating-and-running-a-simple-test-program">Creating and Running a Simple Test Program</h2>
+<h3 id="7-connect-from-nodejs-on-windows">7. Connect from Node.js on Windows</h3>
+<p>In Windows (not in Ubuntu), create <code>C:\awd\redis-test</code> with <code>package.json</code> containing <code>{ "type": "module" }</code>, run <code>npm install redis</code>, and create <code>redis-test.js</code>:</p>
+<div class="code code"><div class="code-head"><span class="code-name">redis-test.js</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createClient</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'redis'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createClient</span><span class="p">({</span><span class="w"> </span><span class="nx">url</span><span class="o">:</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">REDIS_URL</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">'redis://localhost:6379'</span><span class="w"> </span><span class="p">});</span>
+<span class="nx">client</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s1">'error'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="s1">'Redis error:'</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">message</span><span class="p">));</span>
+
+<span class="k">await</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">connect</span><span class="p">();</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'PING -&gt;'</span><span class="p">,</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">ping</span><span class="p">());</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">set</span><span class="p">(</span><span class="s1">'portal:test'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Hello from Node.js'</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">EX</span><span class="o">:</span><span class="w"> </span><span class="mf">30</span><span class="w"> </span><span class="p">});</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'GET  -&gt;'</span><span class="p">,</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'portal:test'</span><span class="p">));</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'TTL  -&gt;'</span><span class="p">,</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">ttl</span><span class="p">(</span><span class="s1">'portal:test'</span><span class="p">),</span><span class="w"> </span><span class="s1">'seconds'</span><span class="p">);</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">quit</span><span class="p">();</span>
+</code></pre></div>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>node redis-test.js
+</code></pre></div>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">node redis-test.js</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>PING -&gt; PONG
+GET  -&gt; Hello from Node.js
+TTL  -&gt; 30 seconds
+</code></pre></div></div>
+<figure class="fig placeholder" id="fig-ins-rds-007"><div class="ph" role="img" aria-label="Screenshot placeholder: Node.js Program Connected to Redis"><span class="ph-id">INS-RDS-007</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The VS Code terminal on Windows showing node redis-test.js and the output PING -&gt; PONG, GET -&gt; Hello from Node.js, TTL -&gt; 30 seconds, while an Ubuntu window with Redis running is visible behind it.</span></div><figcaption><strong>Figure INS-RDS-007:</strong> Node.js Program Connected to Redis</figcaption></figure>
+<h2 id="common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Error: connect ECONNREFUSED 127.0.0.1:6379</em> (or <code>::1:6379</code>) in Node.js</td>
+<td>Redis is not running, or Ubuntu has shut down</td>
+<td>Open the Ubuntu window; run <code>sudo systemctl start redis-server</code>; check with <code>redis-cli ping</code>.</td>
+</tr>
+<tr>
+<td><code>wsl --install</code> says <em>WslRegisterDistribution failed with error: 0x80370102</em></td>
+<td>Virtualization is disabled</td>
+<td>Enable <em>Intel VT-x</em> / <em>AMD-V (SVM)</em> in the BIOS/UEFI settings, and turn on <strong>Virtual Machine Platform</strong> in <em>Turn Windows features on or off</em>.</td>
+</tr>
+<tr>
+<td><em>wsl: command not found</em> or WSL not available</td>
+<td>Old Windows 10 version, or blocked by policy</td>
+<td>Update Windows; on managed laboratory PCs use Method B (Memurai).</td>
+</tr>
+<tr>
+<td><em>System has not been booted with systemd</em> when running <code>systemctl</code></td>
+<td>An old WSL configuration without systemd</td>
+<td>Start Redis with <code>sudo service redis-server start</code> instead.</td>
+</tr>
+<tr>
+<td>Node.js connects from Windows but <code>redis-cli</code> shows no keys</td>
+<td><code>redis-cli</code> connected to another Redis (for example Memurai and WSL both running)</td>
+<td>Run only one Redis server on port 6379.</td>
+</tr>
+<tr>
+<td><code>redis-cli</code> reply: <em>(error) NOAUTH Authentication required</em></td>
+<td>A password was set in <code>redis.conf</code></td>
+<td>Use <code>redis-cli -a &lt;password&gt;</code> and add it to <code>REDIS_URL</code> as <code>redis://:&lt;password&gt;@localhost:6379</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="important-precautions-and-useful-tips">Important Precautions and Useful Tips</h2>
+<ul>
+<li><code>FLUSHALL</code> deletes <strong>every</strong> key in Redis. Use it only on your own development Redis.</li>
+<li>Redis keeps data in memory; by default it also saves snapshots to disk, but treat it as a cache, not as the main database. Important data belongs in MongoDB, MySQL or PostgreSQL.</li>
+<li>Prefix keys with the application name (for example <code>portal:</code>), so that keys of different programs do not mix.</li>
+<li>Never expose port 6379 to the internet.</li>
+</ul>
+<h2 id="final-installation-verification-checklist">Final Installation Verification Checklist</h2>
+<ul class="checklist" data-key="redis"><li><label><input type="checkbox"> WSL 2 and Ubuntu are installed and an Ubuntu window opens (or Memurai is installed as a service).</label></li><li><label><input type="checkbox"> <code>redis-cli ping</code> (or <code>memurai-cli ping</code>) replies <strong>PONG</strong>.</label></li><li><label><input type="checkbox"> <code>SET</code>, <code>GET</code> and <code>TTL</code> work in the command-line client.</label></li><li><label><input type="checkbox"> <code>node redis-test.js</code> on Windows prints <code>PING -&gt; PONG</code>.</label></li><li><label><input type="checkbox"> You know to keep an Ubuntu window open while using Redis (Method A).</label></li></ul>
+<p><strong>Next:</strong> start the laboratory exercises – <a href="../practicals/redis-caching.html">Practical 17</a> uses Redis.</p>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="mongodb.html"><span>Previous</span>MongoDB Community Server and mongosh</a><span></span></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Companion website to the textbook <em>Advanced Web Development</em> by Dr. Puneet Kumar.</p>
+  <p><a href="../index.html">Home</a> · <a href="../installations/index.html">Installation guides</a> · <a href="../practicals/index.html">Laboratory exercises</a> · <a href="#content">Back to top</a></p>
+</footer>
+<script src="../assets/js/site.js?v=3" defer></script>
+</body>
+</html>

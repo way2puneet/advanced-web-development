@@ -1,0 +1,135 @@
+/* File: public/style.css */
+
+/* The hidden attribute must always win over display: flex/grid set below */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.5;
+  color: #1f2933;
+  background: #f4f6f9;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  background: #1a4d8f;
+  color: #ffffff;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.unread {
+  padding: 0 0.5rem;
+  border-radius: 1rem;
+  background: #b00020;
+  font-size: 0.9rem;
+}
+
+.status {
+  padding: 0.1rem 0.6rem;
+  border-radius: 1rem;
+  background: #fefcbf;
+  color: #744210;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.status.online {
+  background: #c6f6d5;
+  color: #22543d;
+}
+
+.status.offline {
+  background: #fed7d7;
+  color: #822727;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.hint {
+  padding: 0.75rem;
+  border-left: 4px solid #b7791f;
+  background: #fffbea;
+}
+
+.listeners {
+  font-size: 0.9rem;
+  color: #52606d;
+}
+
+.notices {
+  padding: 0;
+  list-style: none;
+}
+
+.notices li {
+  margin-bottom: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-left: 5px solid #1a4d8f;
+  border-radius: 0.25rem;
+  background: #ffffff;
+  animation: arrive 0.4s ease-out;
+}
+
+.notices li.exam   { border-left-color: #6b46c1; }
+.notices li.fee    { border-left-color: #2f855a; }
+.notices li.urgent { border-left-color: #b00020; background: #fff5f5; }
+
+.notices small {
+  display: block;
+  color: #52606d;
+}
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notices li { animation: none; }
+}
+
+.panel {
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+label {
+  display: block;
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
+input,
+select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem;
+  font: inherit;
+}
+
+button {
+  margin-top: 0.75rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: #1a4d8f;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}

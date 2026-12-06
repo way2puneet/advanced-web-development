@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notices – Student Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 1. Skip link: the first focusable element on the page -->
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- 2. Banner landmark -->
+  <header class="site-header">
+    <p class="logo">Student Portal</p>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#">Home</a></li>
+        <li><a href="#" aria-current="page">Notices</a></li>
+        <li><a href="#">Fees</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- 3. Main landmark -->
+  <main id="main" tabindex="-1">
+    <h1>Notices</h1>
+
+    <article>
+      <h2>Fee Deadline Extended</h2>
+      <p>The last date for paying Semester 6 fees is now
+        <time datetime="2027-01-15">15 January</time>.</p>
+    </article>
+
+    <article>
+      <h2>Practical Examinations</h2>
+      <p>Practical examinations begin on
+        <time datetime="2027-02-02">2 February</time>.</p>
+    </article>
+
+    <!-- 4. Tabs widget built with ARIA roles -->
+    <section aria-labelledby="timetable-heading">
+      <h2 id="timetable-heading">Examination Timetable</h2>
+      <div class="tabs">
+        <div role="tablist" aria-label="Examination type">
+          <button type="button" role="tab" id="tab-theory"
+                  aria-selected="true" aria-controls="panel-theory">Theory</button>
+          <button type="button" role="tab" id="tab-practical"
+                  aria-selected="false" aria-controls="panel-practical"
+                  tabindex="-1">Practical</button>
+        </div>
+        <div role="tabpanel" id="panel-theory" aria-labelledby="tab-theory" tabindex="0">
+          <table>
+            <caption>Theory examinations, Semester 6</caption>
+            <thead>
+              <tr><th scope="col">Date</th><th scope="col">Subject</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">10 March</th><td>Advanced Web Development</td></tr>
+              <tr><th scope="row">13 March</th><td>Computer Networks</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div role="tabpanel" id="panel-practical" aria-labelledby="tab-practical"
+             tabindex="0" hidden>
+          <table>
+            <caption>Practical examinations, Semester 6</caption>
+            <thead>
+              <tr><th scope="col">Date</th><th scope="col">Laboratory</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">2 February</th><td>Web Development Lab</td></tr>
+              <tr><th scope="row">4 February</th><td>Networks Lab</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Expandable FAQ (disclosure pattern) -->
+    <section aria-labelledby="faq-heading">
+      <h2 id="faq-heading">Frequently Asked Questions</h2>
+      <div class="faq">
+        <h3>
+          <button type="button" aria-expanded="false" aria-controls="faq-1">
+            How can I pay my fees online?
+            <span class="icon" aria-hidden="true"></span>
+          </button>
+        </h3>
+        <div id="faq-1" hidden>
+          <p>Log in, open Fees and choose a payment method.</p>
+        </div>
+        <h3>
+          <button type="button" aria-expanded="false" aria-controls="faq-2">
+            When are results declared?
+            <span class="icon" aria-hidden="true"></span>
+          </button>
+        </h3>
+        <div id="faq-2" hidden>
+          <p>Results are usually declared within six weeks.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Live region that announces a status message -->
+    <section aria-labelledby="sub-heading">
+      <h2 id="sub-heading">Notice Alerts</h2>
+      <button type="button" id="subscribe" aria-pressed="false">
+        Get e-mail alerts
+      </button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <!-- 7. Complementary landmark named by its heading -->
+  <aside aria-labelledby="dates-heading">
+    <h2 id="dates-heading">Important Dates</h2>
+    <ul>
+      <li>10 January: Last date for examination forms</li>
+      <li>15 January: Last date for fees</li>
+    </ul>
+  </aside>
+
+  <!-- 8. Content-information landmark -->
+  <footer>
+    <nav aria-label="Footer">
+      <a href="#">Contact</a>
+      <a href="#">Accessibility statement</a>
+    </nav>
+    <p>Student Portal, 2027</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

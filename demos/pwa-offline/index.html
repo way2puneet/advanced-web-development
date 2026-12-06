@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notices – Student Portal</title>
+  <meta name="theme-color" content="#1a4f8b">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <h1>Student Portal Notices</h1>
+    <span id="network" class="network online" role="status">Online</span>
+  </header>
+  <main>
+    <p id="source" class="source"></p>
+    <ul id="notices" class="notices">
+      <li>Loading notices&hellip;</li>
+    </ul>
+    <button type="button" id="install" hidden>Install this app</button>
+    <p class="hint">Open DevTools &rarr; Application &rarr; Service workers, tick
+      <strong>Offline</strong> and reload. The page and its notices still appear.</p>
+    <p><a href="about.html">About this app</a> (a page that is not pre-cached)</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notification System with Server-Sent Events – Advanced Web Development Companion</title>
+<meta name="description" content="Develop a notification system using server-sent events (SSE).">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AWD</span><span>Practical Companion</span></a>
+  <nav aria-label="Main" class="topnav">
+    <a href="../installations/index.html">Installations</a>
+    <a href="../practicals/index.html">Practicals</a>
+    <a href="../index.html#search" class="search-link">Search</a>
+  </nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 16</span></nav>
+<div class="layout">
+  <main id="content" tabindex="-1">
+    <p class="kicker">Practical 16 · 15 of 18 prescribed exercises</p><h1>Notification System with Server-Sent Events</h1>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <div class="statement"><p class="label">Prescribed exercise</p><p>Develop a notification system using server-sent events (SSE).</p><p class="book-ref"><strong>In the book:</strong> Website only (not covered as a program in the book)</p><div class="actions"><a class="btn" href="../downloads/sse-notifications.zip" download>Download source code (ZIP, 7 KB)</a><span class="chip">Runs on your computer (needs Node.js)</span></div></div><h2 id="aim">Aim</h2>
+<p>To develop a live notification system for the Student Portal with <strong>Server-Sent Events (SSE)</strong>: an Express server keeps an event stream open to every student page and pushes each notice published from an admin page instantly, with event types, event IDs, automatic reconnection, replay of missed notices and a heartbeat.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<ol>
+<li>Explain Server-Sent Events and compare them with polling and WebSockets.</li>
+<li>Write an SSE endpoint in Express with the <code>text/event-stream</code> content type and the <code>data:</code>, <code>event:</code>, <code>id:</code> and <code>retry:</code> fields.</li>
+<li>Keep a list of connected clients, broadcast to them and remove them when they disconnect.</li>
+<li>Receive events in the browser with <code>EventSource</code> and named event listeners.</li>
+<li>Use <code>Last-Event-ID</code> to send missed events after a reconnection, and comments as heartbeats.</li>
+</ol>
+<h2 id="software-and-tools-required">Software and Tools Required</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js 26 LTS with npm</td>
+<td>Running the server</td>
+<td><a href="../installations/nodejs.html">Install</a></td>
+</tr>
+<tr>
+<td>VS Code</td>
+<td>Editing</td>
+<td><a href="../installations/vscode.html">Install</a></td>
+</tr>
+<tr>
+<td>Browser (two tabs) and optionally <code>curl</code></td>
+<td>Student page and admin page; viewing the raw stream</td>
+<td>Built into the browser</td>
+</tr>
+</tbody>
+</table>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Practicals 11 and 15 (Express; real-time concepts).</li>
+<li>This practical is <strong>website-only</strong>: Server-Sent Events are not covered by a program in the book. Section 7.8 (HTTP caching headers) is useful for the <code>Cache-Control</code> header.</li>
+</ul>
+<h2 id="conceptual-background">Conceptual Background</h2>
+<p><strong>Server-Sent Events</strong> let a server push messages to a browser over one ordinary HTTP response that is kept open. The browser opens the connection with the built-in <code>EventSource</code> object; the server answers with <code>Content-Type: text/event-stream</code> and then writes <em>events</em> into the response whenever it has something to say, without ever ending it.</p>
+<p>The stream is plain text. Each event is a group of <code>field: value</code> lines ended by a <strong>blank line</strong>:</p>
+<div class="code output"><div class="code-head"><span class="code-name">Text</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>id: 3
+event: notice
+data: {"title":"Practical examinations begin on 2 February","category":"exam"}
+
+: this line is a comment (used as a heartbeat)
+
+retry: 5000
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data:</code></td>
+<td>The message text (several <code>data:</code> lines are joined with new lines). JSON is common.</td>
+</tr>
+<tr>
+<td><code>event:</code></td>
+<td>A name; the browser delivers the event to <code>addEventListener(name, …)</code>. Without it, the event goes to <code>onmessage</code>.</td>
+</tr>
+<tr>
+<td><code>id:</code></td>
+<td>An identifier; the browser remembers the last one and sends it back in the <code>Last-Event-ID</code> header when it reconnects.</td>
+</tr>
+<tr>
+<td><code>retry:</code></td>
+<td>How many milliseconds the browser waits before reconnecting after the connection drops.</td>
+</tr>
+<tr>
+<td><code>:</code> (line starting with a colon)</td>
+<td>A comment, ignored by the browser – useful to keep idle connections alive.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Basis</th>
+<th>Polling</th>
+<th>Server-Sent Events</th>
+<th>WebSocket</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direction</td>
+<td>Client asks repeatedly</td>
+<td>Server → client</td>
+<td>Both ways</td>
+</tr>
+<tr>
+<td>Protocol</td>
+<td>HTTP</td>
+<td>HTTP (one long response)</td>
+<td>Upgraded TCP connection (<code>ws://</code>)</td>
+</tr>
+<tr>
+<td>Reconnection</td>
+<td>–</td>
+<td>Automatic, with <code>Last-Event-ID</code></td>
+<td>Must be programmed</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>Any</td>
+<td>UTF-8 text</td>
+<td>Text and binary</td>
+</tr>
+<tr>
+<td>Best for</td>
+<td>Rare updates</td>
+<td>Notifications, live scores, progress, dashboards</td>
+<td>Chat, games, collaboration</td>
+</tr>
+</tbody>
+</table>
+<p>For notices, data flows only from the college to students, so SSE is the simpler choice: no extra library, standard HTTP, and reconnection for free.</p>
+<p><strong>Connection limit.</strong> Over HTTP/1.1 a browser allows only about six open connections per site, and each SSE stream uses one; opening the student page in many tabs of the same browser can exhaust them. HTTP/2 servers remove this limit.</p>
+<h2 id="problem-statement">Problem Statement</h2>
+<p>Build a server with: <code>GET /events</code> – an SSE stream that sends <code>retry: 5000</code>, replays notices newer than the browser's <code>Last-Event-ID</code>, a <code>count</code> event with the number of listening pages whenever a page connects or leaves, and a comment every 25 seconds; <code>POST /api/v1/notices</code> – validates a title (3–120 characters) and a category (<code>general</code>, <code>exam</code>, <code>fee</code>, <code>urgent</code>), stores the notice (last 20 kept) and broadcasts it as a <code>notice</code> event with an <code>id</code>. A student page shows notices instantly with a colour per category, the connection state and an unread count in the tab title for notices that arrive while the tab is in the background. An admin page publishes notices.</p>
+<h2 id="project-folder-structure">Project Folder Structure</h2>
+<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-16-sse-notifications/
+├── package.json
+├── .gitignore
+├── server.js                  SSE endpoint, broadcast, publishing API
+└── public/
+    ├── index.html             student page
+    ├── notifications.js       EventSource client
+    ├── admin.html             form to publish a notice (inline script)
+    └── style.css
+</code></pre></div>
+<h2 id="project-setup">Project Setup</h2>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">md</span> C:\awd\practical-16-sse-notifications
+<span class="k">cd</span> C:\awd\practical-16-sse-notifications
+npm init -y
+npm install express
+<span class="k">md</span> public
+code .
+</code></pre></div>
+<p>Add <code>"type": "module"</code> and the scripts to <code>package.json</code>, and create the files.</p>
+<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version range</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>express</code></td>
+<td>^5.3</td>
+<td>Web server, static files, JSON API</td>
+</tr>
+</tbody>
+</table>
+<p>SSE needs no extra package on either side: the server writes text to the response, and <code>EventSource</code> is built into browsers.</p>
+<h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
+<ol>
+<li><strong>Server state.</strong> A <code>Set</code> named <code>clients</code> holds the open response objects; an array <code>history</code> holds the last 20 notices; <code>nextId</code> numbers them.</li>
+<li><strong><code>sendEvent(res, { id, event, data })</code></strong> writes the optional <code>id:</code> and <code>event:</code> lines, the <code>data:</code> line with JSON, and the blank line.</li>
+<li><strong><code>GET /events</code>.</strong> Set the three headers, call <code>res.flushHeaders()</code>, write <code>retry: 5000</code>, replay history newer than <code>Last-Event-ID</code>, add <code>res</code> to <code>clients</code>, broadcast the count, and on <code>req.on('close')</code> remove the client and broadcast the count again.</li>
+<li><strong>Heartbeat.</strong> <code>setInterval</code> writes <code>: heartbeat</code> to every client every 25 s.</li>
+<li><strong><code>POST /api/v1/notices</code>.</strong> Validate, create the notice with an id and time, keep at most 20, broadcast it, and answer 201 with the number of pages it was delivered to.</li>
+<li><strong>Student page.</strong> Create <code>new EventSource('/events')</code>; on <code>open</code> show <em>Live</em>; on <code>error</code> show <em>Reconnecting…</em>; on <code>notice</code> build a list item with <code>textContent</code> and prepend it; on <code>count</code> show the number of listeners; count unread notices while <code>document.hidden</code>.</li>
+<li><strong>Admin page.</strong> A form that posts JSON with <code>fetch</code> and shows the result.</li>
+</ol>
+<h2 id="complete-source-code">Complete Source Code</h2>
+<div class="code code"><div class="code-head"><span class="code-name">package.json</span><span class="code-actions"><a class="btn-sm" href="../code/sse-notifications/package.json" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sse-notifications"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0.0"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Notification system with Server-Sent Events (SSE) and Express"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"module"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"scripts"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"start"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node server.js"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"dev"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --watch server.js"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"dependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"express"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^5.3.0"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">server.js</span><span class="code-actions"><a class="btn-sm" href="../code/sse-notifications/server.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: server.js</span>
+<span class="c1">// Server-Sent Events: the server keeps one HTTP response open for each</span>
+<span class="c1">// browser and writes a new "event" into it whenever a notice is published.</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">express</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'express'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">express</span><span class="p">();</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">PORT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">PORT</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">3000</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">CATEGORIES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s1">'general'</span><span class="p">,</span><span class="w"> </span><span class="s1">'exam'</span><span class="p">,</span><span class="w"> </span><span class="s1">'fee'</span><span class="p">,</span><span class="w"> </span><span class="s1">'urgent'</span><span class="p">];</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">express</span><span class="p">.</span><span class="k">static</span><span class="p">(</span><span class="s1">'public'</span><span class="p">));</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">express</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">limit</span><span class="o">:</span><span class="w"> </span><span class="s1">'10kb'</span><span class="w"> </span><span class="p">}));</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">clients</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Set</span><span class="p">();</span><span class="w">     </span><span class="c1">// open response objects, one per browser tab</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">history</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[];</span><span class="w">            </span><span class="c1">// the last 20 notices, used to fill gaps</span>
+<span class="kd">let</span><span class="w"> </span><span class="nx">nextId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1</span><span class="p">;</span>
+
+<span class="c1">// Writes one event in the SSE text format:</span>
+<span class="c1">//   id: 3</span>
+<span class="c1">//   event: notice</span>
+<span class="c1">//   data: {"title":"..."}</span>
+<span class="c1">//   (blank line)</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">sendEvent</span><span class="p">(</span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">event</span><span class="p">,</span><span class="w"> </span><span class="nx">data</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">id</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="kc">undefined</span><span class="p">)</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">write</span><span class="p">(</span><span class="sb">`id: </span><span class="si">${</span><span class="nx">id</span><span class="si">}</span><span class="sb">\n`</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">write</span><span class="p">(</span><span class="sb">`event: </span><span class="si">${</span><span class="nx">event</span><span class="si">}</span><span class="sb">\n`</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">write</span><span class="p">(</span><span class="sb">`data: </span><span class="si">${</span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">data</span><span class="p">)</span><span class="si">}</span><span class="sb">\n\n`</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// ---------- The event stream ----------</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'/events'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">set</span><span class="p">({</span>
+<span class="w">    </span><span class="s1">'Content-Type'</span><span class="o">:</span><span class="w"> </span><span class="s1">'text/event-stream'</span><span class="p">,</span><span class="w">     </span><span class="c1">// tells the browser this is SSE</span>
+<span class="w">    </span><span class="s1">'Cache-Control'</span><span class="o">:</span><span class="w"> </span><span class="s1">'no-cache'</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">Connection</span><span class="o">:</span><span class="w"> </span><span class="s1">'keep-alive'</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">flushHeaders</span><span class="p">();</span><span class="w">                         </span><span class="c1">// send the headers immediately</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">write</span><span class="p">(</span><span class="s1">'retry: 5000\n\n'</span><span class="p">);</span><span class="w">               </span><span class="c1">// reconnect after 5 s if the line drops</span>
+
+<span class="w">  </span><span class="c1">// After a reconnection the browser sends the ID of the last event it saw</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">lastId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'Last-Event-ID'</span><span class="p">)</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">0</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">history</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">n</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">n</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">lastId</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">forEach</span><span class="p">((</span><span class="nx">n</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">sendEvent</span><span class="p">(</span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="nx">n</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">event</span><span class="o">:</span><span class="w"> </span><span class="s1">'notice'</span><span class="p">,</span><span class="w"> </span><span class="nx">data</span><span class="o">:</span><span class="w"> </span><span class="nx">n</span><span class="w"> </span><span class="p">}));</span>
+
+<span class="w">  </span><span class="nx">clients</span><span class="p">.</span><span class="nx">add</span><span class="p">(</span><span class="nx">res</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">broadcastCount</span><span class="p">();</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`Client connected. Open connections: </span><span class="si">${</span><span class="nx">clients</span><span class="p">.</span><span class="nx">size</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+
+<span class="w">  </span><span class="nx">req</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s1">'close'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w">                     </span><span class="c1">// the tab was closed or reloaded</span>
+<span class="w">    </span><span class="nx">clients</span><span class="p">.</span><span class="ow">delete</span><span class="p">(</span><span class="nx">res</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">broadcastCount</span><span class="p">();</span>
+<span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`Client disconnected. Open connections: </span><span class="si">${</span><span class="nx">clients</span><span class="p">.</span><span class="nx">size</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">broadcast</span><span class="p">(</span><span class="nx">message</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">res</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">clients</span><span class="p">)</span><span class="w"> </span><span class="nx">sendEvent</span><span class="p">(</span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">message</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">broadcastCount</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">broadcast</span><span class="p">({</span><span class="w"> </span><span class="nx">event</span><span class="o">:</span><span class="w"> </span><span class="s1">'count'</span><span class="p">,</span><span class="w"> </span><span class="nx">data</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">listeners</span><span class="o">:</span><span class="w"> </span><span class="nx">clients</span><span class="p">.</span><span class="nx">size</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">});</span>
+<span class="p">}</span>
+
+<span class="c1">// A comment line every 25 seconds keeps proxies from closing an idle stream</span>
+<span class="nx">setInterval</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">res</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">clients</span><span class="p">)</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">write</span><span class="p">(</span><span class="s1">': heartbeat\n\n'</span><span class="p">);</span>
+<span class="p">},</span><span class="w"> </span><span class="mf">25000</span><span class="p">);</span>
+
+<span class="c1">// ---------- Publishing a notice (used by admin.html) ----------</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s1">'/api/v1/notices'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">body</span><span class="o">?</span><span class="p">.</span><span class="nx">title</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">''</span><span class="p">).</span><span class="nx">trim</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">category</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">body</span><span class="o">?</span><span class="p">.</span><span class="nx">category</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">'general'</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">title</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">3</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">title</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">120</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'title must be 3 to 120 characters'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">CATEGORIES</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">category</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="sb">`category must be one of </span><span class="si">${</span><span class="nx">CATEGORIES</span><span class="p">.</span><span class="nx">join</span><span class="p">(</span><span class="s1">', '</span><span class="p">)</span><span class="si">}</span><span class="sb">`</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">notice</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="nx">nextId</span><span class="o">++</span><span class="p">,</span><span class="w"> </span><span class="nx">title</span><span class="p">,</span><span class="w"> </span><span class="nx">category</span><span class="p">,</span><span class="w"> </span><span class="nx">time</span><span class="o">:</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">().</span><span class="nx">toISOString</span><span class="p">()</span><span class="w"> </span><span class="p">};</span>
+<span class="w">  </span><span class="nx">history</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="nx">notice</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">history</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">20</span><span class="p">)</span><span class="w"> </span><span class="nx">history</span><span class="p">.</span><span class="nx">shift</span><span class="p">();</span>
+<span class="w">  </span><span class="nx">broadcast</span><span class="p">({</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="nx">notice</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">event</span><span class="o">:</span><span class="w"> </span><span class="s1">'notice'</span><span class="p">,</span><span class="w"> </span><span class="nx">data</span><span class="o">:</span><span class="w"> </span><span class="nx">notice</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">201</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="p">...</span><span class="nx">notice</span><span class="p">,</span><span class="w"> </span><span class="nx">deliveredTo</span><span class="o">:</span><span class="w"> </span><span class="nx">clients</span><span class="p">.</span><span class="nx">size</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'/api/v1/notices'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">history</span><span class="p">));</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">listen</span><span class="p">(</span><span class="nx">PORT</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`Notification server running at http://localhost:</span><span class="si">${</span><span class="nx">PORT</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`Admin page: http://localhost:</span><span class="si">${</span><span class="nx">PORT</span><span class="si">}</span><span class="sb">/admin.html`</span><span class="p">);</span>
+<span class="p">});</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">public/index.html</span><span class="code-actions"><a class="btn-sm" href="../code/sse-notifications/public/index.html" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="p">&lt;</span><span class="nt">html</span> <span class="na">lang</span><span class="o">=</span><span class="s">"en"</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"UTF-8"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">name</span><span class="o">=</span><span class="s">"viewport"</span> <span class="na">content</span><span class="o">=</span><span class="s">"width=device-width, initial-scale=1"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span>Live Notices – Student Portal<span class="p">&lt;/</span><span class="nt">title</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"style.css"</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">header</span> <span class="na">class</span><span class="o">=</span><span class="s">"header"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>Live Notices <span class="p">&lt;</span><span class="nt">span</span> <span class="na">id</span><span class="o">=</span><span class="s">"unread"</span> <span class="na">class</span><span class="o">=</span><span class="s">"unread"</span> <span class="na">hidden</span><span class="p">&gt;</span>0<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">span</span> <span class="na">id</span><span class="o">=</span><span class="s">"status"</span> <span class="na">class</span><span class="o">=</span><span class="s">"status"</span><span class="p">&gt;</span>Connecting<span class="ni">&amp;hellip;</span><span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">header</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">main</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">p</span> <span class="na">class</span><span class="o">=</span><span class="s">"hint"</span><span class="p">&gt;</span>Keep this page open. Open <span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"admin.html"</span> <span class="na">target</span><span class="o">=</span><span class="s">"_blank"</span><span class="p">&gt;</span>admin.html<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+      in another tab and publish a notice: it appears here at once, without reloading.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">p</span> <span class="na">id</span><span class="o">=</span><span class="s">"listeners"</span> <span class="na">class</span><span class="o">=</span><span class="s">"listeners"</span><span class="p">&gt;&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">ol</span> <span class="na">id</span><span class="o">=</span><span class="s">"notices"</span> <span class="na">class</span><span class="o">=</span><span class="s">"notices"</span> <span class="na">aria-live</span><span class="o">=</span><span class="s">"polite"</span><span class="p">&gt;&lt;/</span><span class="nt">ol</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">main</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">script</span> <span class="na">src</span><span class="o">=</span><span class="s">"notifications.js"</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">public/notifications.js</span><span class="code-actions"><a class="btn-sm" href="../code/sse-notifications/public/notifications.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: public/notifications.js</span>
+<span class="c1">// EventSource opens the stream and reconnects by itself if the line drops.</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#notices'</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">statusBadge</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#status'</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">unreadBadge</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#unread'</span><span class="p">);</span>
+<span class="kd">let</span><span class="w"> </span><span class="nx">unread</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">EventSource</span><span class="p">(</span><span class="s1">'/events'</span><span class="p">);</span>
+
+<span class="nx">source</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'open'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">statusBadge</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Live'</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">statusBadge</span><span class="p">.</span><span class="nx">className</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'status online'</span><span class="p">;</span>
+<span class="p">});</span>
+
+<span class="nx">source</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'error'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// readyState CONNECTING (0) means the browser is already retrying</span>
+<span class="w">  </span><span class="nx">statusBadge</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">source</span><span class="p">.</span><span class="nx">readyState</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">EventSource</span><span class="p">.</span><span class="nx">CONNECTING</span>
+<span class="w">    </span><span class="o">?</span><span class="w"> </span><span class="s1">'Reconnecting…'</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s1">'Disconnected'</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">statusBadge</span><span class="p">.</span><span class="nx">className</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'status offline'</span><span class="p">;</span>
+<span class="p">});</span>
+
+<span class="c1">// "notice" events, sent with  event: notice</span>
+<span class="nx">source</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'notice'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">notice</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">event</span><span class="p">.</span><span class="nx">data</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s1">'li'</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">item</span><span class="p">.</span><span class="nx">className</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">notice</span><span class="p">.</span><span class="nx">category</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">item</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">notice</span><span class="p">.</span><span class="nx">title</span><span class="p">;</span><span class="w">                  </span><span class="c1">// textContent: safe from HTML injection</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">meta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s1">'small'</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">meta</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`#</span><span class="si">${</span><span class="nx">event</span><span class="p">.</span><span class="nx">lastEventId</span><span class="si">}</span><span class="sb"> · </span><span class="si">${</span><span class="nx">notice</span><span class="p">.</span><span class="nx">category</span><span class="si">}</span><span class="sb"> · `</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">(</span><span class="nx">notice</span><span class="p">.</span><span class="nx">time</span><span class="p">).</span><span class="nx">toLocaleTimeString</span><span class="p">(</span><span class="s1">'en-IN'</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">item</span><span class="p">.</span><span class="nx">append</span><span class="p">(</span><span class="nx">meta</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">list</span><span class="p">.</span><span class="nx">prepend</span><span class="p">(</span><span class="nx">item</span><span class="p">);</span>
+
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">document</span><span class="p">.</span><span class="nx">hidden</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">                            </span><span class="c1">// count notices that arrive in a background tab</span>
+<span class="w">    </span><span class="nx">unread</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mf">1</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">unreadBadge</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">unread</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">unreadBadge</span><span class="p">.</span><span class="nx">hidden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="nb">document</span><span class="p">.</span><span class="nx">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`(</span><span class="si">${</span><span class="nx">unread</span><span class="si">}</span><span class="sb">) Live Notices`</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">});</span>
+
+<span class="c1">// "count" events: how many pages are listening</span>
+<span class="nx">source</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'count'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">listeners</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">event</span><span class="p">.</span><span class="nx">data</span><span class="p">);</span>
+<span class="w">  </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#listeners'</span><span class="p">).</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="sb">`</span><span class="si">${</span><span class="nx">listeners</span><span class="si">}</span><span class="sb"> page(s) are listening for notices.`</span><span class="p">;</span>
+<span class="p">});</span>
+
+<span class="nb">document</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'visibilitychange'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nb">document</span><span class="p">.</span><span class="nx">hidden</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">unread</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">unreadBadge</span><span class="p">.</span><span class="nx">hidden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="nb">document</span><span class="p">.</span><span class="nx">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Live Notices – Student Portal'</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">});</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">public/admin.html</span><span class="code-actions"><a class="btn-sm" href="../code/sse-notifications/public/admin.html" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="p">&lt;</span><span class="nt">html</span> <span class="na">lang</span><span class="o">=</span><span class="s">"en"</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"UTF-8"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">name</span><span class="o">=</span><span class="s">"viewport"</span> <span class="na">content</span><span class="o">=</span><span class="s">"width=device-width, initial-scale=1"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span>Publish a Notice – Student Portal<span class="p">&lt;/</span><span class="nt">title</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"style.css"</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">header</span> <span class="na">class</span><span class="o">=</span><span class="s">"header"</span><span class="p">&gt;&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>Publish a Notice<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;&lt;/</span><span class="nt">header</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">main</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">form</span> <span class="na">id</span><span class="o">=</span><span class="s">"notice-form"</span> <span class="na">class</span><span class="o">=</span><span class="s">"panel"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">"title"</span><span class="p">&gt;</span>Notice text (3 to 120 characters)<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">input</span> <span class="na">id</span><span class="o">=</span><span class="s">"title"</span> <span class="na">required</span> <span class="na">minlength</span><span class="o">=</span><span class="s">"3"</span> <span class="na">maxlength</span><span class="o">=</span><span class="s">"120"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">"category"</span><span class="p">&gt;</span>Category<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">select</span> <span class="na">id</span><span class="o">=</span><span class="s">"category"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">option</span> <span class="na">value</span><span class="o">=</span><span class="s">"general"</span><span class="p">&gt;</span>General<span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">option</span> <span class="na">value</span><span class="o">=</span><span class="s">"exam"</span><span class="p">&gt;</span>Examination<span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">option</span> <span class="na">value</span><span class="o">=</span><span class="s">"fee"</span><span class="p">&gt;</span>Fee<span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">option</span> <span class="na">value</span><span class="o">=</span><span class="s">"urgent"</span><span class="p">&gt;</span>Urgent<span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+      <span class="p">&lt;/</span><span class="nt">select</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"submit"</span><span class="p">&gt;</span>Publish<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">form</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">p</span> <span class="na">id</span><span class="o">=</span><span class="s">"result"</span> <span class="na">role</span><span class="o">=</span><span class="s">"status"</span><span class="p">&gt;&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"index.html"</span><span class="p">&gt;</span>Open the student page<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">main</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">script</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="c1">// File: public/admin.html (inline script)</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">form</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#notice-form'</span><span class="p">);</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#result'</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">form</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'submit'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">event</span><span class="p">.</span><span class="nx">preventDefault</span><span class="p">();</span>
+<span class="w">      </span><span class="kd">const</span><span class="w"> </span><span class="nx">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="s1">'/api/v1/notices'</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">method</span><span class="o">:</span><span class="w"> </span><span class="s1">'POST'</span><span class="p">,</span>
+<span class="w">        </span><span class="nx">headers</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s1">'Content-Type'</span><span class="o">:</span><span class="w"> </span><span class="s1">'application/json'</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="nx">body</span><span class="o">:</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span>
+<span class="w">          </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#title'</span><span class="p">).</span><span class="nx">value</span><span class="p">,</span>
+<span class="w">          </span><span class="nx">category</span><span class="o">:</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#category'</span><span class="p">).</span><span class="nx">value</span>
+<span class="w">        </span><span class="p">})</span>
+<span class="w">      </span><span class="p">});</span>
+<span class="w">      </span><span class="kd">const</span><span class="w"> </span><span class="nx">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span>
+<span class="w">      </span><span class="nx">result</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">ok</span>
+<span class="w">        </span><span class="o">?</span><span class="w"> </span><span class="sb">`Notice </span><span class="si">${</span><span class="nx">data</span><span class="p">.</span><span class="nx">id</span><span class="si">}</span><span class="sb"> published to </span><span class="si">${</span><span class="nx">data</span><span class="p">.</span><span class="nx">deliveredTo</span><span class="si">}</span><span class="sb"> open page(s).`</span>
+<span class="w">        </span><span class="o">:</span><span class="w"> </span><span class="sb">`Error </span><span class="si">${</span><span class="nx">response</span><span class="p">.</span><span class="nx">status</span><span class="si">}</span><span class="sb">: </span><span class="si">${</span><span class="nx">data</span><span class="p">.</span><span class="nx">error</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">response</span><span class="p">.</span><span class="nx">ok</span><span class="p">)</span><span class="w"> </span><span class="nx">form</span><span class="p">.</span><span class="nx">reset</span><span class="p">();</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="w">  </span><span class="p">&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">public/style.css</span><span class="code-actions"><a class="btn-sm" href="../code/sse-notifications/public/style.css" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c">/* File: public/style.css */</span>
+
+<span class="c">/* The hidden attribute must always win over display: flex/grid set below */</span>
+<span class="o">[</span><span class="nt">hidden</span><span class="o">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="w"> </span><span class="cp">!important</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">body</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-family</span><span class="p">:</span><span class="w"> </span><span class="n">system-ui</span><span class="p">,</span><span class="w"> </span><span class="s2">"Segoe UI"</span><span class="p">,</span><span class="w"> </span><span class="n">Roboto</span><span class="p">,</span><span class="w"> </span><span class="n">Arial</span><span class="p">,</span><span class="w"> </span><span class="kc">sans-serif</span><span class="p">;</span>
+<span class="w">  </span><span class="k">line-height</span><span class="p">:</span><span class="w"> </span><span class="mf">1.5</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#1f2933</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#f4f6f9</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">header</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">flex-wrap</span><span class="p">:</span><span class="w"> </span><span class="kc">wrap</span><span class="p">;</span>
+<span class="w">  </span><span class="k">justify-content</span><span class="p">:</span><span class="w"> </span><span class="kc">space-between</span><span class="p">;</span>
+<span class="w">  </span><span class="k">align-items</span><span class="p">:</span><span class="w"> </span><span class="kc">center</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#1a4d8f</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">header</span><span class="w"> </span><span class="nt">h1</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mf">1.2</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">unread</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#b00020</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mf">0.9</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">status</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.1</span><span class="kt">rem</span><span class="w"> </span><span class="mf">0.6</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#fefcbf</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#744210</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mf">0.85</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">700</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">status</span><span class="p">.</span><span class="nc">online</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#c6f6d5</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#22543d</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">status</span><span class="p">.</span><span class="nc">offline</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#fed7d7</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#822727</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">main</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">max-width</span><span class="p">:</span><span class="w"> </span><span class="mi">640</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="kc">auto</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">hint</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.75</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-left</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#b7791f</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#fffbea</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">listeners</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mf">0.9</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#52606d</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">notices</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">list-style</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">notices</span><span class="w"> </span><span class="nt">li</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin-bottom</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.75</span><span class="kt">rem</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-left</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#1a4d8f</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.25</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="w">  </span><span class="k">animation</span><span class="p">:</span><span class="w"> </span><span class="n">arrive</span><span class="w"> </span><span class="mf">0.4</span><span class="kt">s</span><span class="w"> </span><span class="kc">ease-out</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">notices</span><span class="w"> </span><span class="nt">li</span><span class="p">.</span><span class="nc">exam</span><span class="w">   </span><span class="p">{</span><span class="w"> </span><span class="k">border-left-color</span><span class="p">:</span><span class="w"> </span><span class="mh">#6b46c1</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="p">.</span><span class="nc">notices</span><span class="w"> </span><span class="nt">li</span><span class="p">.</span><span class="nc">fee</span><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="k">border-left-color</span><span class="p">:</span><span class="w"> </span><span class="mh">#2f855a</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="p">.</span><span class="nc">notices</span><span class="w"> </span><span class="nt">li</span><span class="p">.</span><span class="nc">urgent</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">border-left-color</span><span class="p">:</span><span class="w"> </span><span class="mh">#b00020</span><span class="p">;</span><span class="w"> </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#fff5f5</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="p">.</span><span class="nc">notices</span><span class="w"> </span><span class="nt">small</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">block</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#52606d</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">@</span><span class="k">keyframes</span><span class="w"> </span><span class="nt">arrive</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nt">from</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">opacity</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="k">transform</span><span class="p">:</span><span class="w"> </span><span class="nb">translateY</span><span class="p">(</span><span class="mi">-8</span><span class="kt">px</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="p">@</span><span class="k">media</span><span class="w"> </span><span class="o">(</span><span class="nt">prefers-reduced-motion</span><span class="o">:</span><span class="w"> </span><span class="nt">reduce</span><span class="o">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="p">.</span><span class="nc">notices</span><span class="w"> </span><span class="nt">li</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">animation</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">panel</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="w">  </span><span class="k">box-shadow</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">1</span><span class="kt">px</span><span class="w"> </span><span class="mi">3</span><span class="kt">px</span><span class="w"> </span><span class="nb">rgba</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.12</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="nt">label</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">block</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin-top</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">600</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">input</span><span class="o">,</span>
+<span class="nt">select</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">width</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="kt">%</span><span class="p">;</span>
+<span class="w">  </span><span class="k">box-sizing</span><span class="p">:</span><span class="w"> </span><span class="kc">border-box</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font</span><span class="p">:</span><span class="w"> </span><span class="kc">inherit</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">button</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin-top</span><span class="p">:</span><span class="w"> </span><span class="mf">0.75</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.375</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#1a4d8f</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font</span><span class="p">:</span><span class="w"> </span><span class="kc">inherit</span><span class="p">;</span>
+<span class="w">  </span><span class="k">cursor</span><span class="p">:</span><span class="w"> </span><span class="kc">pointer</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="explanation-of-the-source-code">Explanation of the Source Code</h2>
+<p><strong>Headers.</strong> <code>Content-Type: text/event-stream</code> tells the browser to treat the response as an event stream; <code>Cache-Control: no-cache</code> stops proxies and the browser from caching it; <code>Connection: keep-alive</code> asks for the connection to stay open. <code>res.flushHeaders()</code> sends the headers immediately, so the browser fires <code>open</code> without waiting for the first event.</p>
+<p><strong>Never-ending response.</strong> The route never calls <code>res.end()</code>. Each <code>res.write()</code> sends more text over the same response. Express is fine with this; the response is closed only when the browser leaves.</p>
+<p><strong>Blank line.</strong> An event is complete only when a blank line arrives – that is why every <code>data:</code> line ends with <code>\n\n</code>. Forgetting the second <code>\n</code> is the most common SSE mistake: the browser keeps waiting and shows nothing.</p>
+<p><strong>Client list.</strong> Storing each <code>res</code> in a <code>Set</code> makes broadcasting a simple loop. <code>req.on('close')</code> fires when the tab is closed, reloaded or loses its connection; removing the response there prevents writing to dead connections.</p>
+<p><strong>IDs and replay.</strong> Each notice event has <code>id: n</code>. When the connection drops and <code>EventSource</code> reconnects (after the <code>retry</code> time), it automatically sends <code>Last-Event-ID: n</code>. The server then sends only the notices with a larger id, so nothing is missed and nothing is duplicated. The browser test below shows this: reconnecting with <code>Last-Event-ID: 1</code> received only notice 2.</p>
+<p><strong>Heartbeat.</strong> Some proxies and firewalls close connections that are silent for a minute or two. A comment line every 25 seconds keeps the stream active without triggering any event in the browser.</p>
+<p><strong>Client.</strong> Named events require <code>addEventListener('notice', …)</code>; <code>onmessage</code> would receive only events <em>without</em> an <code>event:</code> field. <code>event.lastEventId</code> gives the id. <code>textContent</code> keeps a notice such as <code>&lt;script&gt;</code> harmless. While the tab is hidden (<code>document.hidden</code>), arriving notices increase an unread counter shown in the title; <code>visibilitychange</code> resets it when the student returns.</p>
+<h2 id="steps-to-execute-the-program">Steps to Execute the Program</h2>
+<ol>
+<li>Start the server:</li>
+</ol>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm install
+npm start
+</code></pre></div>
+<ol start="2">
+<li>Open <code>http://localhost:3000</code> (student page): the badge shows <strong>Live</strong> and <em>1 page(s) are listening</em>.</li>
+<li>Open <code>http://localhost:3000/admin.html</code> in a second tab, publish a few notices with different categories. Each appears at once on the student page; the admin page reports how many pages received it.</li>
+<li>Switch to the admin tab, publish another notice, and look at the student tab's title: <em>(1) Live Notices</em>.</li>
+<li>Watch the raw stream in Command Prompt:</li>
+</ol>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>curl -N http://localhost:3000/events
+</code></pre></div>
+<p><code>-N</code> turns off output buffering, so the events are printed as they arrive. Publish a notice and watch the text appear. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop curl.</p>
+<ol start="6">
+<li>Simulate a reconnection with a remembered id:</li>
+</ol>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>curl -N -H <span class="s2">"Last-Event-ID: 1"</span> http://localhost:3000/events
+</code></pre></div>
+<ol start="7">
+<li>Stop the server with <kbd>Ctrl</kbd>+<kbd>C</kbd> and start it again: the student page shows <em>Reconnecting…</em> and then <em>Live</em>. (Notices are kept in memory, so they are lost when the server restarts.)</li>
+</ol>
+<h2 id="output">Output</h2>
+<p>The raw stream was recorded with <code>curl -N -i</code> while two notices were published with <code>curl -X POST</code>:</p>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Raw event stream received by curl</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>HTTP/1.1 200 OK
+Content-Type: text/event-stream; charset=utf-8
+Cache-Control: no-cache
+Connection: keep-alive
+
+retry: 5000
+
+event: count
+data: {"listeners":1}
+
+id: 1
+event: notice
+data: {"id":1,"title":"Practical examinations begin on 2 February","category":"exam","time":"..."}
+
+id: 2
+event: notice
+data: {"id":2,"title":"Fee deadline extended to 15 January","category":"fee","time":"..."}
+</code></pre></div></div>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Publishing API responses</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>$ curl -X POST ... {"title":"Practical examinations begin on 2 February","category":"exam"}
+{"id":1,"title":"Practical examinations begin on 2 February","category":"exam","time":"...","deliveredTo":1}  [201]
+$ curl -X POST ... {"title":"Fee deadline extended to 15 January","category":"fee"}
+{"id":2,"title":"Fee deadline extended to 15 January","category":"fee","time":"...","deliveredTo":1}  [201]
+$ curl -X POST ... {"title":"Hi","category":"sports"}
+{"error":"title must be 3 to 120 characters"}  [400]
+</code></pre></div></div>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Reconnection with Last-Event-ID: 1 – only the missed notice is replayed</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>retry: 5000
+
+id: 2
+event: notice
+data: {"id":2,"title":"Fee deadline extended to 15 January","category":"fee","time":"..."}
+
+event: count
+data: {"listeners":1}
+</code></pre></div></div>
+<p>The ISO time values were replaced with <code>...</code>. The server terminal printed <code>Client connected. Open connections: 1</code> and <code>Client disconnected. Open connections: 0</code> as the streams opened and closed.</p>
+<figure class="fig" id="fig-prc-16-001"><a href="../assets/images/practicals/prc-16-001.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-16-001.png" alt="Student Page Receiving Live Notices" loading="lazy"></a><figcaption><strong>Figure PRC-16-001:</strong> Student Page Receiving Live Notices <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig" id="fig-prc-16-002"><a href="../assets/images/practicals/prc-16-002.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-16-002.png" alt="Admin Page After Publishing a Notice" loading="lazy"></a><figcaption><strong>Figure PRC-16-002:</strong> Admin Page After Publishing a Notice <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-16-003"><div class="ph" role="img" aria-label="Screenshot placeholder: EventStream Tab in Chrome DevTools"><span class="ph-id">PRC-16-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Chrome DevTools Network panel with the events request selected (type eventsource) and its EventStream tab listing each received event with its Id, Type (count, notice), Data and Time.</span></div><figcaption><strong>Figure PRC-16-003:</strong> EventStream Tab in Chrome DevTools</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-16-004"><div class="ph" role="img" aria-label="Screenshot placeholder: Unread Count in the Browser Tab Title"><span class="ph-id">PRC-16-004</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The browser tab strip showing the student tab titled (2) Live Notices while the admin tab is active, after two notices were published in the background.</span></div><figcaption><strong>Figure PRC-16-004:</strong> Unread Count in the Browser Tab Title</figcaption></figure>
+<h2 id="testing-and-verification">Testing and Verification</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open the student page</td>
+<td>Badge <em>Live</em>; listener count 1</td>
+</tr>
+<tr>
+<td>Open a second student tab</td>
+<td>Count changes to 2 in both tabs</td>
+</tr>
+<tr>
+<td>Publish a notice</td>
+<td>Appears instantly in every student tab; response <code>deliveredTo</code> equals the number of tabs</td>
+</tr>
+<tr>
+<td>Title of 2 characters or unknown category</td>
+<td>400 with a message</td>
+</tr>
+<tr>
+<td>Notice text <code>&lt;b&gt;Exam&lt;/b&gt;</code></td>
+<td>Shown literally, not bold</td>
+</tr>
+<tr>
+<td>Background tab receives notices</td>
+<td>Title shows <em>(n) Live Notices</em>; resets on return</td>
+</tr>
+<tr>
+<td>Restart the server</td>
+<td><em>Reconnecting…</em>, then <em>Live</em> after about 5 s</td>
+</tr>
+<tr>
+<td><code>curl -N -H "Last-Event-ID: 1"</code></td>
+<td>Only notices with id &gt; 1 are replayed</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-errors-and-troubleshooting">Common Errors and Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nothing appears until the server stops</td>
+<td>Missing blank line (<code>\n\n</code>) after <code>data:</code>, or response compression/buffering</td>
+<td>End every event with <code>\n\n</code>; do not use compression middleware on <code>/events</code>.</td>
+</tr>
+<tr>
+<td><em>EventSource's response has a MIME type ("text/html") that is not "text/event-stream"</em></td>
+<td>Wrong <code>Content-Type</code>, or the path is wrong and a 404 page is returned</td>
+<td>Set <code>text/event-stream</code>; check <code>/events</code>.</td>
+</tr>
+<tr>
+<td><code>notice</code> events are not received but <code>onmessage</code> works for others</td>
+<td>Named events need <code>addEventListener('notice', …)</code></td>
+<td>Use <code>addEventListener</code> with the event name.</td>
+</tr>
+<tr>
+<td>Old connections pile up in <code>clients</code></td>
+<td><code>req.on('close')</code> handler missing</td>
+<td>Remove the response when the request closes.</td>
+</tr>
+<tr>
+<td>Student page stops updating after many tabs are open</td>
+<td>HTTP/1.1 limit of about six connections per site</td>
+<td>Close extra tabs, or use HTTP/2 in production.</td>
+</tr>
+<tr>
+<td><code>curl</code> prints nothing for a while</td>
+<td>Output buffered</td>
+<td>Use <code>curl -N</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<p>A notification system was developed with Server-Sent Events. The Express server kept an event stream open to each page, broadcast named, numbered notice events instantly, reported the number of listeners, kept idle connections alive with comment heartbeats, and replayed missed events from <code>Last-Event-ID</code> after a reconnection. The browser received the events with <code>EventSource</code>. The recorded stream, API responses and replay behaviour matched the expected protocol.</p>
+<h2 id="viva-voce-questions-with-answers">Viva-Voce Questions with Answers</h2>
+<details class="qa"><summary>1. What are Server-Sent Events?</summary><div class="qa-body"><p>A standard way for a server to push text messages to a browser over a single long-lived HTTP response with the content type <code>text/event-stream</code>, received in the browser with <code>EventSource</code>.</p></div></details>
+<details class="qa"><summary>2. Name the fields of an SSE event.</summary><div class="qa-body"><p><code>data</code> (the message), <code>event</code> (the event name), <code>id</code> (an identifier remembered by the browser) and <code>retry</code> (reconnection delay in milliseconds). Lines beginning with <code>:</code> are comments.</p></div></details>
+<details class="qa"><summary>3. How does the browser know that an event is complete?</summary><div class="qa-body"><p>An event ends with a blank line, i.e. two consecutive newline characters.</p></div></details>
+<details class="qa"><summary>4. What is Last-Event-ID used for?</summary><div class="qa-body"><p>When <code>EventSource</code> reconnects, it sends the id of the last event it received in the <code>Last-Event-ID</code> header, so the server can send the events the client missed.</p></div></details>
+<details class="qa"><summary>5. Compare SSE and WebSockets.</summary><div class="qa-body"><p>SSE is one-way (server to client), uses plain HTTP, sends text, and reconnects automatically. WebSockets are two-way, use an upgraded connection, support binary data, and need reconnection code. SSE suits notifications; WebSockets suit chat and games.</p></div></details>
+<details class="qa"><summary>6. Why is a heartbeat sent?</summary><div class="qa-body"><p>Proxies, load balancers and firewalls may close connections that are idle for a while; a periodic comment line keeps the connection active without producing events in the browser.</p></div></details>
+<details class="qa"><summary>7. How does the server know a client has left?</summary><div class="qa-body"><p>The request emits a <code>close</code> event when the connection ends (tab closed, reloaded or network lost); the server then removes that response from its client list.</p></div></details>
+<details class="qa"><summary>8. Why is Cache-Control: no-cache set on the stream?</summary><div class="qa-body"><p>To stop the browser and intermediate proxies from caching or buffering the stream, which would delay or block the events.</p></div></details>
+<details class="qa"><summary>9. Difference between onmessage and addEventListener(&#x27;notice&#x27;)?</summary><div class="qa-body"><p><code>onmessage</code> receives only events without an <code>event:</code> field (type "message"); named events must be received with <code>addEventListener</code> using their name.</p></div></details>
+<h2 id="additional-practice-tasks">Additional Practice Tasks</h2>
+<ol>
+<li>Let students subscribe to categories: <code>/events?categories=exam,fee</code> sends only matching notices.</li>
+<li>Store notices in MongoDB (Practical 13) so that history survives a server restart.</li>
+<li>Show a browser notification with the Notification API (after asking permission) when an <em>urgent</em> notice arrives in a background tab.</li>
+<li>Protect <code>POST /api/v1/notices</code> with the JWT middleware of Practical 14 so that only teachers can publish.</li>
+</ol>
+<h2 id="downloadable-source-code">Downloadable Source Code</h2>
+<p>Download <code>sse-notifications.zip</code> with the button at the top of the page, then run <code>npm install</code> and <code>npm start</code>.</p>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="websocket-chat.html"><span>Previous</span>Practical 15</a><a class="next" href="redis-caching.html"><span>Next</span>Practical 17</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Companion website to the textbook <em>Advanced Web Development</em> by Dr. Puneet Kumar.</p>
+  <p><a href="../index.html">Home</a> · <a href="../installations/index.html">Installation guides</a> · <a href="../practicals/index.html">Laboratory exercises</a> · <a href="#content">Back to top</a></p>
+</footer>
+<script src="../assets/js/site.js?v=3" defer></script>
+</body>
+</html>

@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State Management with Context API and Redux – Advanced Web Development Companion</title>
+<meta name="description" content="Implement state management in a React.js app using Context API or Redux.">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AWD</span><span>Practical Companion</span></a>
+  <nav aria-label="Main" class="topnav">
+    <a href="../installations/index.html">Installations</a>
+    <a href="../practicals/index.html">Practicals</a>
+    <a href="../index.html#search" class="search-link">Search</a>
+  </nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 8</span></nav>
+<div class="layout">
+  <main id="content" tabindex="-1">
+    <p class="kicker">Practical 8 · 7 of 18 prescribed exercises</p><h1>State Management with Context API and Redux</h1>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <div class="statement"><p class="label">Prescribed exercise</p><p>Implement state management in a React.js app using Context API or Redux.</p><p class="book-ref"><strong>In the book:</strong> Programs 3.22 and 3.25 (Chapter 3)</p><div class="actions"><a class="btn" href="../downloads/react-state.zip" download>Download source code (ZIP, 8 KB)</a><a class="btn ghost" href="../demos/react-state/" target="_blank" rel="noopener">Open live demo</a></div></div><h2 id="aim">Aim</h2>
+<p>To implement global state management in a React.js <em>Elective Selection</em> application using <strong>both</strong> approaches named in the syllabus: the <strong>Context API</strong> for the logged-in student, and <strong>Redux Toolkit</strong> for the list of selected electives – and to compare when each approach is appropriate.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<ol>
+<li>Explain <em>prop drilling</em> and why global state is needed.</li>
+<li>Share state with <code>createContext</code>, a provider component and a custom hook built on <code>useContext</code>.</li>
+<li>Create a Redux store with <code>configureStore</code> and a slice with <code>createSlice</code> (state, reducers, actions).</li>
+<li>Read Redux state with <code>useSelector</code> and selector functions, and change it with <code>useDispatch</code>.</li>
+<li>Keep business rules (maximum two electives, no duplicates) inside reducers.</li>
+<li>Choose between local state, Context and Redux.</li>
+</ol>
+<h2 id="software-and-tools-required">Software and Tools Required</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js 26 LTS with npm</td>
+<td>Packages and the Vite dev server</td>
+<td><a href="../installations/nodejs.html">Install</a></td>
+</tr>
+<tr>
+<td>VS Code</td>
+<td>Editing</td>
+<td><a href="../installations/vscode.html">Install</a></td>
+</tr>
+<tr>
+<td>React Developer Tools</td>
+<td>Inspecting the context value</td>
+<td>Chrome Web Store – <em>React Developer Tools</em> by Meta</td>
+</tr>
+<tr>
+<td>Redux DevTools (browser extension, optional)</td>
+<td>Watching dispatched actions and state changes</td>
+<td>Chrome Web Store – <em>Redux DevTools</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Practical 7 (components, props, <code>useState</code>).</li>
+<li>Sections 3.7–3.9 of the book (state management, Context API, Redux), Programs 3.21–3.25.</li>
+</ul>
+<h2 id="conceptual-background">Conceptual Background</h2>
+<p><strong>Local state</strong> (<code>useState</code>) belongs to one component. When distant components need the same data, passing it through every intermediate component as props – <strong>prop drilling</strong> – becomes tedious and error-prone. React offers two common solutions.</p>
+<p><strong>Context API.</strong> <code>createContext()</code> creates a context object. A <em>provider</em> component near the top of the tree supplies a value; any descendant reads it with <code>useContext()</code> without receiving props. In React 19 the context object itself can be rendered as the provider: <code>&lt;AuthContext value={…}&gt;</code>. When the value changes, all components that read the context re-render. Context is built into React and suits data that changes rarely and is needed widely: the logged-in user, the theme, the language.</p>
+<p><strong>Redux.</strong> Redux keeps the global state of the application in a single <strong>store</strong>. The state is changed only by <strong>dispatching actions</strong> – plain objects such as <code>{ type: 'electives/electiveAdded', payload: 'Data Mining' }</code> – which are processed by <strong>reducers</strong>, pure functions that calculate the next state from the current state and the action. <strong>Redux Toolkit</strong> (the official way to write Redux) reduces the code: <code>createSlice()</code> generates the reducer and the action creators from one description, and its <em>Immer</em> library lets reducers be written as if they change the state directly while actually producing a new, immutable state. React components connect with <code>useSelector()</code> (read) and <code>useDispatch()</code> (send actions).</p>
+<table>
+<thead>
+<tr>
+<th>Basis</th>
+<th>Context API</th>
+<th>Redux Toolkit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Installation</td>
+<td>Built into React</td>
+<td>Packages <code>@reduxjs/toolkit</code>, <code>react-redux</code></td>
+</tr>
+<tr>
+<td>Where the logic lives</td>
+<td>In the provider component</td>
+<td>In reducers of slices, outside components</td>
+</tr>
+<tr>
+<td>Re-rendering</td>
+<td>Every consumer re-renders when the value changes</td>
+<td>Only components whose selected value changed</td>
+</tr>
+<tr>
+<td>Debugging</td>
+<td>React DevTools</td>
+<td>Redux DevTools with action history and time travel</td>
+</tr>
+<tr>
+<td>Best for</td>
+<td>Rarely changing, widely needed values (user, theme)</td>
+<td>Larger, frequently changing state with many update rules</td>
+</tr>
+<tr>
+<td>In this practical</td>
+<td>Logged-in student</td>
+<td>Selected electives and submission status</td>
+</tr>
+</tbody>
+</table>
+<h2 id="problem-statement">Problem Statement</h2>
+<p>Create an elective-selection screen. A student logs in with name and roll number (default <em>Neha Verma</em>, <em>BCA2306</em>); the name and a badge with the number of chosen electives appear in the header, with a <strong>Log out</strong> button. From four electives, exactly two can be chosen: <strong>Add</strong> buttons are disabled when two are chosen, chosen electives show <strong>Remove</strong>, a summary shows the selection with <strong>Submit</strong> (enabled only at two) and <strong>Clear</strong>, and after submission the choice is locked with a thank-you message. Store the user with the Context API and the elective state with Redux Toolkit.</p>
+<h2 id="project-folder-structure">Project Folder Structure</h2>
+<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-08-react-state/
+├── index.html
+├── package.json
+├── vite.config.js
+└── src/
+    ├── main.jsx                     wraps &lt;App&gt; in &lt;Provider&gt; (Redux) and &lt;AuthProvider&gt; (Context)
+    ├── App.jsx                      shows the login form or the elective screen
+    ├── App.css
+    ├── context/
+    │   └── AuthContext.jsx          PART A – Context API
+    ├── store/
+    │   ├── electivesSlice.js        PART B – Redux slice: state, reducers, actions, selectors
+    │   └── store.js                 PART B – Redux store
+    └── components/
+        ├── Header.jsx               reads Context and Redux
+        ├── LoginPanel.jsx           calls login() from Context
+        ├── ElectiveList.jsx         dispatches add/remove
+        └── ElectiveSummary.jsx      dispatches submit/clear
+</code></pre></div>
+<h2 id="project-setup">Project Setup</h2>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">cd</span> C:\awd
+npm create vite@latest practical-08-react-state -- --template react
+<span class="k">cd</span> practical-08-react-state
+npm install
+npm install @reduxjs/toolkit react-redux
+code .
+</code></pre></div>
+<p>Or extract <code>react-state.zip</code> and run <code>npm install</code>.</p>
+<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version range</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>react</code>, <code>react-dom</code></td>
+<td>^19.3</td>
+<td>React</td>
+</tr>
+<tr>
+<td><code>@reduxjs/toolkit</code></td>
+<td>^2.16</td>
+<td><code>configureStore</code>, <code>createSlice</code> (includes Immer and Redux)</td>
+</tr>
+<tr>
+<td><code>react-redux</code></td>
+<td>^9.3</td>
+<td><code>Provider</code>, <code>useSelector</code>, <code>useDispatch</code></td>
+</tr>
+<tr>
+<td><code>vite</code>, <code>@vitejs/plugin-react</code> (dev)</td>
+<td>^8.4, ^6.3</td>
+<td>Build tool</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
+<ol>
+<li><strong>Context (Part A).</strong> In <code>AuthContext.jsx</code>, create the context, write <code>AuthProvider</code> holding <code>user</code> in <code>useState</code> with <code>login()</code> and <code>logout()</code>, render <code>&lt;AuthContext value={{ user, login, logout }}&gt;</code>, and export a <code>useAuth()</code> hook that throws a clear error when used outside the provider.</li>
+<li><strong>Slice (Part B).</strong> In <code>electivesSlice.js</code>, call <code>createSlice</code> with <code>name: 'electives'</code>, <code>initialState: { selected: [], submitted: false }</code> and four reducers: <code>electiveAdded</code>, <code>electiveRemoved</code>, <code>electivesCleared</code>, <code>electivesSubmitted</code>. Export the action creators, two selectors and the reducer.</li>
+<li><strong>Store.</strong> In <code>store.js</code>, <code>configureStore({ reducer: { electives: electivesReducer } })</code>.</li>
+<li><strong>Providers.</strong> In <code>main.jsx</code>, wrap <code>&lt;App /&gt;</code> in <code>&lt;Provider store={store}&gt;</code> and <code>&lt;AuthProvider&gt;</code>.</li>
+<li><strong>Components.</strong> <code>LoginPanel</code> calls <code>login()</code>. <code>Header</code> reads <code>user</code> from <code>useAuth()</code> and the count with <code>useSelector</code>. <code>ElectiveList</code> and <code>ElectiveSummary</code> read with selectors and change state only with <code>dispatch(...)</code>.</li>
+<li><strong>App.</strong> Show <code>LoginPanel</code> when there is no user, otherwise the two elective components.</li>
+</ol>
+<h2 id="complete-source-code">Complete Source Code</h2>
+<div class="code code"><div class="code-head"><span class="code-name">package.json</span><span class="code-actions"><a class="btn-sm" href="../code/react-state/package.json" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"react-state-portal"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"private"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0.0"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"module"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"scripts"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"dev"</span><span class="p">:</span><span class="w"> </span><span class="s2">"vite"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"build"</span><span class="p">:</span><span class="w"> </span><span class="s2">"vite build"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"preview"</span><span class="p">:</span><span class="w"> </span><span class="s2">"vite preview"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"dependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"react"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^19.3.1"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"react-dom"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^19.3.1"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"@reduxjs/toolkit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^2.16.0"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"react-redux"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^9.3.1"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"devDependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"@vitejs/plugin-react"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^6.3.1"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"vite"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^8.4.1"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/main.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-state/src/main.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/main.jsx</span>
+<span class="c1">// Two providers wrap the whole application:</span>
+<span class="c1">//   &lt;Provider&gt;     makes the Redux store available to every component</span>
+<span class="c1">//   &lt;AuthProvider&gt; makes the logged-in user (Context API) available</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">StrictMode</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createRoot</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react-dom/client'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Provider</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react-redux'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">store</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./store/store.js'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">AuthProvider</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./context/AuthContext.jsx'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">App</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./App.jsx'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="s1">'./App.css'</span><span class="p">;</span>
+
+<span class="nx">createRoot</span><span class="p">(</span><span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="s1">'root'</span><span class="p">)).</span><span class="nx">render</span><span class="p">(</span>
+<span class="w">  </span><span class="p">&lt;</span><span class="nt">StrictMode</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">Provider</span><span class="w"> </span><span class="na">store</span><span class="o">=</span><span class="p">{</span><span class="nx">store</span><span class="p">}&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">AuthProvider</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">App</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">AuthProvider</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">Provider</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">&lt;/</span><span class="nt">StrictMode</span><span class="p">&gt;</span>
+<span class="p">);</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/context/AuthContext.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-state/src/context/AuthContext.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/context/AuthContext.jsx</span>
+<span class="c1">// PART A – Context API: shares the logged-in student with every component.</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createContext</span><span class="p">,</span><span class="w"> </span><span class="nx">useContext</span><span class="p">,</span><span class="w"> </span><span class="nx">useState</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">AuthContext</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createContext</span><span class="p">(</span><span class="kc">null</span><span class="p">);</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">AuthProvider</span><span class="p">({</span><span class="w"> </span><span class="nx">children</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">user</span><span class="p">,</span><span class="w"> </span><span class="nx">setUser</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="kc">null</span><span class="p">);</span>
+
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">login</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">rollNo</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setUser</span><span class="p">({</span><span class="w"> </span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">rollNo</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">logout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setUser</span><span class="p">(</span><span class="kc">null</span><span class="p">);</span>
+
+<span class="w">  </span><span class="c1">// React 19: the context object itself is used as the provider</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">AuthContext</span><span class="w"> </span><span class="na">value</span><span class="o">=</span><span class="p">{{</span><span class="w"> </span><span class="nx">user</span><span class="p">,</span><span class="w"> </span><span class="nx">login</span><span class="p">,</span><span class="w"> </span><span class="nx">logout</span><span class="w"> </span><span class="p">}}&gt;</span>
+<span class="w">      </span><span class="p">{</span><span class="nx">children</span><span class="p">}</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">AuthContext</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// A custom hook, so components need not import useContext and AuthContext</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">useAuth</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">auth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useContext</span><span class="p">(</span><span class="nx">AuthContext</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">auth</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="s1">'useAuth must be used inside AuthProvider'</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">auth</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/store/electivesSlice.js</span><span class="code-actions"><a class="btn-sm" href="../code/react-state/src/store/electivesSlice.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/store/electivesSlice.js</span>
+<span class="c1">// PART B – Redux Toolkit: global state for the elective subjects.</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createSlice</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@reduxjs/toolkit'</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">MAX_ELECTIVES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">2</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">electivesSlice</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createSlice</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'electives'</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">initialState</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">selected</span><span class="o">:</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="nx">submitted</span><span class="o">:</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">reducers</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">electiveAdded</span><span class="p">(</span><span class="nx">state</span><span class="p">,</span><span class="w"> </span><span class="nx">action</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="kd">const</span><span class="w"> </span><span class="nx">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">action</span><span class="p">.</span><span class="nx">payload</span><span class="p">;</span>
+<span class="w">      </span><span class="c1">// Immer lets us write "mutating" code; Redux still receives a new object</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">state</span><span class="p">.</span><span class="nx">selected</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">MAX_ELECTIVES</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="nx">state</span><span class="p">.</span><span class="nx">selected</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">name</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">state</span><span class="p">.</span><span class="nx">selected</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="nx">name</span><span class="p">);</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nx">electiveRemoved</span><span class="p">(</span><span class="nx">state</span><span class="p">,</span><span class="w"> </span><span class="nx">action</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">state</span><span class="p">.</span><span class="nx">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">state</span><span class="p">.</span><span class="nx">selected</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">e</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nx">action</span><span class="p">.</span><span class="nx">payload</span><span class="p">);</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nx">electivesCleared</span><span class="p">(</span><span class="nx">state</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">state</span><span class="p">.</span><span class="nx">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[];</span>
+<span class="w">      </span><span class="nx">state</span><span class="p">.</span><span class="nx">submitted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nx">electivesSubmitted</span><span class="p">(</span><span class="nx">state</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">state</span><span class="p">.</span><span class="nx">selected</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">MAX_ELECTIVES</span><span class="p">)</span><span class="w"> </span><span class="nx">state</span><span class="p">.</span><span class="nx">submitted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">});</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">electiveAdded</span><span class="p">,</span><span class="w"> </span><span class="nx">electiveRemoved</span><span class="p">,</span><span class="w"> </span><span class="nx">electivesCleared</span><span class="p">,</span><span class="w"> </span><span class="nx">electivesSubmitted</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span>
+<span class="w">  </span><span class="nx">electivesSlice</span><span class="p">.</span><span class="nx">actions</span><span class="p">;</span>
+
+<span class="c1">// Selector functions: read a piece of the global state</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">selectElectives</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">state</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">state</span><span class="p">.</span><span class="nx">electives</span><span class="p">.</span><span class="nx">selected</span><span class="p">;</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">selectSubmitted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">state</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">state</span><span class="p">.</span><span class="nx">electives</span><span class="p">.</span><span class="nx">submitted</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">electivesSlice</span><span class="p">.</span><span class="nx">reducer</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/store/store.js</span><span class="code-actions"><a class="btn-sm" href="../code/react-state/src/store/store.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/store/store.js</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">configureStore</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@reduxjs/toolkit'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">electivesReducer</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./electivesSlice.js'</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">store</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">configureStore</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">reducer</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">electives</span><span class="o">:</span><span class="w"> </span><span class="nx">electivesReducer</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">});</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/components/Header.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-state/src/components/Header.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/components/Header.jsx</span>
+<span class="c1">// Reads the user from Context and the selection count from Redux.</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useSelector</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react-redux'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useAuth</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'../context/AuthContext.jsx'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">selectElectives</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'../store/electivesSlice.js'</span><span class="p">;</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">Header</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">user</span><span class="p">,</span><span class="w"> </span><span class="nx">logout</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useAuth</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useSelector</span><span class="p">((</span><span class="nx">state</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">selectElectives</span><span class="p">(</span><span class="nx">state</span><span class="p">).</span><span class="nx">length</span><span class="p">);</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">header</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"header"</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">p</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"logo"</span><span class="p">&gt;</span><span class="nx">Student</span><span class="w"> </span><span class="nx">Portal</span><span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">{</span><span class="nx">user</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">(</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">div</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"user"</span><span class="p">&gt;</span>
+<span class="w">          </span><span class="p">&lt;</span><span class="nt">span</span><span class="p">&gt;{</span><span class="nx">user</span><span class="p">.</span><span class="nx">name</span><span class="p">}</span><span class="w"> </span><span class="p">({</span><span class="nx">user</span><span class="p">.</span><span class="nx">rollNo</span><span class="p">})&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+<span class="w">          </span><span class="p">&lt;</span><span class="nt">span</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"badge"</span><span class="w"> </span><span class="na">aria-label</span><span class="o">=</span><span class="p">{</span><span class="sb">`</span><span class="si">${</span><span class="nx">count</span><span class="si">}</span><span class="sb"> electives selected`</span><span class="p">}&gt;{</span><span class="nx">count</span><span class="p">}&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+<span class="w">          </span><span class="p">&lt;</span><span class="nt">button</span><span class="w"> </span><span class="na">type</span><span class="o">=</span><span class="s">"button"</span><span class="w"> </span><span class="na">onClick</span><span class="o">=</span><span class="p">{</span><span class="nx">logout</span><span class="p">}&gt;</span><span class="nx">Log</span><span class="w"> </span><span class="nx">out</span><span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="p">(</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">span</span><span class="p">&gt;</span><span class="nx">Not</span><span class="w"> </span><span class="nx">logged</span><span class="w"> </span><span class="ow">in</span><span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">)}</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">header</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">Header</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/components/LoginPanel.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-state/src/components/LoginPanel.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/components/LoginPanel.jsx</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useState</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useAuth</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'../context/AuthContext.jsx'</span><span class="p">;</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">LoginPanel</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">login</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useAuth</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">setName</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="s1">'Neha Verma'</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">rollNo</span><span class="p">,</span><span class="w"> </span><span class="nx">setRollNo</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="s1">'BCA2306'</span><span class="p">);</span>
+
+<span class="w">  </span><span class="kd">function</span><span class="w"> </span><span class="nx">handleSubmit</span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">event</span><span class="p">.</span><span class="nx">preventDefault</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">name</span><span class="p">.</span><span class="nx">trim</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">rollNo</span><span class="p">.</span><span class="nx">trim</span><span class="p">())</span><span class="w"> </span><span class="nx">login</span><span class="p">(</span><span class="nx">name</span><span class="p">.</span><span class="nx">trim</span><span class="p">(),</span><span class="w"> </span><span class="nx">rollNo</span><span class="p">.</span><span class="nx">trim</span><span class="p">().</span><span class="nx">toUpperCase</span><span class="p">());</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">form</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"panel"</span><span class="w"> </span><span class="na">onSubmit</span><span class="o">=</span><span class="p">{</span><span class="nx">handleSubmit</span><span class="p">}&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span><span class="nx">Log</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nx">to</span><span class="w"> </span><span class="nx">choose</span><span class="w"> </span><span class="nx">electives</span><span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">label</span><span class="w"> </span><span class="na">htmlFor</span><span class="o">=</span><span class="s">"name"</span><span class="p">&gt;</span><span class="nx">Name</span><span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">input</span><span class="w"> </span><span class="na">id</span><span class="o">=</span><span class="s">"name"</span><span class="w"> </span><span class="na">value</span><span class="o">=</span><span class="p">{</span><span class="nx">name</span><span class="p">}</span><span class="w"> </span><span class="na">onChange</span><span class="o">=</span><span class="p">{(</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setName</span><span class="p">(</span><span class="nx">e</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">value</span><span class="p">)}</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">label</span><span class="w"> </span><span class="na">htmlFor</span><span class="o">=</span><span class="s">"roll"</span><span class="p">&gt;</span><span class="nx">Roll</span><span class="w"> </span><span class="nx">number</span><span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">input</span><span class="w"> </span><span class="na">id</span><span class="o">=</span><span class="s">"roll"</span><span class="w"> </span><span class="na">value</span><span class="o">=</span><span class="p">{</span><span class="nx">rollNo</span><span class="p">}</span><span class="w"> </span><span class="na">onChange</span><span class="o">=</span><span class="p">{(</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setRollNo</span><span class="p">(</span><span class="nx">e</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">value</span><span class="p">)}</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">button</span><span class="w"> </span><span class="na">type</span><span class="o">=</span><span class="s">"submit"</span><span class="p">&gt;</span><span class="nx">Log</span><span class="w"> </span><span class="ow">in</span><span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">form</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">LoginPanel</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/components/ElectiveList.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-state/src/components/ElectiveList.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/components/ElectiveList.jsx</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useSelector</span><span class="p">,</span><span class="w"> </span><span class="nx">useDispatch</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react-redux'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">electiveAdded</span><span class="p">,</span><span class="w"> </span><span class="nx">electiveRemoved</span><span class="p">,</span><span class="w"> </span><span class="nx">selectElectives</span><span class="p">,</span><span class="w"> </span><span class="nx">selectSubmitted</span><span class="p">,</span><span class="w"> </span><span class="nx">MAX_ELECTIVES</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="kr">from</span><span class="w"> </span><span class="s1">'../store/electivesSlice.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">OPTIONS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s1">'Cloud Computing'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Data Mining'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Cyber Security'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Mobile App Development'</span><span class="p">];</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">ElectiveList</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useSelector</span><span class="p">(</span><span class="nx">selectElectives</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">submitted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useSelector</span><span class="p">(</span><span class="nx">selectSubmitted</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">dispatch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useDispatch</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">full</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">selected</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">MAX_ELECTIVES</span><span class="p">;</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">section</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"panel"</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span><span class="nx">Available</span><span class="w"> </span><span class="nx">Electives</span><span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">ul</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"options"</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">{</span><span class="nx">OPTIONS</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">name</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">          </span><span class="kd">const</span><span class="w"> </span><span class="nx">chosen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">selected</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">name</span><span class="p">);</span>
+<span class="w">          </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">            </span><span class="p">&lt;</span><span class="nt">li</span><span class="w"> </span><span class="na">key</span><span class="o">=</span><span class="p">{</span><span class="nx">name</span><span class="p">}&gt;</span>
+<span class="w">              </span><span class="p">&lt;</span><span class="nt">span</span><span class="p">&gt;{</span><span class="nx">name</span><span class="p">}&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+<span class="w">              </span><span class="p">&lt;</span><span class="nt">button</span>
+<span class="w">                </span><span class="na">type</span><span class="o">=</span><span class="s">"button"</span>
+<span class="w">                </span><span class="na">disabled</span><span class="o">=</span><span class="p">{</span><span class="nx">submitted</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">chosen</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">full</span><span class="p">)}</span>
+<span class="w">                </span><span class="na">onClick</span><span class="o">=</span><span class="p">{()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">dispatch</span><span class="p">(</span><span class="nx">chosen</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">electiveRemoved</span><span class="p">(</span><span class="nx">name</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="nx">electiveAdded</span><span class="p">(</span><span class="nx">name</span><span class="p">))}</span>
+<span class="w">              </span><span class="p">&gt;</span>
+<span class="w">                </span><span class="p">{</span><span class="nx">chosen</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s1">'Remove'</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s1">'Add'</span><span class="p">}</span>
+<span class="w">              </span><span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+<span class="w">            </span><span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+<span class="w">          </span><span class="p">);</span>
+<span class="w">        </span><span class="p">})}</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">ElectiveList</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/components/ElectiveSummary.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-state/src/components/ElectiveSummary.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/components/ElectiveSummary.jsx</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useSelector</span><span class="p">,</span><span class="w"> </span><span class="nx">useDispatch</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react-redux'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">electivesCleared</span><span class="p">,</span><span class="w"> </span><span class="nx">electivesSubmitted</span><span class="p">,</span><span class="w"> </span><span class="nx">selectElectives</span><span class="p">,</span><span class="w"> </span><span class="nx">selectSubmitted</span><span class="p">,</span><span class="w"> </span><span class="nx">MAX_ELECTIVES</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="kr">from</span><span class="w"> </span><span class="s1">'../store/electivesSlice.js'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useAuth</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'../context/AuthContext.jsx'</span><span class="p">;</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">ElectiveSummary</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useSelector</span><span class="p">(</span><span class="nx">selectElectives</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">submitted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useSelector</span><span class="p">(</span><span class="nx">selectSubmitted</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">dispatch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useDispatch</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useAuth</span><span class="p">();</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">section</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"panel"</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span><span class="nx">Your</span><span class="w"> </span><span class="nx">Selection</span><span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span><span class="nx">Selected</span><span class="w"> </span><span class="p">({</span><span class="nx">selected</span><span class="p">.</span><span class="nx">length</span><span class="p">}</span><span class="o">/</span><span class="p">{</span><span class="nx">MAX_ELECTIVES</span><span class="p">})</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="nx">selected</span><span class="p">.</span><span class="nx">join</span><span class="p">(</span><span class="s1">', '</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">'none'</span><span class="p">}&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">{</span><span class="nx">submitted</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">(</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">p</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"success"</span><span class="w"> </span><span class="na">role</span><span class="o">=</span><span class="s">"status"</span><span class="p">&gt;</span>
+<span class="w">          </span><span class="nx">Thank</span><span class="w"> </span><span class="nx">you</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="nx">user</span><span class="p">.</span><span class="nx">name</span><span class="p">}.</span><span class="w"> </span><span class="nx">Your</span><span class="w"> </span><span class="nx">electives</span><span class="w"> </span><span class="nx">have</span><span class="w"> </span><span class="nx">been</span><span class="w"> </span><span class="nx">submitted</span><span class="p">.</span>
+<span class="w">        </span><span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="p">(</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">div</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"actions"</span><span class="p">&gt;</span>
+<span class="w">          </span><span class="p">&lt;</span><span class="nt">button</span><span class="w"> </span><span class="na">type</span><span class="o">=</span><span class="s">"button"</span><span class="w"> </span><span class="na">disabled</span><span class="o">=</span><span class="p">{</span><span class="nx">selected</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nx">MAX_ELECTIVES</span><span class="p">}</span>
+<span class="w">            </span><span class="na">onClick</span><span class="o">=</span><span class="p">{()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">dispatch</span><span class="p">(</span><span class="nx">electivesSubmitted</span><span class="p">())}&gt;</span><span class="nx">Submit</span><span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+<span class="w">          </span><span class="p">&lt;</span><span class="nt">button</span><span class="w"> </span><span class="na">type</span><span class="o">=</span><span class="s">"button"</span><span class="w"> </span><span class="na">onClick</span><span class="o">=</span><span class="p">{()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">dispatch</span><span class="p">(</span><span class="nx">electivesCleared</span><span class="p">())}&gt;</span><span class="nx">Clear</span><span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">)}</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">ElectiveSummary</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/App.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-state/src/App.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/App.jsx</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">Header</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./components/Header.jsx'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">LoginPanel</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./components/LoginPanel.jsx'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">ElectiveList</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./components/ElectiveList.jsx'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">ElectiveSummary</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./components/ElectiveSummary.jsx'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useAuth</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./context/AuthContext.jsx'</span><span class="p">;</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">App</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">user</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useAuth</span><span class="p">();</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Header</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">main</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"app"</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">{</span><span class="nx">user</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">(</span>
+<span class="w">          </span><span class="p">&lt;&gt;</span>
+<span class="w">            </span><span class="p">&lt;</span><span class="nt">ElectiveSummary</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">            </span><span class="p">&lt;</span><span class="nt">ElectiveList</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">          </span><span class="p">&lt;/&gt;</span>
+<span class="w">        </span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="p">(</span>
+<span class="w">          </span><span class="p">&lt;</span><span class="nt">LoginPanel</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">        </span><span class="p">)}</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">main</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">App</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/App.css</span><span class="code-actions"><a class="btn-sm" href="../code/react-state/src/App.css" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c">/* File: src/App.css */</span>
+
+<span class="c">/* The hidden attribute must always win over display: flex/grid set below */</span>
+<span class="o">[</span><span class="nt">hidden</span><span class="o">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="w"> </span><span class="cp">!important</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">body</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-family</span><span class="p">:</span><span class="w"> </span><span class="n">system-ui</span><span class="p">,</span><span class="w"> </span><span class="s2">"Segoe UI"</span><span class="p">,</span><span class="w"> </span><span class="n">Roboto</span><span class="p">,</span><span class="w"> </span><span class="n">Arial</span><span class="p">,</span><span class="w"> </span><span class="kc">sans-serif</span><span class="p">;</span>
+<span class="w">  </span><span class="k">line-height</span><span class="p">:</span><span class="w"> </span><span class="mf">1.5</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#1f2933</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#f4f6f9</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">header</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">flex-wrap</span><span class="p">:</span><span class="w"> </span><span class="kc">wrap</span><span class="p">;</span>
+<span class="w">  </span><span class="k">justify-content</span><span class="p">:</span><span class="w"> </span><span class="kc">space-between</span><span class="p">;</span>
+<span class="w">  </span><span class="k">align-items</span><span class="p">:</span><span class="w"> </span><span class="kc">center</span><span class="p">;</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#1a4d8f</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">logo</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">700</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">user</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">align-items</span><span class="p">:</span><span class="w"> </span><span class="kc">center</span><span class="p">;</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">badge</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">min-width</span><span class="p">:</span><span class="w"> </span><span class="mf">1.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mf">0.4</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#f6ad55</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#1f2933</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">700</span><span class="p">;</span>
+<span class="w">  </span><span class="k">text-align</span><span class="p">:</span><span class="w"> </span><span class="kc">center</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">app</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">max-width</span><span class="p">:</span><span class="w"> </span><span class="mi">640</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="kc">auto</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">panel</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin-bottom</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="w">  </span><span class="k">box-shadow</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">1</span><span class="kt">px</span><span class="w"> </span><span class="mi">3</span><span class="kt">px</span><span class="w"> </span><span class="nb">rgba</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.12</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">panel</span><span class="w"> </span><span class="nt">h2</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin-top</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mf">1.1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">label</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">block</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin-top</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">600</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">input</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">width</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="kt">%</span><span class="p">;</span>
+<span class="w">  </span><span class="k">box-sizing</span><span class="p">:</span><span class="w"> </span><span class="kc">border-box</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font</span><span class="p">:</span><span class="w"> </span><span class="kc">inherit</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">button</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin-top</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.4</span><span class="kt">rem</span><span class="w"> </span><span class="mf">0.9</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font</span><span class="p">:</span><span class="w"> </span><span class="kc">inherit</span><span class="p">;</span>
+<span class="w">  </span><span class="k">cursor</span><span class="p">:</span><span class="w"> </span><span class="kc">pointer</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">options</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">list-style</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">options</span><span class="w"> </span><span class="nt">li</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">justify-content</span><span class="p">:</span><span class="w"> </span><span class="kc">space-between</span><span class="p">;</span>
+<span class="w">  </span><span class="k">align-items</span><span class="p">:</span><span class="w"> </span><span class="kc">center</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.4</span><span class="kt">rem</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-bottom</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#e4e7eb</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">options</span><span class="w"> </span><span class="nt">button</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">actions</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">success</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.75</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-left</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#2f855a</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#f0fff4</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">vite.config.js</span><span class="code-actions"><a class="btn-sm" href="../code/react-state/vite.config.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: vite.config.js</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">defineConfig</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'vite'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">react</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@vitejs/plugin-react'</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">defineConfig</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">plugins</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">react</span><span class="p">()],</span>
+<span class="w">  </span><span class="nx">base</span><span class="o">:</span><span class="w"> </span><span class="s1">'./'</span><span class="w">          </span><span class="c1">// relative paths, so the built app works from any folder</span>
+<span class="p">});</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">index.html</span><span class="code-actions"><a class="btn-sm" href="../code/react-state/index.html" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="p">&lt;</span><span class="nt">html</span> <span class="na">lang</span><span class="o">=</span><span class="s">"en"</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"UTF-8"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">name</span><span class="o">=</span><span class="s">"viewport"</span> <span class="na">content</span><span class="o">=</span><span class="s">"width=device-width, initial-scale=1"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span>Elective Selection<span class="p">&lt;/</span><span class="nt">title</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">div</span> <span class="na">id</span><span class="o">=</span><span class="s">"root"</span><span class="p">&gt;&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">script</span> <span class="na">type</span><span class="o">=</span><span class="s">"module"</span> <span class="na">src</span><span class="o">=</span><span class="s">"/src/main.jsx"</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</code></pre></div>
+<h2 id="explanation-of-the-source-code">Explanation of the Source Code</h2>
+<p><strong><code>AuthContext.jsx</code>.</strong> The context is created with the default value <code>null</code>. <code>AuthProvider</code> owns the state and passes an object with the data <em>and</em> the functions that change it. <code>useAuth()</code> hides <code>useContext(AuthContext)</code> behind a meaningful name and checks for <code>null</code>: if a component is rendered outside <code>AuthProvider</code>, the error message names the problem instead of failing later with "cannot read properties of null".</p>
+<p><strong><code>electivesSlice.js</code>.</strong> <code>createSlice</code> generates action types such as <code>electives/electiveAdded</code> from the slice name and reducer names. The rule "at most two, no duplicates" lives in <code>electiveAdded</code>, so no component can break it – even if a button were wrongly enabled, the reducer would ignore the action. <code>state.selected.push(name)</code> looks like a mutation, but Immer records the change and produces a new state object; outside <code>createSlice</code> such code would be wrong. The selectors <code>selectElectives</code> and <code>selectSubmitted</code> keep the shape of the store in one file.</p>
+<p><strong><code>main.jsx</code>.</strong> <code>&lt;Provider store={store}&gt;</code> makes the store available to every component through <code>useSelector</code>/<code>useDispatch</code>. The two providers are independent; their order does not matter here.</p>
+<p><strong><code>Header.jsx</code></strong> shows that one component can use both mechanisms: <code>useAuth()</code> for the user and <code>useSelector(state =&gt; selectElectives(state).length)</code> for the badge. Because <code>useSelector</code> compares the selected value (a number), the header re-renders only when the count changes.</p>
+<p><strong><code>ElectiveList.jsx</code>.</strong> <code>dispatch(chosen ? electiveRemoved(name) : electiveAdded(name))</code> – the action creators return action objects with the elective name as <code>payload</code>. The button's <code>disabled</code> condition (<code>submitted || (!chosen &amp;&amp; full)</code>) gives immediate visual feedback, while the reducer enforces the same rule.</p>
+<p><strong><code>ElectiveSummary.jsx</code></strong> reads both slices of global state (Redux) and the user's name (Context) for the thank-you message. <strong>Clear</strong> resets both <code>selected</code> and <code>submitted</code>.</p>
+<p><strong>Logout behaviour.</strong> Logging out clears only the Context user; the Redux selection remains in the store. A real application would also dispatch a reset action on logout – see <em>Additional Practice Tasks</em>.</p>
+<h2 id="steps-to-execute-the-program">Steps to Execute the Program</h2>
+<ol>
+<li>In the project folder run <code>npm install</code> (once) and <code>npm run dev</code>; open <code>http://localhost:5173/</code>.</li>
+<li>Click <strong>Log in</strong> (the fields are pre-filled with <em>Neha Verma</em> and <em>BCA2306</em>). The header shows the name, the badge <strong>0</strong> and <strong>Log out</strong>.</li>
+<li>Click <strong>Add</strong> for <em>Cloud Computing</em> and <em>Data Mining</em>: the badge shows <strong>2</strong>, the other <strong>Add</strong> buttons are disabled, and <strong>Submit</strong> is enabled.</li>
+<li>Click <strong>Submit</strong>: the thank-you message appears and all buttons are disabled.</li>
+<li>Optional: install the <em>Redux DevTools</em> extension, open DevTools &gt; <strong>Redux</strong>, and repeat the steps to see each action (<code>electives/electiveAdded</code>, …) and the state after it.</li>
+</ol>
+<p>The <a href="../demos/react-state/">live demo</a> runs a production build of the same code.</p>
+<h2 id="output">Output</h2>
+<figure class="fig" id="fig-prc-08-001"><a href="../assets/images/practicals/prc-08-001.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-08-001.png" alt="Login Panel (Context API Not Yet Holding a User)" loading="lazy"></a><figcaption><strong>Figure PRC-08-001:</strong> Login Panel (Context API Not Yet Holding a User) <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig" id="fig-prc-08-002"><a href="../assets/images/practicals/prc-08-002.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-08-002.png" alt="Two Electives Selected (Redux State) with the User from Context" loading="lazy"></a><figcaption><strong>Figure PRC-08-002:</strong> Two Electives Selected (Redux State) with the User from Context <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig" id="fig-prc-08-003"><a href="../assets/images/practicals/prc-08-003.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-08-003.png" alt="Selection Submitted and Locked" loading="lazy"></a><figcaption><strong>Figure PRC-08-003:</strong> Selection Submitted and Locked <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-08-004"><div class="ph" role="img" aria-label="Screenshot placeholder: Redux DevTools Showing Dispatched Actions"><span class="ph-id">PRC-08-004</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Chrome DevTools with the Redux tab of the Redux DevTools extension, listing the actions electives/electiveAdded (twice) and electives/electivesSubmitted on the left, with the State tab on the right showing electives: { selected: [&#x27;Cloud Computing&#x27;, &#x27;Data Mining&#x27;], submitted: true }.</span></div><figcaption><strong>Figure PRC-08-004:</strong> Redux DevTools Showing Dispatched Actions</figcaption></figure>
+<h2 id="testing-and-verification">Testing and Verification</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open the page</td>
+<td>Login panel; header says <em>Not logged in</em></td>
+</tr>
+<tr>
+<td>Log in</td>
+<td>Header shows name and roll number in capitals, badge 0</td>
+</tr>
+<tr>
+<td>Add one elective</td>
+<td>Badge 1; <strong>Submit</strong> still disabled</td>
+</tr>
+<tr>
+<td>Add a second elective</td>
+<td>Badge 2; remaining <strong>Add</strong> buttons disabled; <strong>Submit</strong> enabled</td>
+</tr>
+<tr>
+<td>Remove one</td>
+<td>Badge 1; <strong>Add</strong> buttons enabled again</td>
+</tr>
+<tr>
+<td><strong>Clear</strong></td>
+<td>Selection empty; badge 0</td>
+</tr>
+<tr>
+<td><strong>Submit</strong> at two</td>
+<td>Thank-you message with the name from Context; buttons locked</td>
+</tr>
+<tr>
+<td>Log out</td>
+<td>Login panel returns (selection kept in Redux)</td>
+</tr>
+<tr>
+<td>Console</td>
+<td>No warnings or errors</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-errors-and-troubleshooting">Common Errors and Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>useAuth must be used inside AuthProvider</em></td>
+<td>A component using <code>useAuth()</code> is rendered outside the provider</td>
+<td>Wrap <code>&lt;App /&gt;</code> in <code>&lt;AuthProvider&gt;</code> in <code>main.jsx</code>.</td>
+</tr>
+<tr>
+<td><em>could not find react-redux context value</em></td>
+<td><code>&lt;Provider store={store}&gt;</code> missing</td>
+<td>Wrap the app in <code>Provider</code>.</td>
+</tr>
+<tr>
+<td>Buttons change nothing</td>
+<td>Action creator called without <code>dispatch</code>, e.g. <code>onClick={() =&gt; electiveAdded(name)}</code></td>
+<td>Use <code>dispatch(electiveAdded(name))</code>.</td>
+</tr>
+<tr>
+<td><em>Failed to resolve import "@reduxjs/toolkit"</em></td>
+<td>Packages not installed</td>
+<td><code>npm install @reduxjs/toolkit react-redux</code>.</td>
+</tr>
+<tr>
+<td>State returned <code>undefined</code></td>
+<td>A reducer both changed <code>state</code> and returned a new value, or returned nothing after replacing it incorrectly</td>
+<td>In <code>createSlice</code>, either change <code>state</code> or return a new value – not both.</td>
+</tr>
+<tr>
+<td><code>&lt;AuthContext value&gt;</code> renders nothing in an old project</td>
+<td>React older than 19</td>
+<td>Use <code>&lt;AuthContext.Provider value={…}&gt;</code> or upgrade React.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<p>An elective-selection application was built in which the logged-in student was shared through the Context API (provider, <code>useContext</code> and a custom <code>useAuth</code> hook) and the selected electives were managed globally with Redux Toolkit (<code>configureStore</code>, <code>createSlice</code>, <code>useSelector</code>, <code>useDispatch</code>). The business rules were enforced in the reducers, and the screens before login, during selection and after submission were verified in the browser.</p>
+<h2 id="viva-voce-questions-with-answers">Viva-Voce Questions with Answers</h2>
+<details class="qa"><summary>1. What is prop drilling?</summary><div class="qa-body"><p>Passing data through several layers of components that do not use it, only so that a deeply nested component can receive it. Global state (Context or Redux) avoids it.</p></div></details>
+<details class="qa"><summary>2. What are the three parts of the Context API?</summary><div class="qa-body"><p><code>createContext()</code> creates the context object; a provider (<code>&lt;Ctx value={…}&gt;</code>, or <code>&lt;Ctx.Provider&gt;</code> before React 19) supplies the value; <code>useContext(Ctx)</code> reads it in any descendant.</p></div></details>
+<details class="qa"><summary>3. What happens when a context value changes?</summary><div class="qa-body"><p>Every component that reads that context with <code>useContext</code> re-renders. For this reason, frequently changing data in a large context can cause many unnecessary renders.</p></div></details>
+<details class="qa"><summary>4. State the three principles of Redux.</summary><div class="qa-body"><p>A single source of truth (one store); state is read-only and changed only by dispatching actions; changes are made by pure reducer functions.</p></div></details>
+<details class="qa"><summary>5. What is an action and what is a reducer?</summary><div class="qa-body"><p>An action is a plain object describing what happened, with a <code>type</code> and often a <code>payload</code>. A reducer is a pure function <code>(state, action) =&gt; newState</code> that decides how the state changes for each action.</p></div></details>
+<details class="qa"><summary>6. What does createSlice generate?</summary><div class="qa-body"><p>From a name, an initial state and reducer functions, it generates the slice reducer, the action creators and the action types (<code>name/reducerName</code>).</p></div></details>
+<details class="qa"><summary>7. How can reducers in createSlice &quot;mutate&quot; state?</summary><div class="qa-body"><p>Redux Toolkit uses the Immer library: the reducer receives a draft, the changes to the draft are recorded, and Immer produces a new immutable state. Direct mutation is safe only inside <code>createSlice</code>/<code>createReducer</code>.</p></div></details>
+<details class="qa"><summary>8. Difference between useSelector and useDispatch?</summary><div class="qa-body"><p><code>useSelector(fn)</code> reads a value from the store and re-renders the component when that value changes. <code>useDispatch()</code> returns the <code>dispatch</code> function used to send actions to the store.</p></div></details>
+<details class="qa"><summary>9. When would you prefer Context over Redux?</summary><div class="qa-body"><p>For small amounts of global data that change rarely – such as the logged-in user, theme or language – in small and medium applications, where an extra library is not justified.</p></div></details>
+<details class="qa"><summary>10. Why put validation rules (maximum two electives) in the reducer?</summary><div class="qa-body"><p>The reducer is the only place where the state changes, so a rule there is enforced for every component and every future feature, not only for one button.</p></div></details>
+<h2 id="additional-practice-tasks">Additional Practice Tasks</h2>
+<ol>
+<li>Dispatch <code>electivesCleared()</code> when the user logs out, so that the next student starts with an empty selection.</li>
+<li>Add a <code>ThemeContext</code> (Program 3.21) with a light/dark toggle in the header.</li>
+<li>Persist the Redux state in <code>localStorage</code> by subscribing to the store (<code>store.subscribe</code>) and loading it as the preloaded state.</li>
+<li>Add a <code>notices</code> slice (Program 3.23) and show the unread count beside the elective badge.</li>
+</ol>
+<h2 id="downloadable-source-code">Downloadable Source Code</h2>
+<p>Download <code>react-state.zip</code> with the button at the top of the page, then run <code>npm install</code> and <code>npm run dev</code>.</p>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="react-hooks.html"><span>Previous</span>Practical 7</a><a class="next" href="react-router.html"><span>Next</span>Practical 9</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Companion website to the textbook <em>Advanced Web Development</em> by Dr. Puneet Kumar.</p>
+  <p><a href="../index.html">Home</a> · <a href="../installations/index.html">Installation guides</a> · <a href="../practicals/index.html">Laboratory exercises</a> · <a href="#content">Back to top</a></p>
+</footer>
+<script src="../assets/js/site.js?v=3" defer></script>
+</body>
+</html>

@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real-Time Chat Application with WebSockets – Advanced Web Development Companion</title>
+<meta name="description" content="Create a real-time chat application using WebSockets in Node.js.">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AWD</span><span>Practical Companion</span></a>
+  <nav aria-label="Main" class="topnav">
+    <a href="../installations/index.html">Installations</a>
+    <a href="../practicals/index.html">Practicals</a>
+    <a href="../index.html#search" class="search-link">Search</a>
+  </nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 15</span></nav>
+<div class="layout">
+  <main id="content" tabindex="-1">
+    <p class="kicker">Practical 15 · 14 of 18 prescribed exercises</p><h1>Real-Time Chat Application with WebSockets</h1>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <div class="statement"><p class="label">Prescribed exercise</p><p>Create a real-time chat application using WebSockets in Node.js.</p><p class="book-ref"><strong>In the book:</strong> Website only (not covered as a program in the book)</p><div class="actions"><a class="btn" href="../downloads/websocket-chat.zip" download>Download source code (ZIP, 6 KB)</a><span class="chip">Runs on your computer (needs Node.js)</span></div></div><h2 id="aim">Aim</h2>
+<p>To create a real-time class chat application with <strong>WebSockets</strong> in Node.js, in which an Express server and a WebSocket server share one port, every message is pushed instantly to all connected browsers, users join with a name, see who is online and when someone is typing, and the server validates every message and detects dead connections.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<ol>
+<li>Explain why WebSockets are needed for real-time, two-way communication and how the connection is established (HTTP <em>upgrade</em>).</li>
+<li>Create a WebSocket server with the <code>ws</code> package attached to an Express/HTTP server.</li>
+<li>Handle the <code>connection</code>, <code>message</code> and <code>close</code> events and broadcast to all clients.</li>
+<li>Design a small JSON message protocol with message types.</li>
+<li>Use the browser's <code>WebSocket</code> API: <code>open</code>, <code>message</code>, <code>close</code>, <code>send()</code>, <code>readyState</code>, and reconnect automatically.</li>
+<li>Apply security basics: validate size and content, and display messages with <code>textContent</code>.</li>
+</ol>
+<h2 id="software-and-tools-required">Software and Tools Required</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js 26 LTS with npm</td>
+<td>Running the chat server</td>
+<td><a href="../installations/nodejs.html">Install</a></td>
+</tr>
+<tr>
+<td>VS Code</td>
+<td>Editing</td>
+<td><a href="../installations/vscode.html">Install</a></td>
+</tr>
+<tr>
+<td>Two browser windows (or a normal and a private window)</td>
+<td>Chatting as two users</td>
+<td>Built into the browser</td>
+</tr>
+</tbody>
+</table>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Practical 11 (Express), the event-driven model of Node.js (Section 5.2), events and DOM manipulation (Chapter 1).</li>
+<li>This practical is <strong>website-only</strong>: WebSockets are not covered by a program in the book, so the background is explained in full below.</li>
+</ul>
+<h2 id="conceptual-background">Conceptual Background</h2>
+<p>In normal HTTP, the <strong>client always speaks first</strong>: the browser sends a request and the server answers once. For a chat, the server must send a new message to every user <em>the moment</em> it arrives. Older techniques tried to imitate this:</p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>How it works</th>
+<th>Drawback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Polling</td>
+<td>The browser asks "anything new?" every few seconds</td>
+<td>Delays and many wasted requests</td>
+</tr>
+<tr>
+<td>Long polling</td>
+<td>The server holds each request open until there is news</td>
+<td>One request per message; complex</td>
+</tr>
+<tr>
+<td>Server-Sent Events</td>
+<td>One long HTTP response carries events from server to client</td>
+<td>One-way only (Practical 16)</td>
+</tr>
+<tr>
+<td><strong>WebSocket</strong></td>
+<td>One permanent, two-way connection</td>
+<td>Needs a server that keeps connections open</td>
+</tr>
+</tbody>
+</table>
+<p>A <strong>WebSocket</strong> is a persistent, full-duplex connection between a browser and a server over a single TCP connection. It starts as an ordinary HTTP request with the headers <code>Upgrade: websocket</code> and <code>Connection: Upgrade</code>; the server answers <strong>101 Switching Protocols</strong>, and from then on both sides can send <em>messages</em> (text or binary frames) at any time, with very little overhead. The address scheme is <code>ws://</code> (or <code>wss://</code> over TLS, used on <code>https</code> pages).</p>
+<p><strong>The <code>ws</code> package</strong> is a fast, widely used WebSocket server for Node.js. Passing <code>{ server }</code> attaches it to an existing HTTP server, so the chat page (HTTP) and the chat connection (WebSocket) use the same port. Its main parts are:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new WebSocketServer({ server, path, maxPayload })</code></td>
+<td>The WebSocket server; <code>path</code> limits upgrades to <code>/chat</code>; <code>maxPayload</code> rejects messages larger than the given bytes</td>
+</tr>
+<tr>
+<td><code>wss.on('connection', (socket, req) =&gt; …)</code></td>
+<td>A browser connected; <code>socket</code> represents that one connection</td>
+</tr>
+<tr>
+<td><code>socket.on('message', data =&gt; …)</code></td>
+<td>A message arrived from this client (<code>data</code> is a Buffer)</td>
+</tr>
+<tr>
+<td><code>socket.send(text)</code></td>
+<td>Sends a message to this client</td>
+</tr>
+<tr>
+<td><code>wss.clients</code></td>
+<td>A <code>Set</code> of all connected sockets – used to broadcast</td>
+</tr>
+<tr>
+<td><code>socket.readyState === WebSocket.OPEN</code></td>
+<td>The connection is open and can send</td>
+</tr>
+<tr>
+<td><code>ping()</code> / <code>'pong'</code></td>
+<td>Heartbeat to detect connections that have silently died</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A message protocol.</strong> WebSockets transport plain text; the application decides its meaning. This chat sends JSON objects with a <code>type</code> field:</p>
+<table>
+<thead>
+<tr>
+<th>Direction</th>
+<th><code>type</code></th>
+<th>Other fields</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Browser → server</td>
+<td><code>join</code></td>
+<td><code>name</code></td>
+<td>Join the chat</td>
+</tr>
+<tr>
+<td>Browser → server</td>
+<td><code>chat</code></td>
+<td><code>text</code></td>
+<td>A chat message</td>
+</tr>
+<tr>
+<td>Browser → server</td>
+<td><code>typing</code></td>
+<td>–</td>
+<td>The user is typing</td>
+</tr>
+<tr>
+<td>Server → browsers</td>
+<td><code>chat</code></td>
+<td><code>from</code>, <code>text</code>, <code>time</code></td>
+<td>A message to show</td>
+</tr>
+<tr>
+<td>Server → browsers</td>
+<td><code>system</code></td>
+<td><code>text</code>, <code>time</code></td>
+<td><em>X joined / left the chat</em></td>
+</tr>
+<tr>
+<td>Server → browsers</td>
+<td><code>users</code></td>
+<td><code>users</code> (array)</td>
+<td>The current online list</td>
+</tr>
+<tr>
+<td>Server → one browser</td>
+<td><code>error</code></td>
+<td><code>text</code></td>
+<td>Why a message was refused</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Security.</strong> Everything that arrives from a client is untrusted. The server checks that messages are valid JSON, that a user has joined, and that names and texts have allowed lengths; <code>maxPayload</code> limits the size. The browser shows messages with <code>textContent</code>, never <code>innerHTML</code>, so a message such as <code>&lt;script&gt;…&lt;/script&gt;</code> is displayed as text and cannot run (cross-site scripting, Section 8.3).</p>
+<h2 id="problem-statement">Problem Statement</h2>
+<p>Build a class chat for BCA Semester 6. Users open <code>http://localhost:3000</code>, type a name (2–30 characters) and join. Messages (1–300 characters) appear instantly in every window with the sender and time, own messages highlighted; join/leave notices and an online list are updated for everyone; <em>X is typing…</em> appears for others. The browser shows the connection status and reconnects automatically after 3 seconds if the server restarts. The server rejects invalid JSON, messages before joining and over-long messages, and closes connections that stop answering heartbeats.</p>
+<h2 id="project-folder-structure">Project Folder Structure</h2>
+<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-15-websocket-chat/
+├── package.json
+├── .gitignore
+├── server.js           Express (HTTP) + ws (WebSocket) on one port
+└── public/
+    ├── index.html      chat layout
+    ├── chat.js         browser WebSocket client
+    └── style.css
+</code></pre></div>
+<h2 id="project-setup">Project Setup</h2>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">md</span> C:\awd\practical-15-websocket-chat
+<span class="k">cd</span> C:\awd\practical-15-websocket-chat
+npm init -y
+npm install express ws
+<span class="k">md</span> public
+code .
+</code></pre></div>
+<p>Add <code>"type": "module"</code> and the scripts to <code>package.json</code>, and create the files.</p>
+<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version range</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>express</code></td>
+<td>^5.3</td>
+<td>Serves the chat page</td>
+</tr>
+<tr>
+<td><code>ws</code></td>
+<td>^8.23</td>
+<td>WebSocket server</td>
+</tr>
+</tbody>
+</table>
+<p>The browser side needs no package: the <code>WebSocket</code> class is built into every modern browser.</p>
+<h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
+<ol>
+<li><strong>HTTP server.</strong> In <code>server.js</code>, create the Express app with <code>express.static('public')</code>, then <code>http.createServer(app)</code> – the WebSocket server needs this HTTP server object.</li>
+<li><strong>WebSocket server.</strong> <code>new WebSocketServer({ server, path: '/chat', maxPayload: 4096 })</code>.</li>
+<li><strong>Helpers.</strong> <code>broadcast(data)</code> sends JSON to every open client; <code>onlineUsers()</code> collects the names stored on the sockets.</li>
+<li><strong>Connection handler.</strong> For each new socket, handle <code>message</code>: parse JSON safely; for <code>join</code>, validate and store the name on the socket, broadcast a system message and the user list; for <code>chat</code>, check joined and length, then broadcast; for <code>typing</code>, send to everyone except the sender. On <code>close</code>, broadcast the leave message and the new list.</li>
+<li><strong>Heartbeat.</strong> Every 30 seconds, terminate sockets that did not answer the previous <code>ping</code>.</li>
+<li><strong>Listen</strong> with <code>server.listen(PORT)</code> (not <code>app.listen</code>, because the HTTP server object is shared).</li>
+<li><strong>Browser client</strong> (<code>chat.js</code>): build the <code>ws://</code> or <code>wss://</code> address from <code>location</code>; on <code>open</code> show <em>Connected</em> and re-join after a reconnection; on <code>message</code> switch on <code>data.type</code>; on <code>close</code> retry after 3 s; send <code>join</code>, <code>chat</code> and throttled <code>typing</code> messages from the forms.</li>
+</ol>
+<h2 id="complete-source-code">Complete Source Code</h2>
+<div class="code code"><div class="code-head"><span class="code-name">package.json</span><span class="code-actions"><a class="btn-sm" href="../code/websocket-chat/package.json" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"websocket-chat"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0.0"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Real-time chat with WebSockets (ws) and Express"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"module"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"scripts"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"start"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node server.js"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"dev"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --watch server.js"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"dependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"express"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^5.3.0"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"ws"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^8.23.1"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">server.js</span><span class="code-actions"><a class="btn-sm" href="../code/websocket-chat/server.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: server.js</span>
+<span class="c1">// One Node.js server does two jobs on the same port:</span>
+<span class="c1">//   1. Express sends the chat page (HTTP)</span>
+<span class="c1">//   2. ws keeps a WebSocket connection open with every browser</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">http</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'node:http'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">express</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'express'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">WebSocketServer</span><span class="p">,</span><span class="w"> </span><span class="nx">WebSocket</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'ws'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">PORT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">PORT</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">3000</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">MAX_LENGTH</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">300</span><span class="p">;</span><span class="w">                       </span><span class="c1">// longest message allowed</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">express</span><span class="p">();</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">express</span><span class="p">.</span><span class="k">static</span><span class="p">(</span><span class="s1">'public'</span><span class="p">));</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">server</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">http</span><span class="p">.</span><span class="nx">createServer</span><span class="p">(</span><span class="nx">app</span><span class="p">);</span><span class="w">        </span><span class="c1">// the HTTP server used by Express</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">wss</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">WebSocketServer</span><span class="p">({</span><span class="w"> </span><span class="nx">server</span><span class="p">,</span><span class="w"> </span><span class="nx">path</span><span class="o">:</span><span class="w"> </span><span class="s1">'/chat'</span><span class="p">,</span><span class="w"> </span><span class="nx">maxPayload</span><span class="o">:</span><span class="w"> </span><span class="mf">4096</span><span class="w"> </span><span class="p">});</span>
+
+<span class="c1">// Sends one JavaScript object, as JSON text, to every connected browser</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">broadcast</span><span class="p">(</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">data</span><span class="p">);</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">client</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">wss</span><span class="p">.</span><span class="nx">clients</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">client</span><span class="p">.</span><span class="nx">readyState</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">WebSocket</span><span class="p">.</span><span class="nx">OPEN</span><span class="p">)</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="nx">text</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">onlineUsers</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">[...</span><span class="nx">wss</span><span class="p">.</span><span class="nx">clients</span><span class="p">].</span><span class="nx">filter</span><span class="p">((</span><span class="nx">c</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">c</span><span class="p">.</span><span class="nx">userName</span><span class="p">).</span><span class="nx">map</span><span class="p">((</span><span class="nx">c</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">c</span><span class="p">.</span><span class="nx">userName</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="nx">wss</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s1">'connection'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">socket</span><span class="p">,</span><span class="w"> </span><span class="nx">req</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'New connection from'</span><span class="p">,</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">socket</span><span class="p">.</span><span class="nx">remoteAddress</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">socket</span><span class="p">.</span><span class="nx">isAlive</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">socket</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s1">'pong'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">socket</span><span class="p">.</span><span class="nx">isAlive</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span><span class="w"> </span><span class="p">});</span>
+
+<span class="w">  </span><span class="nx">socket</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s1">'message'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">raw</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="nx">data</span><span class="p">;</span>
+<span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">raw</span><span class="p">.</span><span class="nx">toString</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="nx">socket</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span><span class="w"> </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'error'</span><span class="p">,</span><span class="w"> </span><span class="nx">text</span><span class="o">:</span><span class="w"> </span><span class="s1">'Message must be JSON'</span><span class="w"> </span><span class="p">}));</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// 1. The first message must be "join" with a name</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'join'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="kd">const</span><span class="w"> </span><span class="nx">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">name</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">''</span><span class="p">).</span><span class="nx">trim</span><span class="p">().</span><span class="nx">slice</span><span class="p">(</span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="mf">30</span><span class="p">);</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">name</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">2</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">socket</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span><span class="w"> </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'error'</span><span class="p">,</span><span class="w"> </span><span class="nx">text</span><span class="o">:</span><span class="w"> </span><span class="s1">'Name must have at least 2 characters'</span><span class="w"> </span><span class="p">}));</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">      </span><span class="nx">socket</span><span class="p">.</span><span class="nx">userName</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">name</span><span class="p">;</span>
+<span class="w">      </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`</span><span class="si">${</span><span class="nx">name</span><span class="si">}</span><span class="sb"> joined`</span><span class="p">);</span>
+<span class="w">      </span><span class="nx">broadcast</span><span class="p">({</span><span class="w"> </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'system'</span><span class="p">,</span><span class="w"> </span><span class="nx">text</span><span class="o">:</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">name</span><span class="si">}</span><span class="sb"> joined the chat`</span><span class="p">,</span><span class="w"> </span><span class="nx">time</span><span class="o">:</span><span class="w"> </span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">()</span><span class="w"> </span><span class="p">});</span>
+<span class="w">      </span><span class="nx">broadcast</span><span class="p">({</span><span class="w"> </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'users'</span><span class="p">,</span><span class="w"> </span><span class="nx">users</span><span class="o">:</span><span class="w"> </span><span class="nx">onlineUsers</span><span class="p">()</span><span class="w"> </span><span class="p">});</span>
+<span class="w">      </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// 2. Chat messages are accepted only after joining</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'chat'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">socket</span><span class="p">.</span><span class="nx">userName</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">socket</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span><span class="w"> </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'error'</span><span class="p">,</span><span class="w"> </span><span class="nx">text</span><span class="o">:</span><span class="w"> </span><span class="s1">'Join the chat first'</span><span class="w"> </span><span class="p">}));</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">      </span><span class="kd">const</span><span class="w"> </span><span class="nx">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">text</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">''</span><span class="p">).</span><span class="nx">trim</span><span class="p">();</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">text</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">text</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">MAX_LENGTH</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">socket</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span><span class="w"> </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'error'</span><span class="p">,</span><span class="w"> </span><span class="nx">text</span><span class="o">:</span><span class="w"> </span><span class="sb">`Message must be 1 to </span><span class="si">${</span><span class="nx">MAX_LENGTH</span><span class="si">}</span><span class="sb"> characters`</span><span class="w"> </span><span class="p">}));</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">      </span><span class="nx">broadcast</span><span class="p">({</span><span class="w"> </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'chat'</span><span class="p">,</span><span class="w"> </span><span class="kr">from</span><span class="o">:</span><span class="w"> </span><span class="nx">socket</span><span class="p">.</span><span class="nx">userName</span><span class="p">,</span><span class="w"> </span><span class="nx">text</span><span class="p">,</span><span class="w"> </span><span class="nx">time</span><span class="o">:</span><span class="w"> </span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">()</span><span class="w"> </span><span class="p">});</span>
+<span class="w">      </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// 3. "typing" is passed on to everybody except the sender</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'typing'</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">socket</span><span class="p">.</span><span class="nx">userName</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">client</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">wss</span><span class="p">.</span><span class="nx">clients</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">client</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nx">socket</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">readyState</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">WebSocket</span><span class="p">.</span><span class="nx">OPEN</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">          </span><span class="nx">client</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span><span class="w"> </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'typing'</span><span class="p">,</span><span class="w"> </span><span class="kr">from</span><span class="o">:</span><span class="w"> </span><span class="nx">socket</span><span class="p">.</span><span class="nx">userName</span><span class="w"> </span><span class="p">}));</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="nx">socket</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s1">'close'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">socket</span><span class="p">.</span><span class="nx">userName</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`</span><span class="si">${</span><span class="nx">socket</span><span class="p">.</span><span class="nx">userName</span><span class="si">}</span><span class="sb"> left`</span><span class="p">);</span>
+<span class="w">      </span><span class="nx">broadcast</span><span class="p">({</span><span class="w"> </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'system'</span><span class="p">,</span><span class="w"> </span><span class="nx">text</span><span class="o">:</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">socket</span><span class="p">.</span><span class="nx">userName</span><span class="si">}</span><span class="sb"> left the chat`</span><span class="p">,</span><span class="w"> </span><span class="nx">time</span><span class="o">:</span><span class="w"> </span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">()</span><span class="w"> </span><span class="p">});</span>
+<span class="w">      </span><span class="nx">broadcast</span><span class="p">({</span><span class="w"> </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'users'</span><span class="p">,</span><span class="w"> </span><span class="nx">users</span><span class="o">:</span><span class="w"> </span><span class="nx">onlineUsers</span><span class="p">()</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="c1">// Every 30 seconds, close connections that did not answer the last ping</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">heartbeat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">setInterval</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">client</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">wss</span><span class="p">.</span><span class="nx">clients</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">client</span><span class="p">.</span><span class="nx">isAlive</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">client</span><span class="p">.</span><span class="nx">terminate</span><span class="p">();</span>
+<span class="w">      </span><span class="k">continue</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">client</span><span class="p">.</span><span class="nx">isAlive</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">client</span><span class="p">.</span><span class="nx">ping</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">},</span><span class="w"> </span><span class="mf">30000</span><span class="p">);</span>
+<span class="nx">wss</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s1">'close'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">clearInterval</span><span class="p">(</span><span class="nx">heartbeat</span><span class="p">));</span>
+
+<span class="nx">server</span><span class="p">.</span><span class="nx">listen</span><span class="p">(</span><span class="nx">PORT</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`Chat server running at http://localhost:</span><span class="si">${</span><span class="nx">PORT</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="p">});</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">public/index.html</span><span class="code-actions"><a class="btn-sm" href="../code/websocket-chat/public/index.html" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="p">&lt;</span><span class="nt">html</span> <span class="na">lang</span><span class="o">=</span><span class="s">"en"</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"UTF-8"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">name</span><span class="o">=</span><span class="s">"viewport"</span> <span class="na">content</span><span class="o">=</span><span class="s">"width=device-width, initial-scale=1"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span>Class Chat – Student Portal<span class="p">&lt;/</span><span class="nt">title</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"style.css"</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">header</span> <span class="na">class</span><span class="o">=</span><span class="s">"header"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>BCA Semester 6 Class Chat<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">span</span> <span class="na">id</span><span class="o">=</span><span class="s">"status"</span> <span class="na">class</span><span class="o">=</span><span class="s">"status"</span><span class="p">&gt;</span>Connecting<span class="ni">&amp;hellip;</span><span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">header</span><span class="p">&gt;</span>
+
+  <span class="p">&lt;</span><span class="nt">main</span> <span class="na">class</span><span class="o">=</span><span class="s">"layout"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">section</span> <span class="na">class</span><span class="o">=</span><span class="s">"chat"</span> <span class="na">aria-label</span><span class="o">=</span><span class="s">"Messages"</span><span class="p">&gt;</span>
+      <span class="cm">&lt;!-- role="log" with aria-live announces new messages politely --&gt;</span>
+      <span class="p">&lt;</span><span class="nt">ol</span> <span class="na">id</span><span class="o">=</span><span class="s">"messages"</span> <span class="na">role</span><span class="o">=</span><span class="s">"log"</span> <span class="na">aria-live</span><span class="o">=</span><span class="s">"polite"</span><span class="p">&gt;&lt;/</span><span class="nt">ol</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">p</span> <span class="na">id</span><span class="o">=</span><span class="s">"typing"</span> <span class="na">class</span><span class="o">=</span><span class="s">"typing"</span><span class="p">&gt;&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+
+      <span class="p">&lt;</span><span class="nt">form</span> <span class="na">id</span><span class="o">=</span><span class="s">"join-form"</span> <span class="na">class</span><span class="o">=</span><span class="s">"bar"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">"name"</span><span class="p">&gt;</span>Your name<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">input</span> <span class="na">id</span><span class="o">=</span><span class="s">"name"</span> <span class="na">maxlength</span><span class="o">=</span><span class="s">"30"</span> <span class="na">required</span> <span class="na">autocomplete</span><span class="o">=</span><span class="s">"name"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"submit"</span><span class="p">&gt;</span>Join<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+      <span class="p">&lt;/</span><span class="nt">form</span><span class="p">&gt;</span>
+
+      <span class="p">&lt;</span><span class="nt">form</span> <span class="na">id</span><span class="o">=</span><span class="s">"chat-form"</span> <span class="na">class</span><span class="o">=</span><span class="s">"bar"</span> <span class="na">hidden</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">"text"</span> <span class="na">class</span><span class="o">=</span><span class="s">"visually-hidden"</span><span class="p">&gt;</span>Message<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">input</span> <span class="na">id</span><span class="o">=</span><span class="s">"text"</span> <span class="na">maxlength</span><span class="o">=</span><span class="s">"300"</span> <span class="na">required</span> <span class="na">autocomplete</span><span class="o">=</span><span class="s">"off"</span> <span class="na">placeholder</span><span class="o">=</span><span class="s">"Type a message"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"submit"</span><span class="p">&gt;</span>Send<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+      <span class="p">&lt;/</span><span class="nt">form</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
+
+    <span class="p">&lt;</span><span class="nt">aside</span> <span class="na">class</span><span class="o">=</span><span class="s">"users"</span> <span class="na">aria-labelledby</span><span class="o">=</span><span class="s">"users-heading"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">h2</span> <span class="na">id</span><span class="o">=</span><span class="s">"users-heading"</span><span class="p">&gt;</span>Online (<span class="p">&lt;</span><span class="nt">span</span> <span class="na">id</span><span class="o">=</span><span class="s">"count"</span><span class="p">&gt;</span>0<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>)<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">ul</span> <span class="na">id</span><span class="o">=</span><span class="s">"users"</span><span class="p">&gt;&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">aside</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">main</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">script</span> <span class="na">src</span><span class="o">=</span><span class="s">"chat.js"</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">public/chat.js</span><span class="code-actions"><a class="btn-sm" href="../code/websocket-chat/public/chat.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: public/chat.js</span>
+<span class="c1">// Browser side of the chat: opens a WebSocket and shows incoming messages.</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">statusBadge</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#status'</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">messages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#messages'</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">typingLine</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#typing'</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">joinForm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#join-form'</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">chatForm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#chat-form'</span><span class="p">);</span>
+<span class="kd">let</span><span class="w"> </span><span class="nx">myName</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">''</span><span class="p">;</span>
+<span class="kd">let</span><span class="w"> </span><span class="nx">socket</span><span class="p">;</span>
+
+<span class="c1">// ws:// for http pages and wss:// (secure) for https pages</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">location</span><span class="p">.</span><span class="nx">protocol</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'https:'</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s1">'wss'</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s1">'ws'</span><span class="si">}</span><span class="sb">://</span><span class="si">${</span><span class="nx">location</span><span class="p">.</span><span class="nx">host</span><span class="si">}</span><span class="sb">/chat`</span><span class="p">;</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">setStatus</span><span class="p">(</span><span class="nx">text</span><span class="p">,</span><span class="w"> </span><span class="nx">state</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">statusBadge</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">text</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">statusBadge</span><span class="p">.</span><span class="nx">className</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`status </span><span class="si">${</span><span class="nx">state</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">addMessage</span><span class="p">(</span><span class="nx">text</span><span class="p">,</span><span class="w"> </span><span class="nx">className</span><span class="p">,</span><span class="w"> </span><span class="nx">meta</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s1">'li'</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">className</span><span class="p">)</span><span class="w"> </span><span class="nx">item</span><span class="p">.</span><span class="nx">className</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">className</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">meta</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">info</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s1">'div'</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">info</span><span class="p">.</span><span class="nx">className</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'meta'</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">info</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">meta</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">item</span><span class="p">.</span><span class="nx">append</span><span class="p">(</span><span class="nx">info</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="c1">// textContent, never innerHTML: a message such as &lt;script&gt; is shown as text</span>
+<span class="w">  </span><span class="nx">item</span><span class="p">.</span><span class="nx">append</span><span class="p">(</span><span class="nb">document</span><span class="p">.</span><span class="nx">createTextNode</span><span class="p">(</span><span class="nx">text</span><span class="p">));</span>
+<span class="w">  </span><span class="nx">messages</span><span class="p">.</span><span class="nx">append</span><span class="p">(</span><span class="nx">item</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">messages</span><span class="p">.</span><span class="nx">scrollTop</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">messages</span><span class="p">.</span><span class="nx">scrollHeight</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">connect</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">socket</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">WebSocket</span><span class="p">(</span><span class="nx">url</span><span class="p">);</span>
+
+<span class="w">  </span><span class="nx">socket</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'open'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">setStatus</span><span class="p">(</span><span class="s1">'Connected'</span><span class="p">,</span><span class="w"> </span><span class="s1">'online'</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">myName</span><span class="p">)</span><span class="w"> </span><span class="nx">socket</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span><span class="w"> </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'join'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="nx">myName</span><span class="w"> </span><span class="p">}));</span><span class="w">  </span><span class="c1">// rejoin</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="nx">socket</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'message'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">event</span><span class="p">.</span><span class="nx">data</span><span class="p">);</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">data</span><span class="p">.</span><span class="nx">time</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">time</span><span class="p">).</span><span class="nx">toLocaleTimeString</span><span class="p">(</span><span class="s1">'en-IN'</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s1">''</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'chat'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">addMessage</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">text</span><span class="p">,</span><span class="w"> </span><span class="nx">data</span><span class="p">.</span><span class="kr">from</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">myName</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s1">'mine'</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s1">''</span><span class="p">,</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">data</span><span class="p">.</span><span class="kr">from</span><span class="si">}</span><span class="sb"> · </span><span class="si">${</span><span class="nx">time</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="w">      </span><span class="nx">typingLine</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">''</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'system'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">addMessage</span><span class="p">(</span><span class="sb">`</span><span class="si">${</span><span class="nx">data</span><span class="p">.</span><span class="nx">text</span><span class="si">}</span><span class="sb"> (</span><span class="si">${</span><span class="nx">time</span><span class="si">}</span><span class="sb">)`</span><span class="p">,</span><span class="w"> </span><span class="s1">'system'</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'users'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#count'</span><span class="p">).</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">data</span><span class="p">.</span><span class="nx">users</span><span class="p">.</span><span class="nx">length</span><span class="p">;</span>
+<span class="w">      </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#users'</span><span class="p">).</span><span class="nx">replaceChildren</span><span class="p">(...</span><span class="nx">data</span><span class="p">.</span><span class="nx">users</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">u</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="nx">li</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s1">'li'</span><span class="p">);</span>
+<span class="w">        </span><span class="nx">li</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">u</span><span class="p">;</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">li</span><span class="p">;</span>
+<span class="w">      </span><span class="p">}));</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'typing'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">typingLine</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">data</span><span class="p">.</span><span class="kr">from</span><span class="si">}</span><span class="sb"> is typing…`</span><span class="p">;</span>
+<span class="w">      </span><span class="nx">clearTimeout</span><span class="p">(</span><span class="nx">typingLine</span><span class="p">.</span><span class="nx">timer</span><span class="p">);</span>
+<span class="w">      </span><span class="nx">typingLine</span><span class="p">.</span><span class="nx">timer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">setTimeout</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">typingLine</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">''</span><span class="p">;</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="mf">2000</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'error'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">addMessage</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">text</span><span class="p">,</span><span class="w"> </span><span class="s1">'error'</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="nx">socket</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'close'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">setStatus</span><span class="p">(</span><span class="s1">'Disconnected – retrying…'</span><span class="p">,</span><span class="w"> </span><span class="s1">'offline'</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">setTimeout</span><span class="p">(</span><span class="nx">connect</span><span class="p">,</span><span class="w"> </span><span class="mf">3000</span><span class="p">);</span><span class="w">              </span><span class="c1">// try again after 3 seconds</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">}</span>
+
+<span class="nx">joinForm</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'submit'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">event</span><span class="p">.</span><span class="nx">preventDefault</span><span class="p">();</span>
+<span class="w">  </span><span class="nx">myName</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#name'</span><span class="p">).</span><span class="nx">value</span><span class="p">.</span><span class="nx">trim</span><span class="p">();</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">myName</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">2</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">socket</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span><span class="w"> </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'join'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="nx">myName</span><span class="w"> </span><span class="p">}));</span>
+<span class="w">  </span><span class="nx">joinForm</span><span class="p">.</span><span class="nx">hidden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">chatForm</span><span class="p">.</span><span class="nx">hidden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">  </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#text'</span><span class="p">).</span><span class="nx">focus</span><span class="p">();</span>
+<span class="p">});</span>
+
+<span class="nx">chatForm</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'submit'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">event</span><span class="p">.</span><span class="nx">preventDefault</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">input</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#text'</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">input</span><span class="p">.</span><span class="nx">value</span><span class="p">.</span><span class="nx">trim</span><span class="p">();</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">text</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">''</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">socket</span><span class="p">.</span><span class="nx">readyState</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nx">WebSocket</span><span class="p">.</span><span class="nx">OPEN</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">socket</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span><span class="w"> </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'chat'</span><span class="p">,</span><span class="w"> </span><span class="nx">text</span><span class="w"> </span><span class="p">}));</span>
+<span class="w">  </span><span class="nx">input</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">''</span><span class="p">;</span>
+<span class="p">});</span>
+
+<span class="kd">let</span><span class="w"> </span><span class="nx">lastTyping</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span>
+<span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#text'</span><span class="p">).</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'input'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">lastTyping</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">1000</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">socket</span><span class="p">.</span><span class="nx">readyState</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">WebSocket</span><span class="p">.</span><span class="nx">OPEN</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">socket</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span><span class="w"> </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'typing'</span><span class="w"> </span><span class="p">}));</span>
+<span class="w">    </span><span class="nx">lastTyping</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">});</span>
+
+<span class="nx">connect</span><span class="p">();</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">public/style.css</span><span class="code-actions"><a class="btn-sm" href="../code/websocket-chat/public/style.css" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c">/* File: public/style.css */</span>
+
+<span class="c">/* The hidden attribute must always win over display: flex/grid set below */</span>
+<span class="o">[</span><span class="nt">hidden</span><span class="o">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="w"> </span><span class="cp">!important</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">body</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-family</span><span class="p">:</span><span class="w"> </span><span class="n">system-ui</span><span class="p">,</span><span class="w"> </span><span class="s2">"Segoe UI"</span><span class="p">,</span><span class="w"> </span><span class="n">Roboto</span><span class="p">,</span><span class="w"> </span><span class="n">Arial</span><span class="p">,</span><span class="w"> </span><span class="kc">sans-serif</span><span class="p">;</span>
+<span class="w">  </span><span class="k">line-height</span><span class="p">:</span><span class="w"> </span><span class="mf">1.5</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#1f2933</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#f4f6f9</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">header</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">flex-wrap</span><span class="p">:</span><span class="w"> </span><span class="kc">wrap</span><span class="p">;</span>
+<span class="w">  </span><span class="k">justify-content</span><span class="p">:</span><span class="w"> </span><span class="kc">space-between</span><span class="p">;</span>
+<span class="w">  </span><span class="k">align-items</span><span class="p">:</span><span class="w"> </span><span class="kc">center</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#1a4d8f</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">header</span><span class="w"> </span><span class="nt">h1</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mf">1.15</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">status</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.1</span><span class="kt">rem</span><span class="w"> </span><span class="mf">0.6</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#fefcbf</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#744210</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mf">0.85</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">700</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">status</span><span class="p">.</span><span class="nc">online</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#c6f6d5</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#22543d</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">status</span><span class="p">.</span><span class="nc">offline</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#fed7d7</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#822727</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">layout</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="k">grid</span><span class="p">;</span>
+<span class="w">  </span><span class="k">grid-template-columns</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="n">fr</span><span class="p">;</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">max-width</span><span class="p">:</span><span class="w"> </span><span class="mi">900</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="kc">auto</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">@</span><span class="k">media</span><span class="w"> </span><span class="o">(</span><span class="nt">min-width</span><span class="o">:</span><span class="w"> </span><span class="nt">700px</span><span class="o">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="p">.</span><span class="nc">layout</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">grid-template-columns</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="n">fr</span><span class="w"> </span><span class="mi">200</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">chat</span><span class="o">,</span>
+<span class="p">.</span><span class="nc">users</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="w">  </span><span class="k">box-shadow</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">1</span><span class="kt">px</span><span class="w"> </span><span class="mi">3</span><span class="kt">px</span><span class="w"> </span><span class="nb">rgba</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.12</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="p">#</span><span class="nn">messages</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">height</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="kt">vh</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">overflow-y</span><span class="p">:</span><span class="w"> </span><span class="kc">auto</span><span class="p">;</span>
+<span class="w">  </span><span class="k">list-style</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">#</span><span class="nn">messages</span><span class="w"> </span><span class="nt">li</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin-bottom</span><span class="p">:</span><span class="w"> </span><span class="mf">0.4</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.4</span><span class="kt">rem</span><span class="w"> </span><span class="mf">0.6</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#f0f4f8</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">#</span><span class="nn">messages</span><span class="w"> </span><span class="nt">li</span><span class="p">.</span><span class="nc">mine</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#dbeafe</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">#</span><span class="nn">messages</span><span class="w"> </span><span class="nt">li</span><span class="p">.</span><span class="nc">system</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#52606d</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-style</span><span class="p">:</span><span class="w"> </span><span class="kc">italic</span><span class="p">;</span>
+<span class="w">  </span><span class="k">text-align</span><span class="p">:</span><span class="w"> </span><span class="kc">center</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">#</span><span class="nn">messages</span><span class="w"> </span><span class="nt">li</span><span class="p">.</span><span class="nc">error</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#fed7d7</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">meta</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mf">0.75</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#52606d</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">typing</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">min-height</span><span class="p">:</span><span class="w"> </span><span class="mf">1.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mf">0.25</span><span class="kt">rem</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mf">0.85</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#52606d</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">bar</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">flex-wrap</span><span class="p">:</span><span class="w"> </span><span class="kc">wrap</span><span class="p">;</span>
+<span class="w">  </span><span class="k">align-items</span><span class="p">:</span><span class="w"> </span><span class="kc">center</span><span class="p">;</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">bar</span><span class="w"> </span><span class="nt">input</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">flex</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">  </span><span class="k">min-width</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font</span><span class="p">:</span><span class="w"> </span><span class="kc">inherit</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">button</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.375</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#1a4d8f</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font</span><span class="p">:</span><span class="w"> </span><span class="kc">inherit</span><span class="p">;</span>
+<span class="w">  </span><span class="k">cursor</span><span class="p">:</span><span class="w"> </span><span class="kc">pointer</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">users</span><span class="w"> </span><span class="nt">h2</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin-top</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">visually-hidden</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">position</span><span class="p">:</span><span class="w"> </span><span class="kc">absolute</span><span class="p">;</span>
+<span class="w">  </span><span class="k">width</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">  </span><span class="k">height</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">  </span><span class="k">overflow</span><span class="p">:</span><span class="w"> </span><span class="kc">hidden</span><span class="p">;</span>
+<span class="w">  </span><span class="k">clip</span><span class="p">:</span><span class="w"> </span><span class="nb">rect</span><span class="p">(</span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">  </span><span class="k">white-space</span><span class="p">:</span><span class="w"> </span><span class="kc">nowrap</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="explanation-of-the-source-code">Explanation of the Source Code</h2>
+<p><strong>One port for two protocols.</strong> <code>http.createServer(app)</code> creates the HTTP server that Express uses. When a browser asks to <em>upgrade</em> a request to <code>/chat</code>, <code>ws</code> takes over that connection; all other requests go to Express. Starting with <code>server.listen()</code> is essential – <code>app.listen()</code> would create a <em>second</em> HTTP server that knows nothing about the WebSocket server.</p>
+<p><strong>Per-connection state.</strong> Properties such as <code>socket.userName</code> and <code>socket.isAlive</code> are stored directly on the socket object, so each connection remembers its own user without a separate table.</p>
+<p><strong>Safe parsing.</strong> <code>JSON.parse</code> throws on invalid text; the <code>try/catch</code> turns that into an <code>error</code> message for that client only, so one bad message cannot crash the server for everybody.</p>
+<p><strong>Validation.</strong> <code>String(data.name ?? '').trim().slice(0, 30)</code> guarantees a string of at most 30 characters even if the client sends a number, <code>null</code> or a very long text. Chat texts longer than 300 characters are refused, and <code>maxPayload: 4096</code> makes <code>ws</code> close any connection that sends a frame larger than 4 KB.</p>
+<p><strong>Broadcasting.</strong> <code>wss.clients</code> contains every connected socket. Checking <code>readyState === WebSocket.OPEN</code> skips sockets that are closing. For <code>typing</code>, the sender is skipped (<code>client !== socket</code>).</p>
+<p><strong>Heartbeat.</strong> A laptop that loses Wi-Fi may not close its connection properly; the server would keep it in the online list for ever. Every 30 s the server marks each socket <code>isAlive = false</code> and sends a <code>ping</code>; the browser answers <code>pong</code> automatically, which sets <code>isAlive = true</code>. A socket still <code>false</code> at the next round is terminated, firing <code>close</code> and updating the list.</p>
+<p><strong>Browser client.</strong> <code>location.protocol === 'https:' ? 'wss' : 'ws'</code> picks the right scheme, so the same file works locally and behind HTTPS. On <code>close</code>, <code>setTimeout(connect, 3000)</code> creates a new socket; on <code>open</code>, the client sends <code>join</code> again with the remembered name, so the user returns without retyping. <code>addMessage()</code> builds elements with <code>createTextNode()</code>/<code>textContent</code> – which is why <code>&lt;b&gt;bold?&lt;/b&gt;</code> appears as typed in the output below. The <code>typing</code> message is sent at most once per second, so fast typists do not flood the server.</p>
+<h2 id="steps-to-execute-the-program">Steps to Execute the Program</h2>
+<ol>
+<li>Start the server:</li>
+</ol>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm install
+npm start
+</code></pre></div>
+<p>The terminal shows <code>Chat server running at http://localhost:3000</code>.</p>
+<ol start="2">
+<li>Open <code>http://localhost:3000</code> in one window and again in a second window (for example a <em>New InPrivate/Incognito window</em>). Join as <em>Aman</em> in the first and <em>Simran</em> in the second.</li>
+<li>Send messages from both windows; they appear instantly in both. Type slowly in one window to see <em>… is typing</em> in the other.</li>
+<li>Close one window: the other shows <em>… left the chat</em> and the online count drops.</li>
+<li>Stop the server with <kbd>Ctrl</kbd>+<kbd>C</kbd>: the badge changes to <em>Disconnected – retrying…</em>. Start it again: the badge returns to <em>Connected</em> and the user is re-joined.</li>
+<li><strong>See the frames:</strong> DevTools &gt; <strong>Network</strong> &gt; filter <strong>WS</strong> &gt; click <code>chat</code> &gt; <strong>Messages</strong> tab lists every JSON message sent and received.</li>
+<li><strong>Another device:</strong> a phone on the same Wi-Fi can join at <code>http://&lt;your-PC's-IP-address&gt;:3000</code> (find the address with <code>ipconfig</code>; Windows Firewall must allow Node.js on private networks).</li>
+</ol>
+<h2 id="output">Output</h2>
+<p>Two WebSocket clients were connected to the running server by a test script; the messages each client received are shown (the <code>time</code> field is omitted, and the notes after ← were added for explanation):</p>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Messages received by the two clients</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>Aman   received: {"type":"error","text":"Join the chat first"}           ← Aman tried to chat before joining
+Aman   received: {"type":"system","text":"Aman joined the chat"}
+Aman   received: {"type":"users","users":["Aman"]}
+Aman   received: {"type":"system","text":"Simran joined the chat"}
+Aman   received: {"type":"users","users":["Aman","Simran"]}
+Simran received: {"type":"system","text":"Simran joined the chat"}
+Simran received: {"type":"users","users":["Aman","Simran"]}
+Aman   received: {"type":"chat","from":"Aman","text":"Is the practical in Lab 3 today?"}
+Simran received: {"type":"chat","from":"Aman","text":"Is the practical in Lab 3 today?"}
+Aman   received: {"type":"typing","from":"Simran"}                       ← not sent back to Simran
+Aman   received: {"type":"chat","from":"Simran","text":"Yes, at 11:30."}
+Simran received: {"type":"chat","from":"Simran","text":"Yes, at 11:30."}
+Simran received: {"type":"error","text":"Message must be 1 to 300 characters"}   ← 301 characters sent
+Simran received: {"type":"error","text":"Message must be JSON"}                  ← "not json" sent
+Aman   received: {"type":"system","text":"Simran left the chat"}
+Aman   received: {"type":"users","users":["Aman"]}
+</code></pre></div></div>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Server terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>Chat server running at http://localhost:3000
+New connection from 127.0.0.1
+Aman joined
+New connection from 127.0.0.1
+Simran joined
+Simran left
+Aman left
+</code></pre></div></div>
+<p>On Windows the address may be shown as <code>::1</code> (the IPv6 form of localhost).</p>
+<figure class="fig" id="fig-prc-15-001"><a href="../assets/images/practicals/prc-15-001.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-15-001.png" alt="Chat Window of Aman" loading="lazy"></a><figcaption><strong>Figure PRC-15-001:</strong> Chat Window of Aman <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig" id="fig-prc-15-002"><a href="../assets/images/practicals/prc-15-002.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-15-002.png" alt="Chat Window of Simran (Same Conversation)" loading="lazy"></a><figcaption><strong>Figure PRC-15-002:</strong> Chat Window of Simran (Same Conversation) <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-15-003"><div class="ph" role="img" aria-label="Screenshot placeholder: WebSocket Frames in the DevTools Network Panel"><span class="ph-id">PRC-15-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Chrome DevTools Network panel with the WS filter, the chat connection selected (status 101 Switching Protocols), and the Messages tab listing sent (green arrow) and received (red arrow) JSON frames such as {&quot;type&quot;:&quot;join&quot;,&quot;name&quot;:&quot;Aman&quot;} and {&quot;type&quot;:&quot;chat&quot;,…}.</span></div><figcaption><strong>Figure PRC-15-003:</strong> WebSocket Frames in the DevTools Network Panel</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-15-004"><div class="ph" role="img" aria-label="Screenshot placeholder: Automatic Reconnection After the Server Restarts"><span class="ph-id">PRC-15-004</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The chat page showing the red badge Disconnected – retrying… after the server was stopped with Ctrl+C, beside the VS Code terminal where the server is being started again.</span></div><figcaption><strong>Figure PRC-15-004:</strong> Automatic Reconnection After the Server Restarts</figcaption></figure>
+<h2 id="testing-and-verification">Testing and Verification</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Send before joining (from DevTools: <code>socket.send('{"type":"chat","text":"hi"}')</code>)</td>
+<td>Error <em>Join the chat first</em></td>
+</tr>
+<tr>
+<td>Join with a one-letter name</td>
+<td>Error <em>Name must have at least 2 characters</em> (the page also requires it)</td>
+</tr>
+<tr>
+<td>Message in one window</td>
+<td>Appears in all windows immediately</td>
+</tr>
+<tr>
+<td>301-character message (sent from DevTools)</td>
+<td>Error <em>Message must be 1 to 300 characters</em></td>
+</tr>
+<tr>
+<td>Message <code>&lt;img src=x onerror=alert(1)&gt;</code></td>
+<td>Shown as text; no alert</td>
+</tr>
+<tr>
+<td>Close a window</td>
+<td>Others see <em>… left the chat</em>; online count decreases</td>
+</tr>
+<tr>
+<td>Restart the server</td>
+<td>Clients show <em>Disconnected – retrying…</em>, then <em>Connected</em> and re-join</td>
+</tr>
+<tr>
+<td>DevTools &gt; Network &gt; WS</td>
+<td>Status 101 and the JSON frames listed</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-errors-and-troubleshooting">Common Errors and Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Badge stays <em>Connecting…</em>; Console: <em>WebSocket connection to 'ws://localhost:3000/chat' failed</em></td>
+<td>Server not running, or <code>path</code> differs between server and client</td>
+<td>Start the server; both must use <code>/chat</code>.</td>
+</tr>
+<tr>
+<td>Page loads but WebSocket fails with 404</td>
+<td><code>app.listen()</code> used instead of <code>server.listen()</code></td>
+<td>Listen with the shared <code>server</code>.</td>
+</tr>
+<tr>
+<td><em>Cannot find package 'ws'</em></td>
+<td>Not installed</td>
+<td><code>npm install ws</code>.</td>
+</tr>
+<tr>
+<td>Messages appear twice</td>
+<td>Two listeners registered, or <code>connect()</code> called twice</td>
+<td>Call <code>connect()</code> once; register listeners inside it only.</td>
+</tr>
+<tr>
+<td>Phone cannot connect</td>
+<td>Using <code>localhost</code> on the phone, or firewall blocks port 3000</td>
+<td>Use the PC's IP address; allow Node.js on private networks.</td>
+</tr>
+<tr>
+<td>On an <code>https</code> page: <em>Mixed Content … ws://</em></td>
+<td>Insecure WebSocket from a secure page</td>
+<td>Use <code>wss://</code> (the code chooses automatically).</td>
+</tr>
+<tr>
+<td>A user who lost Wi-Fi stays "online"</td>
+<td>No heartbeat</td>
+<td>Keep the ping/pong heartbeat (removed after at most about 60 s).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<p>A real-time chat application was created with WebSockets in Node.js. The <code>ws</code> server shared a port with Express, broadcast chat, join/leave and online-list messages instantly to all clients, validated every message, and removed dead connections with a heartbeat. The browser client used the <code>WebSocket</code> API, displayed messages safely and reconnected automatically. A two-client test confirmed the expected messages, including all error cases.</p>
+<h2 id="viva-voce-questions-with-answers">Viva-Voce Questions with Answers</h2>
+<details class="qa"><summary>1. What is a WebSocket?</summary><div class="qa-body"><p>A protocol that provides a persistent, full-duplex communication channel between a client and a server over a single TCP connection, so that both can send messages at any time.</p></div></details>
+<details class="qa"><summary>2. How is a WebSocket connection established?</summary><div class="qa-body"><p>The client sends an HTTP request with <code>Upgrade: websocket</code>, <code>Connection: Upgrade</code> and a <code>Sec-WebSocket-Key</code>; the server replies <code>101 Switching Protocols</code> with <code>Sec-WebSocket-Accept</code>, after which the connection carries WebSocket frames instead of HTTP.</p></div></details>
+<details class="qa"><summary>3. How do WebSockets differ from HTTP polling?</summary><div class="qa-body"><p>Polling makes repeated requests and receives news only at the next poll; WebSockets keep one connection open and push messages immediately in both directions with little overhead.</p></div></details>
+<details class="qa"><summary>4. Difference between ws:// and wss://?</summary><div class="qa-body"><p><code>ws://</code> is unencrypted; <code>wss://</code> runs over TLS like HTTPS and must be used from secure pages.</p></div></details>
+<details class="qa"><summary>5. How does the server send a message to all users?</summary><div class="qa-body"><p>By looping over <code>wss.clients</code> and calling <code>send()</code> on every socket whose <code>readyState</code> is <code>OPEN</code>.</p></div></details>
+<details class="qa"><summary>6. Why is a heartbeat (ping/pong) needed?</summary><div class="qa-body"><p>A connection can die without a proper close (for example when a laptop loses its network). Periodic pings detect clients that no longer answer so that the server can terminate them and free resources.</p></div></details>
+<details class="qa"><summary>7. Why are messages displayed with textContent?</summary><div class="qa-body"><p><code>textContent</code> inserts text, not HTML, so markup or scripts in a message are shown literally and cannot execute – preventing cross-site scripting.</p></div></details>
+<details class="qa"><summary>8. Why does the application use a &quot;type&quot; field in its messages?</summary><div class="qa-body"><p>WebSocket transmits raw text; the type field defines a protocol so that the receiver knows how to interpret each message (join, chat, typing, users, error).</p></div></details>
+<details class="qa"><summary>9. Name the events of the browser WebSocket object.</summary><div class="qa-body"><p><code>open</code>, <code>message</code>, <code>error</code> and <code>close</code>.</p></div></details>
+<details class="qa"><summary>10. When would you choose SSE instead of WebSockets?</summary><div class="qa-body"><p>When data flows only from server to client, such as notifications or live scores: SSE uses plain HTTP, reconnects automatically and is simpler. WebSockets are needed when the client also sends frequent messages, as in chat or games.</p></div></details>
+<h2 id="additional-practice-tasks">Additional Practice Tasks</h2>
+<ol>
+<li>Add chat rooms (for example <em>BCA-6</em> and <em>B.Sc.-4</em>): users choose a room and messages are broadcast only within it.</li>
+<li>Keep the last 20 messages on the server and send them to each user who joins.</li>
+<li>Add private messages with the syntax <code>/to Simran Hello</code>.</li>
+<li>Require a JWT from Practical 14 in the connection URL (<code>ws://…/chat?token=…</code>) and reject connections without a valid token.</li>
+</ol>
+<h2 id="downloadable-source-code">Downloadable Source Code</h2>
+<p>Download <code>websocket-chat.zip</code> with the button at the top of the page, then run <code>npm install</code> and <code>npm start</code>.</p>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="jwt-login.html"><span>Previous</span>Practical 14</a><a class="next" href="sse-notifications.html"><span>Next</span>Practical 16</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Companion website to the textbook <em>Advanced Web Development</em> by Dr. Puneet Kumar.</p>
+  <p><a href="../index.html">Home</a> · <a href="../installations/index.html">Installation guides</a> · <a href="../practicals/index.html">Laboratory exercises</a> · <a href="#content">Back to top</a></p>
+</footer>
+<script src="../assets/js/site.js?v=3" defer></script>
+</body>
+</html>

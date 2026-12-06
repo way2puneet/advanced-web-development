@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scholarship Application – Student Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="wrapper">
+    <h1>Scholarship Application</h1>
+
+    <!-- Component 1: progress indicator (listens for field:validated) -->
+    <p id="progress" aria-live="polite">0 of 4 fields completed</p>
+
+    <!-- Component 2: error summary (listens for form:invalid) -->
+    <div id="error-summary" role="alert" hidden>
+      <h2>Please correct the following:</h2>
+      <ul id="error-list"></ul>
+    </div>
+
+    <!-- novalidate switches off the browser's own pop-up messages,
+         so that our JavaScript can show its own messages instead -->
+    <form id="scholarship-form" novalidate>
+      <div class="field">
+        <label for="rollNo">Roll number (required)</label>
+        <input id="rollNo" name="rollNo" aria-describedby="rollNo-hint rollNo-error">
+        <p id="rollNo-hint" class="hint">Example: BCA2301</p>
+        <p id="rollNo-error" class="error"></p>
+      </div>
+
+      <div class="field">
+        <label for="fullName">Full name (required)</label>
+        <input id="fullName" name="fullName" autocomplete="name"
+               aria-describedby="fullName-error">
+        <p id="fullName-error" class="error"></p>
+      </div>
+
+      <div class="field">
+        <label for="email">E-mail address (required)</label>
+        <input id="email" name="email" type="email" autocomplete="email"
+               aria-describedby="email-error">
+        <p id="email-error" class="error"></p>
+      </div>
+
+      <div class="field">
+        <label for="income">Annual family income in &#8377; (required)</label>
+        <input id="income" name="income" inputmode="numeric"
+               aria-describedby="income-hint income-error">
+        <p id="income-hint" class="hint">Must be less than &#8377;2,50,000 for this scholarship</p>
+        <p id="income-error" class="error"></p>
+      </div>
+
+      <button type="submit">Submit Application</button>
+    </form>
+
+    <!-- Component 3: activity log (listens for every custom event) -->
+    <section class="log" aria-labelledby="log-heading">
+      <h2 id="log-heading">Event Log</h2>
+      <ol id="event-log"></ol>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

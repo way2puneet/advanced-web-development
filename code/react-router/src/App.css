@@ -1,0 +1,91 @@
+/* File: src/App.css */
+
+/* The hidden attribute must always win over display: flex/grid set below */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.5;
+  color: #1f2933;
+  background: #f4f6f9;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: #1a4d8f;
+}
+
+.logo {
+  margin: 0;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.nav-link {
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.375rem;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.nav-link.active {
+  background: #ffffff;
+  color: #1a4d8f;
+  font-weight: 700;
+}
+
+.content {
+  max-width: 720px;
+  min-height: 60vh;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.list li {
+  padding: 0.25rem 0;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+}
+
+.details dt {
+  font-weight: 700;
+}
+
+.details dd {
+  margin: 0;
+}
+
+input,
+select,
+button {
+  padding: 0.4rem 0.6rem;
+  font: inherit;
+}
+
+.error {
+  color: #b00020;
+}
+
+.footer {
+  padding: 1rem;
+  text-align: center;
+  background: #e4e7eb;
+}

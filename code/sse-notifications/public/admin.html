@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Publish a Notice – Student Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header"><h1>Publish a Notice</h1></header>
+  <main>
+    <form id="notice-form" class="panel">
+      <label for="title">Notice text (3 to 120 characters)</label>
+      <input id="title" required minlength="3" maxlength="120">
+      <label for="category">Category</label>
+      <select id="category">
+        <option value="general">General</option>
+        <option value="exam">Examination</option>
+        <option value="fee">Fee</option>
+        <option value="urgent">Urgent</option>
+      </select>
+      <button type="submit">Publish</button>
+    </form>
+    <p id="result" role="status"></p>
+    <p><a href="index.html">Open the student page</a></p>
+  </main>
+  <script>
+    // File: public/admin.html (inline script)
+    const form = document.querySelector('#notice-form');
+    const result = document.querySelector('#result');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const response = await fetch('/api/v1/notices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: document.querySelector('#title').value,
+          category: document.querySelector('#category').value
+        })
+      });
+      const data = await response.json();
+      result.textContent = response.ok
+        ? `Notice ${data.id} published to ${data.deliveredTo} open page(s).`
+        : `Error ${response.status}: ${data.error}`;
+      if (response.ok) form.reset();
+    });
+  </script>
+</body>
+</html>

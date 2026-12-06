@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Query Optimisation and Indexing in MongoDB – Advanced Web Development Companion</title>
+<meta name="description" content="Optimize API response times with query optimization and indexing in MongoDB.">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AWD</span><span>Practical Companion</span></a>
+  <nav aria-label="Main" class="topnav">
+    <a href="../installations/index.html">Installations</a>
+    <a href="../practicals/index.html">Practicals</a>
+    <a href="../index.html#search" class="search-link">Search</a>
+  </nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 18</span></nav>
+<div class="layout">
+  <main id="content" tabindex="-1">
+    <p class="kicker">Practical 18 · 17 of 18 prescribed exercises</p><h1>Query Optimisation and Indexing in MongoDB</h1>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <div class="statement"><p class="label">Prescribed exercise</p><p>Optimize API response times with query optimization and indexing in MongoDB.</p><p class="book-ref"><strong>In the book:</strong> Based on Program 6.14 (Chapter 6)</p><div class="actions"><a class="btn" href="../downloads/mongodb-indexing.zip" download>Download source code (ZIP, 7 KB)</a><span class="chip">Runs on your computer (needs Node.js)</span></div></div><h2 id="aim">Aim</h2>
+<p>To optimise the response time of a student-search API backed by <strong>MongoDB</strong> by analysing its queries with <code>explain('executionStats')</code> and applying <strong>indexes</strong> – a single-field index, a compound index designed with the Equality–Sort–Range rule, a unique index and a covered query – together with query optimisations such as projection and limits, and to measure the API before and after.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<ol>
+<li>Explain what an index is and why a collection scan is slow on large collections.</li>
+<li>Read the output of <code>explain('executionStats')</code>: winning plan, <code>COLLSCAN</code>, <code>IXSCAN</code>, <code>FETCH</code>, <code>SORT</code>, keys and documents examined, execution time.</li>
+<li>Create single-field, compound and unique indexes with <code>createIndex()</code>, list them and drop them.</li>
+<li>Order the fields of a compound index by the ESR (Equality, Sort, Range) guideline.</li>
+<li>Write covered queries with projections, and limit result sizes.</li>
+<li>Measure API response times objectively before and after optimisation.</li>
+</ol>
+<h2 id="software-and-tools-required">Software and Tools Required</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js 26 LTS with npm</td>
+<td>Scripts, API and benchmark</td>
+<td><a href="../installations/nodejs.html">Install</a></td>
+</tr>
+<tr>
+<td>MongoDB Community Server</td>
+<td>The database</td>
+<td><a href="../installations/mongodb.html">Install</a></td>
+</tr>
+<tr>
+<td>MongoDB Compass</td>
+<td>Visual explain plans and the Indexes tab</td>
+<td><a href="../installations/mongodb.html">Install</a> (installed with MongoDB, Step 7)</td>
+</tr>
+<tr>
+<td>VS Code</td>
+<td>Editing</td>
+<td><a href="../installations/vscode.html">Install</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Practical 13 (MongoDB driver, queries).</li>
+<li>Sections 6.5–6.6 of the book (MongoDB; Program 6.14 creates the unique <code>rollNo</code> index) and Chapter 7 (web performance).</li>
+</ul>
+<h2 id="conceptual-background">Conceptual Background</h2>
+<p>Without an index, MongoDB answers <code>find({ city: 'Ludhiana' })</code> with a <strong>collection scan (<code>COLLSCAN</code>)</strong>: it reads <em>every</em> document and checks the condition. With 200 documents this is instant; with 200,000 or 2 million it becomes the slowest part of every API request.</p>
+<p>An <strong>index</strong> is a separate, sorted data structure (a B-tree) that stores the values of one or more fields together with pointers to the documents – like the index at the back of a textbook. With an index, MongoDB performs an <strong>index scan (<code>IXSCAN</code>)</strong>: it jumps directly to the matching keys and then <strong>fetches</strong> (<code>FETCH</code>) only those documents. Indexes speed up reads but take disk space and memory and must be updated on every insert and update, so only indexes that serve real queries should be created.</p>
+<p><strong><code>explain('executionStats')</code></strong> shows how MongoDB executed a query:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+<th>Good value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>winningPlan</code> stages</td>
+<td>The steps chosen by the query planner, e.g. <code>COLLSCAN</code>, <code>IXSCAN</code>, <code>FETCH</code>, <code>SORT</code>, <code>LIMIT</code>, <code>PROJECTION_COVERED</code></td>
+<td><code>IXSCAN</code> instead of <code>COLLSCAN</code>; no in-memory <code>SORT</code></td>
+</tr>
+<tr>
+<td><code>nReturned</code></td>
+<td>Documents returned</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>totalKeysExamined</code></td>
+<td>Index entries read</td>
+<td>Close to <code>nReturned</code></td>
+</tr>
+<tr>
+<td><code>totalDocsExamined</code></td>
+<td>Documents read</td>
+<td>Close to <code>nReturned</code>, or 0 for a covered query</td>
+</tr>
+<tr>
+<td><code>executionTimeMillis</code></td>
+<td>Time spent by the server</td>
+<td>Small</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Compound indexes and the ESR rule.</strong> A compound index such as <code>{ course: 1, city: 1, marks: -1 }</code> sorts entries by course, then city within each course, then marks within each city. For a query with equality conditions, a sort and a range, MongoDB recommends the field order <strong>E</strong>quality → <strong>S</strong>ort → <strong>R</strong>ange: fields compared with exact values first (<code>course</code>, <code>city</code>), then the sort field, then range conditions (<code>$gt</code>, <code>$gte</code>, …). Here the sort field and the range field are the same (<code>marks</code>), so <code>{ course, city, marks }</code> serves the filter, the sort <em>and</em> the limit: MongoDB walks the matching part of the index in mark order and stops after 20 entries.</p>
+<p><strong>Covered query.</strong> If the projection asks only for fields that are in the index (and excludes <code>_id</code>), MongoDB can answer from the index alone without reading any document – <code>totalDocsExamined: 0</code>.</p>
+<p><strong>Other query optimisations.</strong> Return only the needed fields (projection), never return unlimited results (<code>limit</code>, with an upper bound such as 100), filter on the server rather than in JavaScript, and avoid patterns that cannot use indexes efficiently, such as regular expressions not anchored at the start (<code>/ana/</code>).</p>
+<h2 id="problem-statement">Problem Statement</h2>
+<p>Fill a collection <code>indexLab.students</code> with 200,000 generated student documents (roll number, name, course, city, semester, marks, fee status, admission date). For the search <em>BCA students of Ludhiana with at least 80 marks, highest marks first, top 20</em>, compare the execution statistics with no index, a single-field index on <code>city</code>, a compound ESR index, and the compound index with a covered projection. Build a search API (<code>/api/v1/students/search</code>) and a roll-number lookup (<code>/api/v1/students/:rollNo</code>) that use projections and bounded limits, and measure their average response times over 50 requests before and after creating the indexes.</p>
+<h2 id="project-folder-structure">Project Folder Structure</h2>
+<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-18-mongodb-indexing/
+├── package.json        npm scripts for every step
+├── .env.example        MONGODB_URI, MONGODB_DB=indexLab, PORT (copy to .env)
+├── .gitignore
+├── db.js               shared connection
+├── seed.js             inserts 200,000 documents (same data on every run)
+├── explain.js          compares four query plans with explain('executionStats')
+├── indexes.js          creates or drops the API's indexes
+├── server.js           search API with projection and limit
+└── benchmark.js        50 timed requests per endpoint
+</code></pre></div>
+<h2 id="project-setup">Project Setup</h2>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">md</span> C:\awd\practical-18-mongodb-indexing
+<span class="k">cd</span> C:\awd\practical-18-mongodb-indexing
+npm init -y
+npm install mongodb express
+code .
+<span class="k">copy</span> .env.example .env
+</code></pre></div>
+<p>Make sure the MongoDB service is running. The test data needs about 60 MB of disk space; to remove it afterwards, drop the <code>indexLab</code> database in Compass or with <code>mongosh</code> (<code>use indexLab</code> then <code>db.dropDatabase()</code>).</p>
+<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version range</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mongodb</code></td>
+<td>^7.10</td>
+<td>MongoDB driver (<code>createIndex</code>, <code>explain</code>)</td>
+</tr>
+<tr>
+<td><code>express</code></td>
+<td>^5.3</td>
+<td>Search API</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
+<ol>
+<li><strong>Shared connection</strong> (<code>db.js</code>) exporting <code>students</code> and <code>closeDb()</code>.</li>
+<li><strong>Test data</strong> (<code>seed.js</code>): drop the collection, then insert 200,000 documents in batches of 10,000 with <code>insertMany(batch, { ordered: false })</code>. A small seeded random-number generator makes the data identical on every computer, so your counts match this page.</li>
+<li><strong>Explain script</strong> (<code>explain.js</code>): define the filter, sort and limit; write <code>run(label, projection)</code> that calls <code>.explain('executionStats')</code> and prints the stages, returned, keys examined, documents examined and time; run it after dropping all indexes, after creating <code>{ city: 1 }</code>, after creating <code>{ course: 1, city: 1, marks: -1 }</code>, and with a covered projection.</li>
+<li><strong>Index script</strong> (<code>indexes.js</code>): <code>create</code> makes the unique <code>rollNo</code> index and the compound index; <code>drop</code> calls <code>dropIndexes()</code>.</li>
+<li><strong>API</strong> (<code>server.js</code>): validate the parameters, cap <code>limit</code> at 100, query with projection, sort and limit, and report the database time in a header and in the body.</li>
+<li><strong>Benchmark</strong> (<code>benchmark.js</code>): one warm-up request, then 50 timed requests per endpoint; print average, fastest and slowest times.</li>
+</ol>
+<h2 id="complete-source-code">Complete Source Code</h2>
+<div class="code code"><div class="code-head"><span class="code-name">package.json</span><span class="code-actions"><a class="btn-sm" href="../code/mongodb-indexing/package.json" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"mongodb-indexing"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0.0"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Optimising API response times with query optimisation and indexing in MongoDB"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"module"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"scripts"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"seed"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --env-file=.env seed.js"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"explain"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --env-file=.env explain.js"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"indexes:create"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --env-file=.env indexes.js create"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"indexes:drop"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --env-file=.env indexes.js drop"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"start"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --env-file=.env server.js"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"benchmark"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node benchmark.js"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"dependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"express"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^5.3.0"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"mongodb"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^7.10.0"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">.env.example</span><span class="code-actions"><a class="btn-sm" href="../code/mongodb-indexing/.env.example" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1"># File: .env.example  (copy to .env)</span>
+<span class="nv">MONGODB_URI</span><span class="o">=</span>mongodb://127.0.0.1:27017
+<span class="nv">MONGODB_DB</span><span class="o">=</span>indexLab
+<span class="nv">PORT</span><span class="o">=</span><span class="m">3000</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">db.js</span><span class="code-actions"><a class="btn-sm" href="../code/mongodb-indexing/db.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: db.js</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">MongoClient</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'mongodb'</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">MongoClient</span><span class="p">(</span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">MONGODB_URI</span><span class="p">);</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">connect</span><span class="p">();</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">db</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">db</span><span class="p">(</span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">MONGODB_DB</span><span class="p">);</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">students</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">db</span><span class="p">.</span><span class="nx">collection</span><span class="p">(</span><span class="s1">'students'</span><span class="p">);</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">closeDb</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">client</span><span class="p">.</span><span class="nx">close</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">seed.js</span><span class="code-actions"><a class="btn-sm" href="../code/mongodb-indexing/seed.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: seed.js</span>
+<span class="c1">// Fills the students collection with 200,000 documents, so that the</span>
+<span class="c1">// difference between a collection scan and an index scan can be measured.</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">students</span><span class="p">,</span><span class="w"> </span><span class="nx">closeDb</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./db.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">TOTAL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">200</span><span class="nx">_000</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">BATCH</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">10</span><span class="nx">_000</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">firstNames</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s1">'Aman'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Simran'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Harpreet'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Neha'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Rohit'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Priya'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Gurpreet'</span><span class="p">,</span>
+<span class="w">  </span><span class="s1">'Manpreet'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Ankit'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Kiran'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Jaspreet'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Rahul'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Pooja'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Arjun'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Navneet'</span><span class="p">];</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">lastNames</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s1">'Sharma'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Verma'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Mehra'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Nair'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Gill'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Bansal'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Sidhu'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Grewal'</span><span class="p">,</span>
+<span class="w">  </span><span class="s1">'Gupta'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Sandhu'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Arora'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Malhotra'</span><span class="p">];</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">courses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s1">'BCA'</span><span class="p">,</span><span class="w"> </span><span class="s1">'B.Sc.'</span><span class="p">,</span><span class="w"> </span><span class="s1">'B.Com'</span><span class="p">,</span><span class="w"> </span><span class="s1">'BBA'</span><span class="p">,</span><span class="w"> </span><span class="s1">'B.A.'</span><span class="p">];</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">cities</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s1">'Ludhiana'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Amritsar'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Jalandhar'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Patiala'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Bathinda'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Mohali'</span><span class="p">,</span>
+<span class="w">  </span><span class="s1">'Hoshiarpur'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Moga'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Pathankot'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Kapurthala'</span><span class="p">];</span>
+
+<span class="c1">// A small "seeded" random-number generator: every run creates the same data,</span>
+<span class="c1">// so your results can be compared with the ones on the website.</span>
+<span class="kd">let</span><span class="w"> </span><span class="nx">seed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">2027</span><span class="p">;</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">random</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">seed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">seed</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1103515245</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">12345</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mf">2147483648</span><span class="p">;</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">seed</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">2147483648</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">pick</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">list</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">list</span><span class="p">[</span><span class="nb">Math</span><span class="p">.</span><span class="nx">floor</span><span class="p">(</span><span class="nx">random</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">list</span><span class="p">.</span><span class="nx">length</span><span class="p">)];</span>
+
+<span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">drop</span><span class="p">().</span><span class="k">catch</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{});</span><span class="w">        </span><span class="c1">// start from an empty collection</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`Inserting </span><span class="si">${</span><span class="nx">TOTAL</span><span class="p">.</span><span class="nx">toLocaleString</span><span class="p">(</span><span class="s1">'en-IN'</span><span class="p">)</span><span class="si">}</span><span class="sb"> students...`</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">();</span>
+
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">let</span><span class="w"> </span><span class="nx">done</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span><span class="w"> </span><span class="nx">done</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">TOTAL</span><span class="p">;</span><span class="w"> </span><span class="nx">done</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">BATCH</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">batch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[];</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">let</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">done</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">done</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">BATCH</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">course</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">pick</span><span class="p">(</span><span class="nx">courses</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">batch</span><span class="p">.</span><span class="nx">push</span><span class="p">({</span>
+<span class="w">      </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="sb">`S</span><span class="si">${</span><span class="nb">String</span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">).</span><span class="nx">padStart</span><span class="p">(</span><span class="mf">6</span><span class="p">,</span><span class="w"> </span><span class="s1">'0'</span><span class="p">)</span><span class="si">}</span><span class="sb">`</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">pick</span><span class="p">(</span><span class="nx">firstNames</span><span class="p">)</span><span class="si">}</span><span class="sb"> </span><span class="si">${</span><span class="nx">pick</span><span class="p">(</span><span class="nx">lastNames</span><span class="p">)</span><span class="si">}</span><span class="sb">`</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">course</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">city</span><span class="o">:</span><span class="w"> </span><span class="nx">pick</span><span class="p">(</span><span class="nx">cities</span><span class="p">),</span>
+<span class="w">      </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">floor</span><span class="p">(</span><span class="nx">random</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">6</span><span class="p">),</span>
+<span class="w">      </span><span class="nx">marks</span><span class="o">:</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">floor</span><span class="p">(</span><span class="nx">random</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">101</span><span class="p">),</span><span class="w">          </span><span class="c1">// 0 to 100</span>
+<span class="w">      </span><span class="nx">feePaid</span><span class="o">:</span><span class="w"> </span><span class="nx">random</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">0.8</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">admittedOn</span><span class="o">:</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">(</span><span class="nb">Date</span><span class="p">.</span><span class="nx">UTC</span><span class="p">(</span><span class="mf">2021</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">floor</span><span class="p">(</span><span class="nx">random</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">5</span><span class="p">),</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">floor</span><span class="p">(</span><span class="nx">random</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">12</span><span class="p">),</span><span class="w"> </span><span class="mf">1</span><span class="p">))</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">insertMany</span><span class="p">(</span><span class="nx">batch</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">ordered</span><span class="o">:</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">process</span><span class="p">.</span><span class="nx">stdout</span><span class="p">.</span><span class="nx">write</span><span class="p">(</span><span class="sb">`  </span><span class="si">${</span><span class="p">(</span><span class="nx">done</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">BATCH</span><span class="p">).</span><span class="nx">toLocaleString</span><span class="p">(</span><span class="s1">'en-IN'</span><span class="p">)</span><span class="si">}</span><span class="sb"> inserted\r`</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`\nDone in </span><span class="si">${</span><span class="p">((</span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">start</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1000</span><span class="p">).</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">1</span><span class="p">)</span><span class="si">}</span><span class="sb"> s.`</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Documents:'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">countDocuments</span><span class="p">()).</span><span class="nx">toLocaleString</span><span class="p">(</span><span class="s1">'en-IN'</span><span class="p">));</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">closeDb</span><span class="p">();</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">explain.js</span><span class="code-actions"><a class="btn-sm" href="../code/mongodb-indexing/explain.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: explain.js</span>
+<span class="c1">// Runs the same query four times with different indexes and prints what</span>
+<span class="c1">// MongoDB's query planner did, using explain('executionStats').</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">students</span><span class="p">,</span><span class="w"> </span><span class="nx">closeDb</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./db.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">filter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA'</span><span class="p">,</span><span class="w"> </span><span class="nx">city</span><span class="o">:</span><span class="w"> </span><span class="s1">'Ludhiana'</span><span class="p">,</span><span class="w"> </span><span class="nx">marks</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">$gte</span><span class="o">:</span><span class="w"> </span><span class="mf">80</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">};</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">sort</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">marks</span><span class="o">:</span><span class="w"> </span><span class="o">-</span><span class="mf">1</span><span class="w"> </span><span class="p">};</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">LIMIT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">20</span><span class="p">;</span>
+
+<span class="c1">// Finds the name of the main stage (COLLSCAN, IXSCAN, ...) in the winning plan</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">stages</span><span class="p">(</span><span class="nx">plan</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[];</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">let</span><span class="w"> </span><span class="nx">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">plan</span><span class="p">;</span><span class="w"> </span><span class="nx">p</span><span class="p">;</span><span class="w"> </span><span class="nx">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">p</span><span class="p">.</span><span class="nx">inputStage</span><span class="p">)</span><span class="w"> </span><span class="nx">names</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="nx">p</span><span class="p">.</span><span class="nx">stage</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">names</span><span class="p">.</span><span class="nx">reverse</span><span class="p">().</span><span class="nx">join</span><span class="p">(</span><span class="s1">' -&gt; '</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">run</span><span class="p">(</span><span class="nx">label</span><span class="p">,</span><span class="w"> </span><span class="nx">projection</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">cursor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">find</span><span class="p">(</span><span class="nx">filter</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">projection</span><span class="w"> </span><span class="p">}).</span><span class="nx">sort</span><span class="p">(</span><span class="nx">sort</span><span class="p">).</span><span class="nx">limit</span><span class="p">(</span><span class="nx">LIMIT</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">exp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">cursor</span><span class="p">.</span><span class="nx">explain</span><span class="p">(</span><span class="s1">'executionStats'</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">exp</span><span class="p">.</span><span class="nx">executionStats</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">step</span><span class="o">:</span><span class="w"> </span><span class="nx">label</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">plan</span><span class="o">:</span><span class="w"> </span><span class="nx">stages</span><span class="p">(</span><span class="nx">exp</span><span class="p">.</span><span class="nx">queryPlanner</span><span class="p">.</span><span class="nx">winningPlan</span><span class="p">.</span><span class="nx">queryPlan</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="nx">exp</span><span class="p">.</span><span class="nx">queryPlanner</span><span class="p">.</span><span class="nx">winningPlan</span><span class="p">),</span>
+<span class="w">    </span><span class="nx">returned</span><span class="o">:</span><span class="w"> </span><span class="nx">s</span><span class="p">.</span><span class="nx">nReturned</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">keysExamined</span><span class="o">:</span><span class="w"> </span><span class="nx">s</span><span class="p">.</span><span class="nx">totalKeysExamined</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">docsExamined</span><span class="o">:</span><span class="w"> </span><span class="nx">s</span><span class="p">.</span><span class="nx">totalDocsExamined</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">timeMs</span><span class="o">:</span><span class="w"> </span><span class="nx">s</span><span class="p">.</span><span class="nx">executionTimeMillis</span>
+<span class="w">  </span><span class="p">};</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`\n</span><span class="si">${</span><span class="nx">label</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`  Plan stages     : </span><span class="si">${</span><span class="nx">row</span><span class="p">.</span><span class="nx">plan</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`  Documents found : </span><span class="si">${</span><span class="nx">row</span><span class="p">.</span><span class="nx">returned</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`  Keys examined   : </span><span class="si">${</span><span class="nx">row</span><span class="p">.</span><span class="nx">keysExamined</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`  Docs examined   : </span><span class="si">${</span><span class="nx">row</span><span class="p">.</span><span class="nx">docsExamined</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`  Time (ms)       : </span><span class="si">${</span><span class="nx">row</span><span class="p">.</span><span class="nx">timeMs</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">row</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Query: find'</span><span class="p">,</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">filter</span><span class="p">),</span><span class="w"> </span><span class="s1">'.sort'</span><span class="p">,</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">sort</span><span class="p">),</span><span class="w"> </span><span class="sb">`.limit(</span><span class="si">${</span><span class="nx">LIMIT</span><span class="si">}</span><span class="sb">)`</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Documents in collection:'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">countDocuments</span><span class="p">()).</span><span class="nx">toLocaleString</span><span class="p">(</span><span class="s1">'en-IN'</span><span class="p">));</span>
+
+<span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">dropIndexes</span><span class="p">();</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[];</span>
+<span class="nx">results</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="k">await</span><span class="w"> </span><span class="nx">run</span><span class="p">(</span><span class="s1">'A. No index (collection scan)'</span><span class="p">));</span>
+
+<span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">createIndex</span><span class="p">({</span><span class="w"> </span><span class="nx">city</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'city_1'</span><span class="w"> </span><span class="p">});</span>
+<span class="nx">results</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="k">await</span><span class="w"> </span><span class="nx">run</span><span class="p">(</span><span class="s1">'B. Single-field index on city'</span><span class="p">));</span>
+
+<span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">createIndex</span><span class="p">({</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">city</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">marks</span><span class="o">:</span><span class="w"> </span><span class="o">-</span><span class="mf">1</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'course_city_marks'</span><span class="w"> </span><span class="p">});</span>
+<span class="nx">results</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="k">await</span><span class="w"> </span><span class="nx">run</span><span class="p">(</span><span class="s1">'C. Compound index { course, city, marks }'</span><span class="p">));</span>
+
+<span class="c1">// Only fields stored in the index are requested -&gt; a covered query</span>
+<span class="nx">results</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="k">await</span><span class="w"> </span><span class="nx">run</span><span class="p">(</span><span class="s1">'D. Compound index + projection (covered query)'</span><span class="p">,</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">_id</span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">city</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">marks</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="p">}));</span>
+
+<span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">dropIndex</span><span class="p">(</span><span class="s1">'city_1'</span><span class="p">);</span><span class="w">           </span><span class="c1">// keep only the useful index</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'\nSummary'</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">table</span><span class="p">(</span><span class="nx">results</span><span class="p">.</span><span class="nx">map</span><span class="p">(({</span><span class="w"> </span><span class="nx">step</span><span class="p">,</span><span class="w"> </span><span class="nx">returned</span><span class="p">,</span><span class="w"> </span><span class="nx">keysExamined</span><span class="p">,</span><span class="w"> </span><span class="nx">docsExamined</span><span class="p">,</span><span class="w"> </span><span class="nx">timeMs</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">=&gt;</span>
+<span class="w">  </span><span class="p">({</span><span class="w"> </span><span class="nx">step</span><span class="o">:</span><span class="w"> </span><span class="nx">step</span><span class="p">.</span><span class="nx">slice</span><span class="p">(</span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="mf">2</span><span class="p">),</span><span class="w"> </span><span class="nx">returned</span><span class="p">,</span><span class="w"> </span><span class="nx">keysExamined</span><span class="p">,</span><span class="w"> </span><span class="nx">docsExamined</span><span class="p">,</span><span class="w"> </span><span class="nx">timeMs</span><span class="w"> </span><span class="p">})));</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">closeDb</span><span class="p">();</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">indexes.js</span><span class="code-actions"><a class="btn-sm" href="../code/mongodb-indexing/indexes.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: indexes.js</span>
+<span class="c1">// npm run indexes:create  -&gt; creates the indexes used by the API</span>
+<span class="c1">// npm run indexes:drop    -&gt; removes them again (only _id remains)</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">students</span><span class="p">,</span><span class="w"> </span><span class="nx">closeDb</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./db.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">action</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">argv</span><span class="p">[</span><span class="mf">2</span><span class="p">];</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">action</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'create'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// 1. Unique index for searching one student by roll number</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">createIndex</span><span class="p">({</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">unique</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'rollNo_unique'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="c1">// 2. Compound index in Equality–Sort–Range order for the search API:</span>
+<span class="w">  </span><span class="c1">//    course and city (equality), marks (sort and range)</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">createIndex</span><span class="p">({</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">city</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">marks</span><span class="o">:</span><span class="w"> </span><span class="o">-</span><span class="mf">1</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'course_city_marks'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Indexes created.'</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">action</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'drop'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">dropIndexes</span><span class="p">();</span><span class="w">            </span><span class="c1">// drops every index except _id</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'All indexes except _id dropped.'</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Usage: node indexes.js create | drop'</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">indexes</span><span class="p">();</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Indexes now:'</span><span class="p">,</span><span class="w"> </span><span class="nx">list</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">i</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">i</span><span class="p">.</span><span class="nx">name</span><span class="p">).</span><span class="nx">join</span><span class="p">(</span><span class="s1">', '</span><span class="p">));</span>
+<span class="k">await</span><span class="w"> </span><span class="nx">closeDb</span><span class="p">();</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">server.js</span><span class="code-actions"><a class="btn-sm" href="../code/mongodb-indexing/server.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: server.js</span>
+<span class="c1">// The search API. Its speed depends on the indexes that exist.</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">express</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'express'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">students</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./db.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">express</span><span class="p">();</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">PORT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">PORT</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">3000</span><span class="p">;</span>
+
+<span class="c1">// GET /api/v1/students/search?course=BCA&amp;city=Ludhiana&amp;minMarks=80&amp;limit=20</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'/api/v1/students/search'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">course</span><span class="p">,</span><span class="w"> </span><span class="nx">city</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">query</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">minMarks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">query</span><span class="p">.</span><span class="nx">minMarks</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">0</span><span class="p">);</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">min</span><span class="p">(</span><span class="nb">Number</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">query</span><span class="p">.</span><span class="nx">limit</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">20</span><span class="p">),</span><span class="w"> </span><span class="mf">100</span><span class="p">);</span><span class="w">   </span><span class="c1">// never more than 100</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">course</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="nx">city</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="nb">Number</span><span class="p">.</span><span class="nb">isFinite</span><span class="p">(</span><span class="nx">minMarks</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="nb">Number</span><span class="p">.</span><span class="nx">isInteger</span><span class="p">(</span><span class="nx">limit</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">limit</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'course, city, minMarks and limit (1-100) are needed'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">performance</span><span class="p">.</span><span class="nx">now</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">find</span><span class="p">(</span>
+<span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nx">course</span><span class="p">,</span><span class="w"> </span><span class="nx">city</span><span class="p">,</span><span class="w"> </span><span class="nx">marks</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">$gte</span><span class="o">:</span><span class="w"> </span><span class="nx">minMarks</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nx">projection</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">_id</span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">marks</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1">// only the needed fields</span>
+<span class="w">      </span><span class="p">)</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">sort</span><span class="p">({</span><span class="w"> </span><span class="nx">marks</span><span class="o">:</span><span class="w"> </span><span class="o">-</span><span class="mf">1</span><span class="w"> </span><span class="p">})</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">limit</span><span class="p">(</span><span class="nx">limit</span><span class="p">)</span><span class="w">                                                  </span><span class="c1">// only the needed rows</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">toArray</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">dbMs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">performance</span><span class="p">.</span><span class="nx">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">start</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">set</span><span class="p">(</span><span class="s1">'X-DB-Time'</span><span class="p">,</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">dbMs</span><span class="p">.</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">1</span><span class="p">)</span><span class="si">}</span><span class="sb">ms`</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">count</span><span class="o">:</span><span class="w"> </span><span class="nx">results</span><span class="p">.</span><span class="nx">length</span><span class="p">,</span><span class="w"> </span><span class="nx">dbTimeMs</span><span class="o">:</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">dbMs</span><span class="p">.</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">1</span><span class="p">)),</span><span class="w"> </span><span class="nx">results</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">next</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">});</span>
+
+<span class="c1">// GET /api/v1/students/S000123 – uses the unique rollNo index</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'/api/v1/students/:rollNo'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">student</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">findOne</span><span class="p">({</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">params</span><span class="p">.</span><span class="nx">rollNo</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nx">projection</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">_id</span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">student</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">404</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Student not found'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">student</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">next</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">});</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">((</span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">500</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Database error'</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">listen</span><span class="p">(</span><span class="nx">PORT</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`Search API on http://localhost:</span><span class="si">${</span><span class="nx">PORT</span><span class="si">}</span><span class="sb">`</span><span class="p">));</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">benchmark.js</span><span class="code-actions"><a class="btn-sm" href="../code/mongodb-indexing/benchmark.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: benchmark.js</span>
+<span class="c1">// Calls the search API 50 times and reports the average response time.</span>
+<span class="c1">// Run it once with no indexes and once after "npm run indexes:create".</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">BASE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">argv</span><span class="p">[</span><span class="mf">2</span><span class="p">]</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">'http://localhost:3000'</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">RUNS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">50</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">paths</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="s1">'/api/v1/students/search?course=BCA&amp;city=Ludhiana&amp;minMarks=80&amp;limit=20'</span><span class="p">,</span>
+<span class="w">  </span><span class="s1">'/api/v1/students/S123456'</span>
+<span class="p">];</span>
+
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">path</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">paths</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="nx">BASE</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">path</span><span class="p">);</span><span class="w">                        </span><span class="c1">// warm-up request, not counted</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">times</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[];</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">let</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">RUNS</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">performance</span><span class="p">.</span><span class="nx">now</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="nx">BASE</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">path</span><span class="p">);</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span>
+<span class="w">    </span><span class="nx">times</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="nx">performance</span><span class="p">.</span><span class="nx">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">start</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nx">times</span><span class="p">.</span><span class="nx">sort</span><span class="p">((</span><span class="nx">a</span><span class="p">,</span><span class="w"> </span><span class="nx">b</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">a</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">b</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">avg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">times</span><span class="p">.</span><span class="nx">reduce</span><span class="p">((</span><span class="nx">a</span><span class="p">,</span><span class="w"> </span><span class="nx">b</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">b</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nx">RUNS</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">path</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`  average </span><span class="si">${</span><span class="nx">avg</span><span class="p">.</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">1</span><span class="p">)</span><span class="si">}</span><span class="sb"> ms | fastest </span><span class="si">${</span><span class="nx">times</span><span class="p">[</span><span class="mf">0</span><span class="p">].</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">1</span><span class="p">)</span><span class="si">}</span><span class="sb"> ms | `</span><span class="w"> </span><span class="o">+</span>
+<span class="w">    </span><span class="sb">`slowest </span><span class="si">${</span><span class="nx">times</span><span class="p">[</span><span class="nx">RUNS</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">1</span><span class="p">].</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">1</span><span class="p">)</span><span class="si">}</span><span class="sb"> ms (</span><span class="si">${</span><span class="nx">RUNS</span><span class="si">}</span><span class="sb"> requests)`</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="explanation-of-the-source-code">Explanation of the Source Code</h2>
+<p><strong><code>seed.js</code>.</strong> Inserting 200,000 documents one by one would need 200,000 round trips; <code>insertMany</code> with batches of 10,000 needs 20. <code>ordered: false</code> lets the server insert a batch in any order, which is faster. The generator <code>seed = (seed * 1103515245 + 12345) % 2147483648</code> is a simple <em>linear congruential generator</em>: it produces numbers that look random but are always the same sequence for the same starting seed. <code>Date.UTC()</code> makes admission dates independent of the computer's time zone.</p>
+<p><strong><code>explain.js</code>.</strong> <code>.explain('executionStats')</code> runs the query and returns statistics instead of documents. The helper <code>stages()</code> follows the <code>inputStage</code> chain of the winning plan from the top stage down and prints it in execution order (e.g. <code>IXSCAN -&gt; FETCH -&gt; LIMIT</code>). Each step creates one more index before calling <code>run()</code>, so the four results can be compared directly. At the end, the single-field index is dropped, because it does not help this query and would only slow down writes.</p>
+<p><strong>Reading the four results.</strong></p>
+<ul>
+<li><strong>A – No index:</strong> <code>COLLSCAN -&gt; SORT</code>. All 200,000 documents were examined, the matches were sorted in memory, and the top 20 were returned.</li>
+<li><strong>B – Index on <code>city</code>:</strong> <code>IXSCAN -&gt; FETCH -&gt; SORT</code>. The index narrowed the search to the 20,492 Ludhiana students, but each had to be fetched to check the course and marks, and the results still had to be sorted in memory.</li>
+<li><strong>C – Compound index <code>{ course, city, marks }</code>:</strong> <code>IXSCAN -&gt; FETCH -&gt; LIMIT</code>. MongoDB went straight to the <code>BCA</code>/<code>Ludhiana</code> part of the index, already in descending mark order, read exactly 20 keys and fetched exactly 20 documents. There is no <code>SORT</code> stage.</li>
+<li><strong>D – Covered query:</strong> <code>IXSCAN -&gt; PROJECTION_COVERED -&gt; LIMIT</code>. Only indexed fields were requested, so no document was read at all (<code>docsExamined: 0</code>).</li>
+</ul>
+<p><strong><code>indexes.js</code>.</strong> <code>createIndex</code> is <em>idempotent</em>: running it again for an existing index does nothing. <code>dropIndexes()</code> removes every index except the mandatory <code>_id_</code> index. Giving indexes names (<code>rollNo_unique</code>, <code>course_city_marks</code>) makes them easy to recognise in Compass and in error messages.</p>
+<p><strong><code>server.js</code>.</strong> The projection returns only <code>rollNo</code>, <code>name</code> and <code>marks</code>, which reduces the data sent over the network. <code>Math.min(…, 100)</code> caps the limit, so a client cannot request all 200,000 documents with <code>limit=999999</code>. The search uses the same filter and sort as the explain script, so it benefits from the compound index. The roll-number route uses the unique index.</p>
+<p><strong><code>benchmark.js</code>.</strong> The first request is not counted, because it includes one-time costs such as opening connections and loading data into memory. Averages over 50 requests smooth out random variation.</p>
+<h2 id="steps-to-execute-the-program">Steps to Execute the Program</h2>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm install
+npm run seed
+npm run explain
+</code></pre></div>
+<p>Then measure the API without and with indexes. Use two terminals: one for the server, one for the scripts.</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm run indexes:drop
+npm start
+</code></pre></div>
+<p>In the second terminal:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm run benchmark
+npm run indexes:create
+npm run benchmark
+</code></pre></div>
+<p>Indexes can be created while the server is running; the server does not need to be restarted. Finally, open Compass, select <strong>indexLab &gt; students</strong>, type the filter <code>{ course: "BCA", city: "Ludhiana", marks: { $gte: 80 } }</code>, and click <strong>Explain</strong> to see the plan graphically; look at the <strong>Indexes</strong> tab. Stop the server with <kbd>Ctrl</kbd>+<kbd>C</kbd>.</p>
+<h2 id="output">Output</h2>
+<p>Captured on the same computer with Node.js 26 and MongoDB 8.0. Times depend on the computer, but the plan stages and the numbers of keys and documents examined are the same on every computer, because the generated data is identical.</p>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">npm run seed</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>Inserting 2,00,000 students...
+
+Done in 1.1 s.
+Documents: 2,00,000
+</code></pre></div></div>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">npm run explain</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>Query: find {"course":"BCA","city":"Ludhiana","marks":{"$gte":80}} .sort {"marks":-1} .limit(20)
+Documents in collection: 2,00,000
+
+A. No index (collection scan)
+  Plan stages     : COLLSCAN -&gt; SORT
+  Documents found : 20
+  Keys examined   : 0
+  Docs examined   : 200000
+  Time (ms)       : 61
+
+B. Single-field index on city
+  Plan stages     : IXSCAN -&gt; FETCH -&gt; SORT
+  Documents found : 20
+  Keys examined   : 20492
+  Docs examined   : 20492
+  Time (ms)       : 22
+
+C. Compound index { course, city, marks }
+  Plan stages     : IXSCAN -&gt; FETCH -&gt; LIMIT
+  Documents found : 20
+  Keys examined   : 20
+  Docs examined   : 20
+  Time (ms)       : 1
+
+D. Compound index + projection (covered query)
+  Plan stages     : IXSCAN -&gt; PROJECTION_COVERED -&gt; LIMIT
+  Documents found : 20
+  Keys examined   : 20
+  Docs examined   : 0
+  Time (ms)       : 0
+</code></pre></div></div>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">API benchmark before and after creating the indexes</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>$ npm run indexes:drop
+All indexes except _id dropped.
+Indexes now: _id_
+
+$ npm run benchmark      (no indexes)
+/api/v1/students/search?course=BCA&amp;city=Ludhiana&amp;minMarks=80&amp;limit=20
+  average 64.1 ms | fastest 62.3 ms | slowest 72.1 ms (50 requests)
+/api/v1/students/S123456
+  average 35.2 ms | fastest 34.0 ms | slowest 50.4 ms (50 requests)
+
+$ npm run indexes:create
+Indexes created.
+Indexes now: _id_, rollNo_unique, course_city_marks
+
+$ npm run benchmark      (with indexes)
+/api/v1/students/search?course=BCA&amp;city=Ludhiana&amp;minMarks=80&amp;limit=20
+  average 1.8 ms | fastest 1.1 ms | slowest 5.6 ms (50 requests)
+/api/v1/students/S123456
+  average 1.2 ms | fastest 0.9 ms | slowest 2.1 ms (50 requests)
+</code></pre></div></div>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">API responses</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>$ curl -i "http://localhost:3000/api/v1/students/search?course=BCA&amp;city=Ludhiana&amp;minMarks=80&amp;limit=3"
+HTTP/1.1 200 OK
+X-DB-Time: 0.6ms
+{"count":3,"dbTimeMs":0.6,"results":[{"rollNo":"S005090","name":"Simran Nair","marks":100},{"rollNo":"S005750","name":"Pooja Gupta","marks":100},{"rollNo":"S015556","name":"Simran Nair","marks":100}]}
+
+$ curl http://localhost:3000/api/v1/students/S123456
+{"rollNo":"S123456","name":"Rohit Verma","course":"BCA","city":"Bathinda","semester":3,"marks":92,"feePaid":true,"admittedOn":"2021-02-01T00:00:00.000Z"}
+
+$ curl "http://localhost:3000/api/v1/students/search?course=BCA"
+{"error":"course, city, minMarks and limit (1-100) are needed"}  [400]
+</code></pre></div></div>
+<p><strong>Summary of the improvement.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>No index</th>
+<th>With indexes</th>
+<th>Improvement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Documents examined by the search</td>
+<td>200,000</td>
+<td>20</td>
+<td>10,000 times fewer</td>
+</tr>
+<tr>
+<td>Average search API response</td>
+<td>64.1 ms</td>
+<td>1.8 ms</td>
+<td>about 36 times faster</td>
+</tr>
+<tr>
+<td>Average roll-number lookup</td>
+<td>35.2 ms</td>
+<td>1.2 ms</td>
+<td>about 29 times faster</td>
+</tr>
+</tbody>
+</table>
+<figure class="fig placeholder" id="fig-prc-18-001"><div class="ph" role="img" aria-label="Screenshot placeholder: explain.js Output in the VS Code Terminal"><span class="ph-id">PRC-18-001</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The VS Code terminal showing npm run explain with the four sections A to D and the summary table, highlighting docsExamined 200000 for A and 20 / 0 for C and D.</span></div><figcaption><strong>Figure PRC-18-001:</strong> explain.js Output in the VS Code Terminal</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-18-002"><div class="ph" role="img" aria-label="Screenshot placeholder: Compass Explain Plan Without an Index (COLLSCAN)"><span class="ph-id">PRC-18-002</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">MongoDB Compass Explain Plan for the search filter on indexLab.students with no index, showing the COLLSCAN and SORT stages and Documents Examined 200000.</span></div><figcaption><strong>Figure PRC-18-002:</strong> Compass Explain Plan Without an Index (COLLSCAN)</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-18-003"><div class="ph" role="img" aria-label="Screenshot placeholder: Compass Explain Plan with the Compound Index (IXSCAN)"><span class="ph-id">PRC-18-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The same Explain Plan after npm run indexes:create, showing IXSCAN on course_city_marks, FETCH and LIMIT, with Documents Examined 20 and Index Keys Examined 20.</span></div><figcaption><strong>Figure PRC-18-003:</strong> Compass Explain Plan with the Compound Index (IXSCAN)</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-18-004"><div class="ph" role="img" aria-label="Screenshot placeholder: Indexes of the students Collection in Compass"><span class="ph-id">PRC-18-004</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Indexes tab of indexLab.students listing _id_, rollNo_unique (UNIQUE) and course_city_marks with sizes and usage counts after running the benchmark.</span></div><figcaption><strong>Figure PRC-18-004:</strong> Indexes of the students Collection in Compass</figcaption></figure>
+<h2 id="testing-and-verification">Testing and Verification</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>npm run seed</code></td>
+<td>2,00,000 documents</td>
+</tr>
+<tr>
+<td>Explain A</td>
+<td><code>COLLSCAN</code>, 200000 documents examined</td>
+</tr>
+<tr>
+<td>Explain C</td>
+<td><code>IXSCAN</code>, 20 keys and 20 documents examined, no <code>SORT</code> stage</td>
+</tr>
+<tr>
+<td>Explain D</td>
+<td><code>PROJECTION_COVERED</code>, 0 documents examined</td>
+</tr>
+<tr>
+<td>Benchmark</td>
+<td>With indexes, both endpoints are many times faster</td>
+</tr>
+<tr>
+<td><code>limit=500</code></td>
+<td>At most 100 results returned</td>
+</tr>
+<tr>
+<td><code>limit=0</code> or <code>limit=abc</code></td>
+<td>400</td>
+</tr>
+<tr>
+<td>Insert a document with an existing roll number (mongosh) after <code>indexes:create</code></td>
+<td>E11000 duplicate key error</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-errors-and-troubleshooting">Common Errors and Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>ECONNREFUSED 127.0.0.1:27017</em></td>
+<td>MongoDB service stopped</td>
+<td>Start the <strong>MongoDB</strong> service.</td>
+</tr>
+<tr>
+<td>Seeding is very slow</td>
+<td>Antivirus scanning the data folder, or a slow hard disk</td>
+<td>Wait (it may take a minute); keep batches of 10,000.</td>
+</tr>
+<tr>
+<td>Explain C still shows <code>SORT</code></td>
+<td>Index fields in the wrong order, e.g. <code>{ marks: -1, course: 1, city: 1 }</code>, or sort direction does not match</td>
+<td>Use <code>{ course: 1, city: 1, marks: -1 }</code> (ESR).</td>
+</tr>
+<tr>
+<td>Covered query still examines documents</td>
+<td><code>_id</code> not excluded, or a non-indexed field projected</td>
+<td>Use <code>{ _id: 0, course: 1, city: 1, marks: 1 }</code>.</td>
+</tr>
+<tr>
+<td><code>indexes:create</code> fails with <em>E11000 duplicate key</em></td>
+<td>Duplicate roll numbers in the collection</td>
+<td>Run <code>npm run seed</code> again (it generates unique numbers).</td>
+</tr>
+<tr>
+<td>Benchmark numbers vary a lot</td>
+<td>Other programs using the CPU, or no warm-up</td>
+<td>Close other programs; compare averages, not single requests.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<p>The search API was optimised with MongoDB indexes. <code>explain('executionStats')</code> showed that the original query examined all 200,000 documents (<code>COLLSCAN</code>), a single-field index reduced this to 20,492, and a compound index designed with the ESR rule reduced it to exactly 20 with no in-memory sort; a covered projection read no documents at all. Measured over 50 requests, the average search response fell from 64.1 ms to 1.8 ms and the roll-number lookup from 35.2 ms to 1.2 ms.</p>
+<h2 id="viva-voce-questions-with-answers">Viva-Voce Questions with Answers</h2>
+<details class="qa"><summary>1. What is an index in MongoDB?</summary><div class="qa-body"><p>A sorted data structure (B-tree) that stores the values of selected fields with references to the documents, allowing queries to find matching documents without scanning the whole collection.</p></div></details>
+<details class="qa"><summary>2. Difference between COLLSCAN and IXSCAN?</summary><div class="qa-body"><p>COLLSCAN reads every document in the collection; IXSCAN reads only the relevant entries of an index and then fetches the matching documents.</p></div></details>
+<details class="qa"><summary>3. What does explain(&#x27;executionStats&#x27;) show?</summary><div class="qa-body"><p>The winning query plan and execution statistics: number of documents returned, index keys examined, documents examined and execution time.</p></div></details>
+<details class="qa"><summary>4. What is a compound index?</summary><div class="qa-body"><p>An index on more than one field, such as <code>{ course: 1, city: 1, marks: -1 }</code>, sorted by the first field, then the second within it, and so on.</p></div></details>
+<details class="qa"><summary>5. Explain the ESR rule.</summary><div class="qa-body"><p>When designing a compound index, place fields used for Equality matches first, then fields used for Sorting, then fields used in Range conditions; this lets one index serve the filter and the sort efficiently.</p></div></details>
+<details class="qa"><summary>6. What is a covered query?</summary><div class="qa-body"><p>A query whose filter and projection use only fields contained in an index (with <code>_id</code> excluded), so MongoDB answers from the index without reading documents.</p></div></details>
+<details class="qa"><summary>7. What is the cost of indexes?</summary><div class="qa-body"><p>They use disk and memory, and every insert, update and delete must also update each index, so too many indexes slow down writes.</p></div></details>
+<details class="qa"><summary>8. Why did the single-field index on city help only partly?</summary><div class="qa-body"><p>It found the Ludhiana students quickly, but MongoDB still had to fetch all 20,492 of them to test the course and marks, and then sort them in memory.</p></div></details>
+<details class="qa"><summary>9. What is a unique index used for?</summary><div class="qa-body"><p>To guarantee that no two documents share the same value in a field (such as a roll number) and to make lookups on that field fast.</p></div></details>
+<details class="qa"><summary>10. Name query optimisations other than indexes.</summary><div class="qa-body"><p>Projection of only needed fields, limiting and paginating results, filtering in the database rather than in application code, avoiding unanchored regular expressions, and caching frequent results (Practical 17).</p></div></details>
+<h2 id="additional-practice-tasks">Additional Practice Tasks</h2>
+<ol>
+<li>Add <code>semester</code> as an equality condition to the search and decide where it belongs in the compound index; verify with <code>explain</code>.</li>
+<li>Search names with a regular expression anchored at the start (<code>/^Sim/</code>) and unanchored (<code>/ran/</code>) with an index on <code>name</code>, and compare keys examined.</li>
+<li>Add pagination with <code>skip()</code> and observe how <code>totalKeysExamined</code> grows for large page numbers; then implement <em>range-based</em> pagination with <code>marks &lt; lastMarks</code>.</li>
+<li>Create a TTL index on a <code>loginAt</code> field of a <code>sessions</code> collection so that documents are deleted automatically after one hour.</li>
+</ol>
+<h2 id="downloadable-source-code">Downloadable Source Code</h2>
+<p>Download <code>mongodb-indexing.zip</code> with the button at the top of the page. Create <code>.env</code> from <code>.env.example</code> and keep the MongoDB service running.</p>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="redis-caching.html"><span>Previous</span>Practical 17</a><a class="next" href="file-upload.html"><span>Next</span>Practical 19</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Companion website to the textbook <em>Advanced Web Development</em> by Dr. Puneet Kumar.</p>
+  <p><a href="../index.html">Home</a> · <a href="../installations/index.html">Installation guides</a> · <a href="../practicals/index.html">Laboratory exercises</a> · <a href="#content">Back to top</a></p>
+</footer>
+<script src="../assets/js/site.js?v=3" defer></script>
+</body>
+</html>

@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progressive Web App with a Service Worker and Offline Support – Advanced Web Development Companion</title>
+<meta name="description" content="Develop a basic PWA with a service worker and offline capabilities.">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AWD</span><span>Practical Companion</span></a>
+  <nav aria-label="Main" class="topnav">
+    <a href="../installations/index.html">Installations</a>
+    <a href="../practicals/index.html">Practicals</a>
+    <a href="../index.html#search" class="search-link">Search</a>
+  </nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 10</span></nav>
+<div class="layout">
+  <main id="content" tabindex="-1">
+    <p class="kicker">Practical 10 · 9 of 18 prescribed exercises</p><h1>Progressive Web App with a Service Worker and Offline Support</h1>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <div class="statement"><p class="label">Prescribed exercise</p><p>Develop a basic PWA with a service worker and offline capabilities.</p><p class="book-ref"><strong>In the book:</strong> Programs 4.14–4.17 (Chapter 4) and 7.11–7.13 (Chapter 7)</p><div class="actions"><a class="btn" href="../downloads/pwa-offline.zip" download>Download source code (ZIP, 25 KB)</a><a class="btn ghost" href="../demos/pwa-offline/" target="_blank" rel="noopener">Open live demo</a></div></div><h2 id="aim">Aim</h2>
+<p>To develop a basic <strong>Progressive Web App (PWA)</strong> – a <em>Student Portal Notices</em> page – with a <strong>web app manifest</strong>, a <strong>service worker</strong> that pre-caches the app shell, and <strong>offline capabilities</strong>: the page and its last notices must open without a network connection, unvisited pages must show an offline page, and the app must be installable.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<ol>
+<li>List the parts of a PWA: HTTPS (or localhost), a web app manifest and a service worker.</li>
+<li>Write a manifest with name, icons, start URL, display mode and colours.</li>
+<li>Register a service worker and explain its life cycle (install, activate, fetch).</li>
+<li>Pre-cache files with the Cache Storage API and delete old caches.</li>
+<li>Implement the <em>network-first</em> and <em>cache-first</em> caching strategies and an offline fallback page.</li>
+<li>Test offline behaviour and installability with Chrome DevTools.</li>
+</ol>
+<h2 id="software-and-tools-required">Software and Tools Required</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VS Code + Live Server</td>
+<td>Serving the app over <code>http://127.0.0.1</code> (service workers do not work from <code>file:///</code>)</td>
+<td><a href="../installations/vscode.html">VS Code</a></td>
+</tr>
+<tr>
+<td>Google Chrome or Microsoft Edge</td>
+<td>Application panel, Offline mode, installing the app</td>
+<td>Built into the browser</td>
+</tr>
+</tbody>
+</table>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Promises and async/await (Chapter 1).</li>
+<li>Sections 4.6–4.9 of the book (PWAs, manifest, service workers, offline capabilities), Programs 4.14–4.17; Section 7.9 (service worker caching), Programs 7.11–7.13.</li>
+</ul>
+<h2 id="conceptual-background">Conceptual Background</h2>
+<p>A <strong>Progressive Web App</strong> is a website that uses modern browser features to behave like an installed application: it can be added to the home screen or Start menu, opens in its own window, starts quickly and keeps working without a connection. Three things are required:</p>
+<ol>
+<li><strong>A secure origin</strong> – HTTPS on the internet; <code>http://localhost</code> or <code>http://127.0.0.1</code> during development.</li>
+<li><strong>A web app manifest</strong> – a JSON file, linked with <code>&lt;link rel="manifest"&gt;</code>, that gives the app's name, icons, start address, display mode and colours.</li>
+<li><strong>A service worker</strong> – a JavaScript file that the browser runs in the background, separately from the page. It sits between the page and the network like a programmable proxy and can answer requests from a cache.</li>
+</ol>
+<p><strong>Service worker life cycle.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>When</th>
+<th>What this practical does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>install</code></td>
+<td>The first time the worker is found, or when <code>sw.js</code> changes</td>
+<td>Opens the cache <code>notices-v1</code> and stores the <em>app shell</em> (HTML, CSS, JS, data, offline page, icon)</td>
+</tr>
+<tr>
+<td><code>activate</code></td>
+<td>After installation, when the new worker takes control</td>
+<td>Deletes caches with other names (old versions)</td>
+</tr>
+<tr>
+<td><code>fetch</code></td>
+<td>For every request made by pages it controls</td>
+<td>Decides whether to answer from the network or the cache</td>
+</tr>
+</tbody>
+</table>
+<p><code>skipWaiting()</code> makes a new worker activate at once instead of waiting for all old tabs to close, and <code>clients.claim()</code> lets it control pages that are already open.</p>
+<p><strong>Caching strategies.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>How it works</th>
+<th>Used here for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Network first</strong></td>
+<td>Try the network; save a copy of the response; if the network fails, use the saved copy</td>
+<td>Pages (navigations) and <code>notices.json</code>, so users see fresh data when online</td>
+</tr>
+<tr>
+<td><strong>Cache first</strong></td>
+<td>Use the cached copy if present; otherwise fetch and save</td>
+<td>CSS, JavaScript and images, which change rarely</td>
+</tr>
+<tr>
+<td>Offline fallback</td>
+<td>When a page is neither online nor cached, return a prepared <code>offline.html</code></td>
+<td>Pages never visited before</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>scope</strong> of a service worker is the folder of <code>sw.js</code> and everything below it. Registering it with the relative path <code>./sw.js</code> (instead of the book's <code>/sw.js</code>) lets the same app work both at the root of Live Server and in a sub-folder of a website such as this one.</p>
+<h2 id="problem-statement">Problem Statement</h2>
+<p>Create a <em>Student Portal Notices</em> PWA that shows notices loaded from <code>notices.json</code>, an <strong>Online/Offline</strong> badge, the source of the data ("from the network" or "from the service worker cache"), an <strong>Install this app</strong> button when the browser allows installation, and a link to an <em>About</em> page that is not pre-cached. Offline, the app must still open with the saved notices; an unvisited page must show <code>offline.html</code>. Provide a manifest with 192 × 192, 512 × 512 and maskable icons.</p>
+<h2 id="project-folder-structure">Project Folder Structure</h2>
+<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-10-pwa-offline/
+├── index.html              main page: links the manifest, loads app.js
+├── about.html              a page that is cached only after it is visited
+├── offline.html            fallback page for unvisited pages
+├── style.css
+├── app.js                  registers sw.js, loads notices, online badge, install button
+├── sw.js                   the service worker
+├── manifest.webmanifest    the web app manifest
+├── notices.json            data shown on the main page
+└── icons/
+    ├── icon-192.png
+    ├── icon-512.png
+    └── maskable-512.png
+</code></pre></div>
+<h2 id="project-setup">Project Setup</h2>
+<p>Create the folder <code>C:\awd\practical-10-pwa-offline</code> with an <code>icons</code> sub-folder, open it in VS Code and create the files. The three icons are included in the ZIP file; any square PNG images of the given sizes can be used instead.</p>
+<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
+<p>None. Service workers, the Cache Storage API and the manifest are built into the browser.</p>
+<h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
+<ol>
+<li><strong>Manifest.</strong> Write <code>manifest.webmanifest</code> with <code>name</code>, <code>short_name</code>, <code>start_url: "./"</code>, <code>scope: "./"</code>, <code>display: "standalone"</code>, <code>theme_color</code>, <code>background_color</code> and three icons (one with <code>"purpose": "maskable"</code>, which Android may crop to a circle or squircle).</li>
+<li><strong>Link it</strong> in <code>index.html</code> with <code>&lt;link rel="manifest" href="manifest.webmanifest"&gt;</code> and add <code>&lt;meta name="theme-color"&gt;</code>.</li>
+<li><strong>Register the worker</strong> in <code>app.js</code> after the <code>load</code> event with <code>navigator.serviceWorker.register('./sw.js')</code>, inside a feature check.</li>
+<li><strong>Pre-cache in <code>install</code>.</strong> In <code>sw.js</code>, list the app-shell files in <code>PRECACHE</code> and call <code>cache.addAll()</code> inside <code>event.waitUntil()</code>.</li>
+<li><strong>Clean up in <code>activate</code>.</strong> Delete every cache whose name is not <code>CACHE_NAME</code>.</li>
+<li><strong>Write the strategies.</strong> <code>networkFirst(request, fallbackUrl)</code> and <code>cacheFirst(request)</code>.</li>
+<li><strong>Route requests in <code>fetch</code>.</strong> Ignore non-GET and cross-origin requests; navigations and <code>notices.json</code> use network first (pages with <code>offline.html</code> as fallback); everything else uses cache first.</li>
+<li><strong>Show the data source.</strong> In the network-first fallback, add the header <code>X-From-Cache: yes</code> to cached responses; <code>app.js</code> reads it to tell the user that the notices are saved data. Fetch <code>notices.json</code> with <code>cache: 'no-cache'</code>, so that the browser's ordinary HTTP cache cannot hide that the network is down.</li>
+<li><strong>Online badge and install button.</strong> Listen for <code>online</code>/<code>offline</code> and <code>beforeinstallprompt</code>.</li>
+</ol>
+<h2 id="complete-source-code">Complete Source Code</h2>
+<div class="code code"><div class="code-head"><span class="code-name">manifest.webmanifest</span><span class="code-actions"><a class="btn-sm" href="../code/pwa-offline/manifest.webmanifest" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Student Portal Notices"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"short_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Notices"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"College notices that remain available offline."</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"./"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"start_url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"./"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"scope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"./"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"display"</span><span class="p">:</span><span class="w"> </span><span class="s2">"standalone"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"orientation"</span><span class="p">:</span><span class="w"> </span><span class="s2">"portrait"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"theme_color"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#1a4f8b"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"background_color"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#ffffff"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"icons"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"src"</span><span class="p">:</span><span class="w"> </span><span class="s2">"icons/icon-192.png"</span><span class="p">,</span><span class="w"> </span><span class="nt">"sizes"</span><span class="p">:</span><span class="w"> </span><span class="s2">"192x192"</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"image/png"</span><span class="p">,</span><span class="w"> </span><span class="nt">"purpose"</span><span class="p">:</span><span class="w"> </span><span class="s2">"any"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"src"</span><span class="p">:</span><span class="w"> </span><span class="s2">"icons/icon-512.png"</span><span class="p">,</span><span class="w"> </span><span class="nt">"sizes"</span><span class="p">:</span><span class="w"> </span><span class="s2">"512x512"</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"image/png"</span><span class="p">,</span><span class="w"> </span><span class="nt">"purpose"</span><span class="p">:</span><span class="w"> </span><span class="s2">"any"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"src"</span><span class="p">:</span><span class="w"> </span><span class="s2">"icons/maskable-512.png"</span><span class="p">,</span><span class="w"> </span><span class="nt">"sizes"</span><span class="p">:</span><span class="w"> </span><span class="s2">"512x512"</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"image/png"</span><span class="p">,</span><span class="w"> </span><span class="nt">"purpose"</span><span class="p">:</span><span class="w"> </span><span class="s2">"maskable"</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">index.html</span><span class="code-actions"><a class="btn-sm" href="../code/pwa-offline/index.html" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="p">&lt;</span><span class="nt">html</span> <span class="na">lang</span><span class="o">=</span><span class="s">"en"</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"UTF-8"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">name</span><span class="o">=</span><span class="s">"viewport"</span> <span class="na">content</span><span class="o">=</span><span class="s">"width=device-width, initial-scale=1"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span>Notices – Student Portal<span class="p">&lt;/</span><span class="nt">title</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">name</span><span class="o">=</span><span class="s">"theme-color"</span> <span class="na">content</span><span class="o">=</span><span class="s">"#1a4f8b"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"manifest"</span> <span class="na">href</span><span class="o">=</span><span class="s">"manifest.webmanifest"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"icon"</span> <span class="na">href</span><span class="o">=</span><span class="s">"icons/icon-192.png"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"apple-touch-icon"</span> <span class="na">href</span><span class="o">=</span><span class="s">"icons/icon-192.png"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"style.css"</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">header</span> <span class="na">class</span><span class="o">=</span><span class="s">"header"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>Student Portal Notices<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">span</span> <span class="na">id</span><span class="o">=</span><span class="s">"network"</span> <span class="na">class</span><span class="o">=</span><span class="s">"network online"</span> <span class="na">role</span><span class="o">=</span><span class="s">"status"</span><span class="p">&gt;</span>Online<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">header</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">main</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">p</span> <span class="na">id</span><span class="o">=</span><span class="s">"source"</span> <span class="na">class</span><span class="o">=</span><span class="s">"source"</span><span class="p">&gt;&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">ul</span> <span class="na">id</span><span class="o">=</span><span class="s">"notices"</span> <span class="na">class</span><span class="o">=</span><span class="s">"notices"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;</span>Loading notices<span class="ni">&amp;hellip;</span><span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"button"</span> <span class="na">id</span><span class="o">=</span><span class="s">"install"</span> <span class="na">hidden</span><span class="p">&gt;</span>Install this app<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">p</span> <span class="na">class</span><span class="o">=</span><span class="s">"hint"</span><span class="p">&gt;</span>Open DevTools <span class="ni">&amp;rarr;</span> Application <span class="ni">&amp;rarr;</span> Service workers, tick
+      <span class="p">&lt;</span><span class="nt">strong</span><span class="p">&gt;</span>Offline<span class="p">&lt;/</span><span class="nt">strong</span><span class="p">&gt;</span> and reload. The page and its notices still appear.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"about.html"</span><span class="p">&gt;</span>About this app<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span> (a page that is not pre-cached)<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">main</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">script</span> <span class="na">src</span><span class="o">=</span><span class="s">"app.js"</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">app.js</span><span class="code-actions"><a class="btn-sm" href="../code/pwa-offline/app.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: app.js</span>
+<span class="c1">// 1. Registers the service worker.</span>
+<span class="c1">// 2. Loads the notices from notices.json and shows where they came from.</span>
+<span class="c1">// 3. Shows an Online / Offline badge.</span>
+<span class="c1">// 4. Offers an "Install this app" button when the browser allows it.</span>
+
+<span class="c1">// ---------- 1. Register the service worker ----------</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="s1">'serviceWorker'</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nx">navigator</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nb">window</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'load'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="c1">// './sw.js' (relative path) works in any folder, including a sub-folder</span>
+<span class="w">      </span><span class="kd">const</span><span class="w"> </span><span class="nx">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">navigator</span><span class="p">.</span><span class="nx">serviceWorker</span><span class="p">.</span><span class="nx">register</span><span class="p">(</span><span class="s1">'./sw.js'</span><span class="p">);</span>
+<span class="w">      </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Service worker registered. Scope:'</span><span class="p">,</span><span class="w"> </span><span class="nx">reg</span><span class="p">.</span><span class="nx">scope</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="s1">'Service worker registration failed:'</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Service workers are not supported in this browser.'</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// ---------- 2. Load the notices ----------</span>
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">loadNotices</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#notices'</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#source'</span><span class="p">);</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// cache: 'no-cache' makes the browser check with the server every time,</span>
+<span class="w">    </span><span class="c1">// so an old copy in the browser's HTTP cache is not mistaken for fresh data</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="s1">'notices.json'</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">cache</span><span class="o">:</span><span class="w"> </span><span class="s1">'no-cache'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">notices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span>
+<span class="w">    </span><span class="nx">list</span><span class="p">.</span><span class="nx">replaceChildren</span><span class="p">(...</span><span class="nx">notices</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">n</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="kd">const</span><span class="w"> </span><span class="nx">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s1">'li'</span><span class="p">);</span>
+<span class="w">      </span><span class="nx">item</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">n</span><span class="p">.</span><span class="nx">title</span><span class="p">;</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="nx">item</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}));</span>
+<span class="w">    </span><span class="c1">// The service worker adds this header when it answers from the cache</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">fromCache</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">headers</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'X-From-Cache'</span><span class="p">)</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'yes'</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">source</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">fromCache</span>
+<span class="w">      </span><span class="o">?</span><span class="w"> </span><span class="s1">'Showing saved notices (from the service worker cache).'</span>
+<span class="w">      </span><span class="o">:</span><span class="w"> </span><span class="sb">`Notices updated at </span><span class="si">${</span><span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">().</span><span class="nx">toLocaleTimeString</span><span class="p">(</span><span class="s1">'en-IN'</span><span class="p">)</span><span class="si">}</span><span class="sb"> (from the network).`</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">list</span><span class="p">.</span><span class="nx">replaceChildren</span><span class="p">();</span>
+<span class="w">    </span><span class="nx">source</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Notices could not be loaded.'</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="nx">loadNotices</span><span class="p">();</span>
+
+<span class="c1">// ---------- 3. Online / Offline badge ----------</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">badge</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#network'</span><span class="p">);</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">showNetworkStatus</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">online</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">navigator</span><span class="p">.</span><span class="nx">onLine</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">badge</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">online</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s1">'Online'</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s1">'Offline'</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">badge</span><span class="p">.</span><span class="nx">className</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`network </span><span class="si">${</span><span class="nx">online</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s1">'online'</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s1">'offline'</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="nb">window</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'online'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">showNetworkStatus</span><span class="p">();</span><span class="w"> </span><span class="nx">loadNotices</span><span class="p">();</span><span class="w"> </span><span class="p">});</span>
+<span class="nb">window</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'offline'</span><span class="p">,</span><span class="w"> </span><span class="nx">showNetworkStatus</span><span class="p">);</span>
+<span class="nx">showNetworkStatus</span><span class="p">();</span>
+
+<span class="c1">// ---------- 4. Install button (Chrome and Edge) ----------</span>
+<span class="kd">let</span><span class="w"> </span><span class="nx">installEvent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">installButton</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#install'</span><span class="p">);</span>
+
+<span class="nb">window</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'beforeinstallprompt'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">event</span><span class="p">.</span><span class="nx">preventDefault</span><span class="p">();</span><span class="w">             </span><span class="c1">// keep the event to use it on our button</span>
+<span class="w">  </span><span class="nx">installEvent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">event</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">installButton</span><span class="p">.</span><span class="nx">hidden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="p">});</span>
+
+<span class="nx">installButton</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'click'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">installEvent</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">installEvent</span><span class="p">.</span><span class="nx">prompt</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">outcome</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">installEvent</span><span class="p">.</span><span class="nx">userChoice</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Install prompt result:'</span><span class="p">,</span><span class="w"> </span><span class="nx">outcome</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">installEvent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">installButton</span><span class="p">.</span><span class="nx">hidden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="p">});</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">sw.js</span><span class="code-actions"><a class="btn-sm" href="../code/pwa-offline/sw.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: sw.js</span>
+<span class="c1">// Service worker: pre-caches the app shell, removes old caches,</span>
+<span class="c1">// and answers requests with two strategies.</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">CACHE_NAME</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'notices-v1'</span><span class="p">;</span><span class="w">          </span><span class="c1">// change to notices-v2 after editing any file</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">PRECACHE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="s1">'./'</span><span class="p">,</span>
+<span class="w">  </span><span class="s1">'index.html'</span><span class="p">,</span>
+<span class="w">  </span><span class="s1">'style.css'</span><span class="p">,</span>
+<span class="w">  </span><span class="s1">'app.js'</span><span class="p">,</span>
+<span class="w">  </span><span class="s1">'notices.json'</span><span class="p">,</span>
+<span class="w">  </span><span class="s1">'offline.html'</span><span class="p">,</span>
+<span class="w">  </span><span class="s1">'manifest.webmanifest'</span><span class="p">,</span>
+<span class="w">  </span><span class="s1">'icons/icon-192.png'</span>
+<span class="p">];</span>
+
+<span class="c1">// install: download and store the app shell</span>
+<span class="nx">self</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'install'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'[SW] Installing'</span><span class="p">,</span><span class="w"> </span><span class="nx">CACHE_NAME</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">event</span><span class="p">.</span><span class="nx">waitUntil</span><span class="p">(</span>
+<span class="w">    </span><span class="nx">caches</span><span class="p">.</span><span class="nx">open</span><span class="p">(</span><span class="nx">CACHE_NAME</span><span class="p">)</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">then</span><span class="p">((</span><span class="nx">cache</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">cache</span><span class="p">.</span><span class="nx">addAll</span><span class="p">(</span><span class="nx">PRECACHE</span><span class="p">))</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">then</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">self</span><span class="p">.</span><span class="nx">skipWaiting</span><span class="p">())</span><span class="w">       </span><span class="c1">// activate the new worker at once</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="c1">// activate: delete caches left by older versions</span>
+<span class="nx">self</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'activate'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'[SW] Activating'</span><span class="p">,</span><span class="w"> </span><span class="nx">CACHE_NAME</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">event</span><span class="p">.</span><span class="nx">waitUntil</span><span class="p">(</span>
+<span class="w">    </span><span class="nx">caches</span><span class="p">.</span><span class="nx">keys</span><span class="p">()</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">then</span><span class="p">((</span><span class="nx">names</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nb">Promise</span><span class="p">.</span><span class="nx">all</span><span class="p">(</span><span class="nx">names</span>
+<span class="w">        </span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">name</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">name</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nx">CACHE_NAME</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">name</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">caches</span><span class="p">.</span><span class="ow">delete</span><span class="p">(</span><span class="nx">name</span><span class="p">))))</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">then</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">self</span><span class="p">.</span><span class="nx">clients</span><span class="p">.</span><span class="nx">claim</span><span class="p">())</span><span class="w">     </span><span class="c1">// control pages that are already open</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="c1">// Marks a cached response, so the page can tell the user it is offline data</span>
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">markFromCache</span><span class="p">(</span><span class="nx">response</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">headers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">Headers</span><span class="p">(</span><span class="nx">response</span><span class="p">.</span><span class="nx">headers</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">headers</span><span class="p">.</span><span class="nx">set</span><span class="p">(</span><span class="s1">'X-From-Cache'</span><span class="p">,</span><span class="w"> </span><span class="s1">'yes'</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">Response</span><span class="p">(</span><span class="k">await</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">blob</span><span class="p">(),</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">status</span><span class="o">:</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">status</span><span class="p">,</span><span class="w"> </span><span class="nx">headers</span><span class="w"> </span><span class="p">});</span>
+<span class="p">}</span>
+
+<span class="c1">// Strategy 1 – network first: fresh data when online, saved copy when offline</span>
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">networkFirst</span><span class="p">(</span><span class="nx">request</span><span class="p">,</span><span class="w"> </span><span class="nx">fallbackUrl</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">cache</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">caches</span><span class="p">.</span><span class="nx">open</span><span class="p">(</span><span class="nx">CACHE_NAME</span><span class="p">);</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="nx">request</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">response</span><span class="p">.</span><span class="nx">ok</span><span class="p">)</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">cache</span><span class="p">.</span><span class="nx">put</span><span class="p">(</span><span class="nx">request</span><span class="p">,</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">clone</span><span class="p">());</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">response</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">cached</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">cache</span><span class="p">.</span><span class="nx">match</span><span class="p">(</span><span class="nx">request</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">cached</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">markFromCache</span><span class="p">(</span><span class="nx">cached</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">fallbackUrl</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">cache</span><span class="p">.</span><span class="nx">match</span><span class="p">(</span><span class="nx">fallbackUrl</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">Response</span><span class="p">.</span><span class="nx">error</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Strategy 2 – cache first: fast for files that rarely change</span>
+<span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">cacheFirst</span><span class="p">(</span><span class="nx">request</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">cached</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">caches</span><span class="p">.</span><span class="nx">match</span><span class="p">(</span><span class="nx">request</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">cached</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">cached</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="nx">request</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">response</span><span class="p">.</span><span class="nx">ok</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">cache</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">caches</span><span class="p">.</span><span class="nx">open</span><span class="p">(</span><span class="nx">CACHE_NAME</span><span class="p">);</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="nx">cache</span><span class="p">.</span><span class="nx">put</span><span class="p">(</span><span class="nx">request</span><span class="p">,</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">clone</span><span class="p">());</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">response</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nx">self</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'fetch'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">request</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">event</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">request</span><span class="p">.</span><span class="nx">method</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">'GET'</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span><span class="w">                      </span><span class="c1">// only GET is cached</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="nx">URL</span><span class="p">(</span><span class="nx">request</span><span class="p">.</span><span class="nx">url</span><span class="p">).</span><span class="nx">origin</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nx">self</span><span class="p">.</span><span class="nx">location</span><span class="p">.</span><span class="nx">origin</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">request</span><span class="p">.</span><span class="nx">mode</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'navigate'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">event</span><span class="p">.</span><span class="nx">respondWith</span><span class="p">(</span><span class="nx">networkFirst</span><span class="p">(</span><span class="nx">request</span><span class="p">,</span><span class="w"> </span><span class="s1">'offline.html'</span><span class="p">));</span><span class="w">   </span><span class="c1">// pages</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">request</span><span class="p">.</span><span class="nx">url</span><span class="p">.</span><span class="nx">endsWith</span><span class="p">(</span><span class="s1">'notices.json'</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">event</span><span class="p">.</span><span class="nx">respondWith</span><span class="p">(</span><span class="nx">networkFirst</span><span class="p">(</span><span class="nx">request</span><span class="p">));</span><span class="w">                   </span><span class="c1">// data</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">event</span><span class="p">.</span><span class="nx">respondWith</span><span class="p">(</span><span class="nx">cacheFirst</span><span class="p">(</span><span class="nx">request</span><span class="p">));</span><span class="w">                     </span><span class="c1">// CSS, JS, images</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">});</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">offline.html</span><span class="code-actions"><a class="btn-sm" href="../code/pwa-offline/offline.html" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="p">&lt;</span><span class="nt">html</span> <span class="na">lang</span><span class="o">=</span><span class="s">"en"</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"UTF-8"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">name</span><span class="o">=</span><span class="s">"viewport"</span> <span class="na">content</span><span class="o">=</span><span class="s">"width=device-width, initial-scale=1"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span>Offline – Student Portal<span class="p">&lt;/</span><span class="nt">title</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"style.css"</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">header</span> <span class="na">class</span><span class="o">=</span><span class="s">"header"</span><span class="p">&gt;&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>You are offline<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;&lt;/</span><span class="nt">header</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">main</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>This page has not been saved for offline use. Please check your
+      connection. Pages you opened earlier, such as Notices, are still available.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"./"</span><span class="p">&gt;</span>Go to Notices<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">main</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">about.html</span><span class="code-actions"><a class="btn-sm" href="../code/pwa-offline/about.html" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="p">&lt;</span><span class="nt">html</span> <span class="na">lang</span><span class="o">=</span><span class="s">"en"</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"UTF-8"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">name</span><span class="o">=</span><span class="s">"viewport"</span> <span class="na">content</span><span class="o">=</span><span class="s">"width=device-width, initial-scale=1"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span>About – Student Portal<span class="p">&lt;/</span><span class="nt">title</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"style.css"</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">header</span> <span class="na">class</span><span class="o">=</span><span class="s">"header"</span><span class="p">&gt;&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>About this App<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;&lt;/</span><span class="nt">header</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">main</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>This page is cached only after you open it once while online.
+      Open it once, go offline and reload: it still appears.
+      If you go offline before ever opening it, you see the offline page instead.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"./"</span><span class="p">&gt;</span>Back to notices<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">main</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">notices.json</span><span class="code-actions"><a class="btn-sm" href="../code/pwa-offline/notices.json" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Semester 6 fee deadline extended to 15 January"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Practical examinations begin on 2 February"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Library open on Saturday from 9 a.m. to 1 p.m."</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Annual function rehearsal in the auditorium at 3 p.m."</span><span class="w"> </span><span class="p">}</span>
+<span class="p">]</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">style.css</span><span class="code-actions"><a class="btn-sm" href="../code/pwa-offline/style.css" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c">/* File: style.css */</span>
+
+<span class="c">/* The hidden attribute must always win over display: flex/grid set below */</span>
+<span class="o">[</span><span class="nt">hidden</span><span class="o">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="w"> </span><span class="cp">!important</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">body</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-family</span><span class="p">:</span><span class="w"> </span><span class="n">system-ui</span><span class="p">,</span><span class="w"> </span><span class="s2">"Segoe UI"</span><span class="p">,</span><span class="w"> </span><span class="n">Roboto</span><span class="p">,</span><span class="w"> </span><span class="n">Arial</span><span class="p">,</span><span class="w"> </span><span class="kc">sans-serif</span><span class="p">;</span>
+<span class="w">  </span><span class="k">line-height</span><span class="p">:</span><span class="w"> </span><span class="mf">1.5</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#1f2933</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#f4f6f9</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">header</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">flex-wrap</span><span class="p">:</span><span class="w"> </span><span class="kc">wrap</span><span class="p">;</span>
+<span class="w">  </span><span class="k">justify-content</span><span class="p">:</span><span class="w"> </span><span class="kc">space-between</span><span class="p">;</span>
+<span class="w">  </span><span class="k">align-items</span><span class="p">:</span><span class="w"> </span><span class="kc">center</span><span class="p">;</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.75</span><span class="kt">rem</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#1a4f8b</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">header</span><span class="w"> </span><span class="nt">h1</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mf">1.25</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">network</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.15</span><span class="kt">rem</span><span class="w"> </span><span class="mf">0.6</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mf">0.85</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">700</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">network</span><span class="p">.</span><span class="nc">online</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#c6f6d5</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#22543d</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">network</span><span class="p">.</span><span class="nc">offline</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#fed7d7</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#822727</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">main</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">max-width</span><span class="p">:</span><span class="w"> </span><span class="mi">640</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="kc">auto</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">notices</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">list-style</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">notices</span><span class="w"> </span><span class="nt">li</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin-bottom</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.75</span><span class="kt">rem</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-left</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#1a4f8b</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.25</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">source</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mf">0.9</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#52606d</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">hint</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.75</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-left</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#b7791f</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#fffbea</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mf">0.9</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">button</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.375</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#1a4f8b</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font</span><span class="p">:</span><span class="w"> </span><span class="kc">inherit</span><span class="p">;</span>
+<span class="w">  </span><span class="k">cursor</span><span class="p">:</span><span class="w"> </span><span class="kc">pointer</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="explanation-of-the-source-code">Explanation of the Source Code</h2>
+<p><strong><code>app.js</code>.</strong> <code>'serviceWorker' in navigator</code> checks for support, so older browsers simply show the page normally (progressive enhancement). Registration waits for <code>load</code> so that downloading the worker's files does not compete with the first display of the page. The install button is shown only when Chrome or Edge fires <code>beforeinstallprompt</code>, which happens when the manifest, icons and service worker meet the browser's installability criteria; <code>event.prompt()</code> must be called from a user action such as a click.</p>
+<p><strong><code>sw.js</code> – install.</strong> <code>event.waitUntil(promise)</code> keeps the worker in the <em>installing</em> state until all files are cached. If any one file in <code>PRECACHE</code> fails to download, <code>addAll()</code> rejects and the installation fails – a common cause of "my service worker does not install".</p>
+<p><strong><code>sw.js</code> – activate.</strong> <code>caches.keys()</code> lists all caches of the site. When the app is changed, <code>CACHE_NAME</code> is changed to <code>notices-v2</code>; the new worker pre-caches into the new cache, and on activation deletes <code>notices-v1</code>, so users never receive a mixture of old and new files.</p>
+<p><strong><code>sw.js</code> – strategies.</strong> In <code>networkFirst</code>, <code>response.clone()</code> is necessary because a response body can be read only once: one copy goes into the cache, the other to the page. Only successful responses (<code>response.ok</code>) are cached, so an error page never replaces good data. When <code>fetch</code> throws (no network), the cached copy is returned with the extra header; for an unvisited page, <code>offline.html</code> is returned. <code>cacheFirst</code> answers instantly from the cache and goes to the network only for files not yet cached.</p>
+<p><strong><code>sw.js</code> – fetch routing.</strong> <code>request.mode === 'navigate'</code> is true when the user opens a page (typing an address, following a link, reloading). Requests to other origins are not handled, so the worker never caches someone else's content.</p>
+<p><strong>Relative paths.</strong> All paths in the manifest, the registration and <code>PRECACHE</code> are relative (<code>./</code>, <code>index.html</code>). The book's Programs 4.14–4.17 use absolute paths (<code>/</code>, <code>/sw.js</code>), which are correct when the app is at the root of a server; relative paths are used here so that the same files also work in the live demo's sub-folder.</p>
+<h2 id="steps-to-execute-the-program">Steps to Execute the Program</h2>
+<ol>
+<li>Right-click <code>index.html</code> &gt; <strong>Open with Live Server</strong>. The page shows four notices and <em>Notices updated at … (from the network)</em>.</li>
+<li>Press <kbd>F12</kbd> &gt; <strong>Application</strong>:
+   - <strong>Manifest</strong> shows the name, colours and the three icons, without errors.
+   - <strong>Service workers</strong> shows <code>sw.js</code> – <em>activated and is running</em>.
+   - <strong>Cache storage &gt; notices-v1</strong> lists the cached files.
+   The Console shows <code>Service worker registered. Scope: http://127.0.0.1:5500/</code> (DevTools may need <strong>Preserve log</strong> for messages from the first load).</li>
+<li><strong>Go offline:</strong> in <strong>Application &gt; Service workers</strong>, tick <strong>Offline</strong> (or Network panel &gt; throttling &gt; <em>Offline</em>). Reload: the page still opens, the badge shows <strong>Offline</strong>, and the line reads <em>Showing saved notices (from the service worker cache)</em>.</li>
+<li>Still offline, click <strong>About this app</strong> without having opened it before: <code>offline.html</code> is shown. Go online, open About once, go offline again and reload it: now it appears from the cache.</li>
+<li><strong>Install:</strong> click <strong>Install this app</strong> (or the install icon in the address bar). The app opens in its own window and appears in the Start menu.</li>
+<li><strong>Update test:</strong> change a notice in <code>notices.json</code> while online and reload – the new text appears (network first). Change <code>style.css</code>, then also change <code>CACHE_NAME</code> to <code>notices-v2</code>, and reload twice to see the new style (cache first needs a new cache version).</li>
+</ol>
+<p>The <a href="../demos/pwa-offline/">live demo</a> on this website is the same app served over HTTPS and can be installed from there.</p>
+<h2 id="output">Output</h2>
+<figure class="fig" id="fig-prc-10-001"><a href="../assets/images/practicals/prc-10-001.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-10-001.png" alt="Notices PWA Online – Data from the Network" loading="lazy"></a><figcaption><strong>Figure PRC-10-001:</strong> Notices PWA Online – Data from the Network <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig" id="fig-prc-10-002"><a href="../assets/images/practicals/prc-10-002.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-10-002.png" alt="Same Page Reloaded While Offline – Data from the Service Worker Cache" loading="lazy"></a><figcaption><strong>Figure PRC-10-002:</strong> Same Page Reloaded While Offline – Data from the Service Worker Cache <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig" id="fig-prc-10-003"><a href="../assets/images/practicals/prc-10-003.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-10-003.png" alt="Offline Fallback for a Page That Was Never Visited" loading="lazy"></a><figcaption><strong>Figure PRC-10-003:</strong> Offline Fallback for a Page That Was Never Visited <span class="chip ok">Verified capture</span></figcaption></figure>
+<p>The values below were read by the automated test (Chrome, served at <code>http://localhost:8080/pwa-offline/</code>) after loading the page online, switching the browser to offline and reloading:</p>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Console and page values read by the test</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>Service worker registered. Scope: http://localhost:8080/pwa-offline/
+ONLINE source:  Notices updated at 12:47:40 pm (from the network).
+OFFLINE source: Showing saved notices (from the service worker cache).   badge = Offline
+about.html opened offline (never visited) → page title: Offline – Student Portal
+Cache "notices-v1" contains: index.html, style.css, app.js, offline.html,
+  manifest.webmanifest, icons/icon-192.png, ./ (the folder address), notices.json
+</code></pre></div></div>
+<figure class="fig placeholder" id="fig-prc-10-004"><div class="ph" role="img" aria-label="Screenshot placeholder: Application Panel – Manifest and Installability"><span class="ph-id">PRC-10-004</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Chrome DevTools Application panel with Manifest selected, showing Identity (name Student Portal Notices, short name Notices), Presentation (start URL, theme colour #1a4f8b, display standalone) and the three icons, with no installability errors.</span></div><figcaption><strong>Figure PRC-10-004:</strong> Application Panel – Manifest and Installability</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-10-005"><div class="ph" role="img" aria-label="Screenshot placeholder: Application Panel – Service Worker and Offline Checkbox"><span class="ph-id">PRC-10-005</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Application panel with Service workers selected, showing sw.js with Status: activated and is running, and the Offline, Update on reload and Bypass for network checkboxes; Offline is ticked.</span></div><figcaption><strong>Figure PRC-10-005:</strong> Application Panel – Service Worker and Offline Checkbox</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-10-006"><div class="ph" role="img" aria-label="Screenshot placeholder: Cache Storage Contents"><span class="ph-id">PRC-10-006</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Application panel with Cache storage &gt; notices-v1 selected, listing the cached requests (./, index.html, style.css, app.js, notices.json, offline.html, manifest.webmanifest, icons/icon-192.png) with their response types and times.</span></div><figcaption><strong>Figure PRC-10-006:</strong> Cache Storage Contents</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-10-007"><div class="ph" role="img" aria-label="Screenshot placeholder: The PWA Installed and Running in Its Own Window"><span class="ph-id">PRC-10-007</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Notices app open in its own standalone window (no address bar), with the app icon and name Student Portal Notices in the title bar, after clicking Install this app; optionally the Start menu entry beside it.</span></div><figcaption><strong>Figure PRC-10-007:</strong> The PWA Installed and Running in Its Own Window</figcaption></figure>
+<h2 id="testing-and-verification">Testing and Verification</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First load (online)</td>
+<td>Notices shown <em>from the network</em>; worker registered</td>
+</tr>
+<tr>
+<td>Application &gt; Manifest</td>
+<td>No errors; three icons shown</td>
+</tr>
+<tr>
+<td>Application &gt; Service workers</td>
+<td><code>sw.js</code> activated and running</td>
+</tr>
+<tr>
+<td>Offline + reload</td>
+<td>Page opens; badge <em>Offline</em>; notices <em>from the service worker cache</em></td>
+</tr>
+<tr>
+<td>Offline + unvisited page</td>
+<td><code>offline.html</code> shown</td>
+</tr>
+<tr>
+<td>Visited page offline</td>
+<td>Page shown from the cache</td>
+</tr>
+<tr>
+<td>Address bar (Chrome or Edge)</td>
+<td>An install icon appears; installing opens the app in its own window</td>
+</tr>
+<tr>
+<td>Change <code>CACHE_NAME</code></td>
+<td>Old cache deleted after the new worker activates</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-errors-and-troubleshooting">Common Errors and Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Service worker registration failed: … The URL protocol of the current origin ('null') is not supported</em></td>
+<td>Page opened by double-clicking (<code>file:///</code>)</td>
+<td>Open with Live Server (<code>http://127.0.0.1:5500</code>).</td>
+</tr>
+<tr>
+<td>Worker stays in <em>installing</em> or is <em>redundant</em></td>
+<td>A file listed in <code>PRECACHE</code> does not exist (404)</td>
+<td>Check every path and file name in <code>PRECACHE</code>.</td>
+</tr>
+<tr>
+<td>Changes to CSS/JS never appear</td>
+<td>Cache-first serves the old copy</td>
+<td>Change <code>CACHE_NAME</code>, or tick <strong>Update on reload</strong>, or <strong>Clear site data</strong>.</td>
+</tr>
+<tr>
+<td>Offline reload shows <em>from the network</em></td>
+<td>The browser's HTTP cache answered</td>
+<td>Fetch the data with <code>{ cache: 'no-cache' }</code>, as in <code>app.js</code>.</td>
+</tr>
+<tr>
+<td>No install button</td>
+<td>Installability criteria not met, or the app is already installed</td>
+<td>Check <strong>Application &gt; Manifest</strong> for errors; icons of 192 and 512 px are required.</td>
+</tr>
+<tr>
+<td><em>Uncaught (in promise) TypeError: Failed to execute 'put' on 'Cache': Response body is already used</em></td>
+<td>The same response put in the cache and returned</td>
+<td>Use <code>response.clone()</code> for one of them.</td>
+</tr>
+<tr>
+<td>Worker controls the wrong pages</td>
+<td>Scope is the folder of <code>sw.js</code></td>
+<td>Place <code>sw.js</code> at the top of the app folder.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<p>A Progressive Web App was developed with a web app manifest, a registered service worker that pre-cached the app shell and cleaned up old caches, network-first handling of pages and data, cache-first handling of static files, and an offline fallback page. The test confirmed that the page opened offline with the saved notices, that an unvisited page showed the offline page, and that the expected files were stored in the cache.</p>
+<h2 id="viva-voce-questions-with-answers">Viva-Voce Questions with Answers</h2>
+<details class="qa"><summary>1. What is a Progressive Web App?</summary><div class="qa-body"><p>A web application that uses a manifest, a service worker and HTTPS to provide app-like features: installation on the device, its own window, fast loading and offline use, while remaining an ordinary website.</p></div></details>
+<details class="qa"><summary>2. What is a service worker? Can it access the DOM?</summary><div class="qa-body"><p>A JavaScript file that the browser runs in the background, separately from web pages, acting as a proxy between the pages and the network. It cannot access the DOM; it communicates with pages through events and messages.</p></div></details>
+<details class="qa"><summary>3. Explain the service worker life cycle.</summary><div class="qa-body"><p>Register → install (usually pre-cache files) → waiting (if an older worker still controls pages) → activate (usually delete old caches) → idle/fetch (handles requests) → terminated when idle, restarted when needed.</p></div></details>
+<details class="qa"><summary>4. Why do service workers require HTTPS?</summary><div class="qa-body"><p>Because they can intercept and change every request of a site; on insecure HTTP an attacker on the network could inject a malicious worker. <code>localhost</code> is allowed for development.</p></div></details>
+<details class="qa"><summary>5. What is the purpose of the web app manifest?</summary><div class="qa-body"><p>It tells the browser how the app should appear when installed: name, short name, icons, start URL, scope, display mode (such as <code>standalone</code>) and theme/background colours.</p></div></details>
+<details class="qa"><summary>6. Compare cache-first and network-first strategies.</summary><div class="qa-body"><p>Cache-first answers from the cache and uses the network only when nothing is cached – fast, suitable for static files, but may show old content. Network-first tries the network and falls back to the cache – fresh content when online, suitable for pages and data, but slower on poor connections.</p></div></details>
+<details class="qa"><summary>7. What does event.waitUntil() do?</summary><div class="qa-body"><p>It tells the browser to keep the service worker alive, and to treat the install or activate step as unfinished, until the given promise settles.</p></div></details>
+<details class="qa"><summary>8. Why is response.clone() used?</summary><div class="qa-body"><p>A Response body is a stream that can be read only once. To both store a response in the cache and return it to the page, one copy must be cloned.</p></div></details>
+<details class="qa"><summary>9. How are updates of a PWA delivered to users?</summary><div class="qa-body"><p>When <code>sw.js</code> changes by even one byte, the browser installs the new worker. Changing the cache name makes it pre-cache fresh files and delete the old cache during activation.</p></div></details>
+<details class="qa"><summary>10. What is the scope of a service worker?</summary><div class="qa-body"><p>The set of pages it controls – by default the folder containing <code>sw.js</code> and everything beneath it.</p></div></details>
+<h2 id="additional-practice-tasks">Additional Practice Tasks</h2>
+<ol>
+<li>Add the <em>stale-while-revalidate</em> strategy of Program 7.12 for the icons and compare it with cache-first.</li>
+<li>Show a banner "A new version is available – Reload" when a new service worker is waiting, and call <code>skipWaiting()</code> only when the user clicks it.</li>
+<li>Add a <code>notices.html</code> page and include it in <code>PRECACHE</code>; check that it opens offline without being visited.</li>
+<li>Run a Lighthouse audit and fix any suggestions in the <em>Best practices</em> category.</li>
+</ol>
+<h2 id="downloadable-source-code">Downloadable Source Code</h2>
+<p>Download <code>pwa-offline.zip</code> (including the icons) with the button at the top of the page.</p>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="react-router.html"><span>Previous</span>Practical 9</a><a class="next" href="express-server.html"><span>Next</span>Practical 11</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Companion website to the textbook <em>Advanced Web Development</em> by Dr. Puneet Kumar.</p>
+  <p><a href="../index.html">Home</a> · <a href="../installations/index.html">Installation guides</a> · <a href="../practicals/index.html">Laboratory exercises</a> · <a href="#content">Back to top</a></p>
+</footer>
+<script src="../assets/js/site.js?v=3" defer></script>
+</body>
+</html>

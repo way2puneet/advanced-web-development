@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node.js with npm Installation Guide – Advanced Web Development Companion</title>
+<meta name="description" content="Runs JavaScript outside the browser and installs packages.">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AWD</span><span>Practical Companion</span></a>
+  <nav aria-label="Main" class="topnav">
+    <a href="../installations/index.html">Installations</a>
+    <a href="../practicals/index.html">Practicals</a>
+    <a href="../index.html#search" class="search-link">Search</a>
+  </nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../installations/index.html">Installation Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">Node.js with npm</span></nav>
+<div class="layout">
+  <main id="content" tabindex="-1">
+    <p class="kicker">Installation Guide 3 of 6 · Windows 11 · QR code in Chapter 3</p><h1>Node.js with npm Installation Guide</h1>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#introduction-to-nodejs-and-npm">Introduction to Node.js and npm</a></li><li><a href="#purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</a></li><li><a href="#hardware-and-software-requirements">Hardware and Software Requirements</a></li><li><a href="#prerequisites-and-dependencies">Prerequisites and Dependencies</a></li><li><a href="#official-website-and-download-link">Official Website and Download Link</a></li><li><a href="#selecting-the-appropriate-version">Selecting the Appropriate Version</a></li><li><a href="#downloading-nodejs">Downloading Node.js</a></li><li><a href="#installing-nodejs">Installing Node.js</a></li><li><a href="#initial-configuration-and-setup">Initial Configuration and Setup</a></li><li><a href="#configuration-of-environment-variables">Configuration of Environment Variables</a></li><li><a href="#installation-of-necessary-packages">Installation of Necessary Packages</a></li><li><a href="#launching-nodejs-for-the-first-time">Launching Node.js for the First Time</a></li><li><a href="#understanding-the-basic-interface">Understanding the Basic Interface</a></li><li><a href="#verification-of-successful-installation">Verification of Successful Installation</a></li><li><a href="#creating-and-running-a-simple-test-program">Creating and Running a Simple Test Program</a></li><li><a href="#common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</a></li><li><a href="#important-precautions-and-useful-tips">Important Precautions and Useful Tips</a></li><li><a href="#final-installation-verification-checklist">Final Installation Verification Checklist</a></li></ol></details>
+    <h2 id="introduction-to-nodejs-and-npm">Introduction to Node.js and npm</h2>
+<p><strong>Node.js</strong> is a program that runs JavaScript outside the web browser. Inside a browser, JavaScript can only work with the page; with Node.js, the same language can read and write files, start web servers, talk to databases and run command-line tools. Node.js is built on <strong>V8</strong>, the JavaScript engine of Google Chrome.</p>
+<p><strong>npm</strong> (Node Package Manager) is installed together with Node.js. It downloads and manages <strong>packages</strong> – ready-made libraries such as Express, React, the MongoDB driver and bcrypt – from the online npm registry, and records them in a project's <code>package.json</code> file. The related command <strong>npx</strong> runs a package's command without installing it permanently, as in <code>npx vite</code>.</p>
+<h2 id="purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What Node.js and npm are used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chapter 3 (QR code before Section 3.1.6)</td>
+<td>Creating React projects with <code>npm create vite@latest</code> and running <code>npm run dev</code></td>
+</tr>
+<tr>
+<td>Chapter 4</td>
+<td>Running React Router, Vitest and Playwright (<code>npm install -D vitest</code>, <code>npm init playwright@latest</code>)</td>
+</tr>
+<tr>
+<td>Chapter 5</td>
+<td>Event loop, modules, the <code>http</code> module, Express servers and REST APIs</td>
+</tr>
+<tr>
+<td>Chapter 6</td>
+<td>Database drivers (<code>mysql2</code>, <code>pg</code>, <code>mongodb</code>), <code>bcrypt</code>, <code>express-session</code>, <code>jsonwebtoken</code></td>
+</tr>
+<tr>
+<td>Chapters 7 and 8</td>
+<td>Webpack, caching headers, security middleware</td>
+</tr>
+<tr>
+<td>Practicals 7–19</td>
+<td>Every React and server practical</td>
+</tr>
+</tbody>
+</table>
+<p>The same installation is used for all these chapters; Node.js is installed only once.</p>
+<h2 id="hardware-and-software-requirements">Hardware and Software Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Operating system</td>
+<td>64-bit Windows 11 (or Windows 10)</td>
+</tr>
+<tr>
+<td>Processor</td>
+<td>x64 (Intel/AMD) or Arm64</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>4 GB minimum; 8 GB recommended for React development</td>
+</tr>
+<tr>
+<td>Disk space</td>
+<td>About 100 MB for Node.js; each project's <code>node_modules</code> folder takes 20–200 MB more</td>
+</tr>
+<tr>
+<td>Account rights</td>
+<td>Administrator rights (the installer writes to <code>C:\Program Files</code>)</td>
+</tr>
+<tr>
+<td>Internet</td>
+<td>Needed for the installer and for every <code>npm install</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="prerequisites-and-dependencies">Prerequisites and Dependencies</h2>
+<ul>
+<li><strong>Visual Studio Code</strong> should already be installed (<a href="vscode.html">guide</a>), with <strong>Command Prompt</strong> chosen as its default terminal profile.</li>
+<li>No other software is needed. Packages that contain compiled code, such as <code>bcrypt</code> (Practical 14), are distributed with ready-built Windows files, so the optional <em>Tools for Native Modules</em> (Step 8) are not required for this book.</li>
+</ul>
+<h2 id="official-website-and-download-link">Official Website and Download Link</h2>
+<ul>
+<li><strong>Official download page:</strong> <a href="https://nodejs.org/en/download">https://nodejs.org/en/download</a></li>
+<li><strong>Home page:</strong> <a href="https://nodejs.org/">https://nodejs.org/</a></li>
+</ul>
+<h2 id="selecting-the-appropriate-version">Selecting the Appropriate Version</h2>
+<p>Node.js publishes two kinds of release:</p>
+<table>
+<thead>
+<tr>
+<th>Release type</th>
+<th>Meaning</th>
+<th>Use it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LTS (Long-Term Support)</strong></td>
+<td>A version that receives bug and security fixes for about 30 months. Node.js 26 became the Active LTS version on 28 October 2026.</td>
+<td><strong>Yes. Install the latest LTS version (26.x).</strong></td>
+</tr>
+<tr>
+<td>Current</td>
+<td>The newest version with the latest features, which changes often.</td>
+<td>No – for experiments only.</td>
+</tr>
+</tbody>
+</table>
+<p>On the download page choose:</p>
+<ol>
+<li><strong>Version:</strong> the version marked <strong>LTS</strong> (for example <em>v26.x.x (LTS)</em>).</li>
+<li><strong>Operating system:</strong> <strong>Windows</strong>.</li>
+<li><strong>Architecture:</strong> <strong>x64</strong> for Intel or AMD processors (check <strong>Settings &gt; System &gt; About &gt; System type</strong>); <strong>ARM64</strong> only for Snapdragon laptops.</li>
+<li><strong>Package:</strong> <strong>Windows Installer (.msi)</strong>.</li>
+</ol>
+<aside class="callout note"><p class="callout-title">Older Node.js versions</p><p>The programs on this website were run with Node.js 26 LTS. Node.js 24 LTS also works. Versions older than 20.19 must be updated, because the React build tool Vite and the <code>--env-file</code> option used by several practicals need a recent Node.js.</p></aside>
+<h2 id="downloading-nodejs">Downloading Node.js</h2>
+<h3 id="1-open-the-download-page">1. Open the Download Page</h3>
+<p>Open the browser, go to <code>https://nodejs.org/en/download</code> and wait for the page to load. The upper part of the page offers commands for installing Node.js through version managers; scroll to the part that offers ready-made installers ("Or get a prebuilt Node.js").</p>
+<figure class="fig placeholder" id="fig-ins-node-001"><div class="ph" role="img" aria-label="Screenshot placeholder: Node.js Download Page"><span class="ph-id">INS-NODE-001</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The official Node.js download page showing the selection of the LTS version, Windows, x64 and the Windows Installer (.msi) button.</span></div><figcaption><strong>Figure INS-NODE-001:</strong> Node.js Download Page</figcaption></figure>
+<h3 id="2-download-the-windows-installer">2. Download the Windows Installer</h3>
+<p>Make the selections given above and click <strong>Windows Installer (.msi)</strong>. The browser saves a file named in the form <code>node-v26.x.x-x64.msi</code> (about 30 MB) in the <strong>Downloads</strong> folder.</p>
+<figure class="fig placeholder" id="fig-ins-node-002"><div class="ph" role="img" aria-label="Screenshot placeholder: Node.js Installer Downloaded"><span class="ph-id">INS-NODE-002</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The browser&#x27;s downloads panel showing node-v26.x.x-x64.msi completely downloaded.</span></div><figcaption><strong>Figure INS-NODE-002:</strong> Node.js Installer Downloaded</figcaption></figure>
+<h2 id="installing-nodejs">Installing Node.js</h2>
+<h3 id="3-start-the-setup-wizard">3. Start the Setup Wizard</h3>
+<p>Open the <strong>Downloads</strong> folder in File Explorer and double-click <code>node-v26.x.x-x64.msi</code>. The <strong>Node.js Setup</strong> wizard opens with the screen <strong>Welcome to the Node.js Setup Wizard</strong>. Click <strong>Next</strong>.</p>
+<figure class="fig placeholder" id="fig-ins-node-003"><div class="ph" role="img" aria-label="Screenshot placeholder: Welcome Screen of the Node.js Setup Wizard"><span class="ph-id">INS-NODE-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The first screen of the Node.js Setup wizard, titled Welcome to the Node.js Setup Wizard, with the Next button.</span></div><figcaption><strong>Figure INS-NODE-003:</strong> Welcome Screen of the Node.js Setup Wizard</figcaption></figure>
+<h3 id="4-accept-the-license-agreement">4. Accept the License Agreement</h3>
+<p>On the <strong>End-User License Agreement</strong> screen, read the terms, select <strong>I accept the terms in the License Agreement</strong> and click <strong>Next</strong>.</p>
+<figure class="fig placeholder" id="fig-ins-node-004"><div class="ph" role="img" aria-label="Screenshot placeholder: End-User License Agreement Screen"><span class="ph-id">INS-NODE-004</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The End-User License Agreement screen of the Node.js setup with the checkbox I accept the terms in the License Agreement selected.</span></div><figcaption><strong>Figure INS-NODE-004:</strong> End-User License Agreement Screen</figcaption></figure>
+<h3 id="5-keep-the-destination-folder">5. Keep the Destination Folder</h3>
+<p>The <strong>Destination Folder</strong> screen shows <code>C:\Program Files\nodejs\</code>. Keep this folder and click <strong>Next</strong>.</p>
+<figure class="fig placeholder" id="fig-ins-node-005"><div class="ph" role="img" aria-label="Screenshot placeholder: Destination Folder Screen"><span class="ph-id">INS-NODE-005</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Destination Folder screen showing the default installation folder C:\Program Files\nodejs\ and the Change… button.</span></div><figcaption><strong>Figure INS-NODE-005:</strong> Destination Folder Screen</figcaption></figure>
+<h3 id="6-keep-all-features-in-custom-setup">6. Keep All Features in Custom Setup</h3>
+<p>The <strong>Custom Setup</strong> screen lists the parts of Node.js that will be installed:</p>
+<ul>
+<li><strong>Node.js runtime</strong> – the <code>node</code> program itself.</li>
+<li><strong>npm package manager</strong> – the <code>npm</code> and <code>npx</code> commands.</li>
+<li><strong>Online documentation shortcuts</strong> – Start menu links to the Node.js website.</li>
+<li><strong>Add to PATH</strong> – adds the Node.js folder, and the folder in which npm places globally installed commands (<code>%AppData%\npm</code>), to the <strong>Path</strong> environment variable, so that <code>node</code> and <code>npm</code> work in any Command Prompt window.</li>
+</ul>
+<p>Keep every feature at its default setting (<em>Will be installed on local hard drive</em>) and click <strong>Next</strong>. <strong>Do not remove <em>Add to PATH</em>.</strong></p>
+<figure class="fig placeholder" id="fig-ins-node-006"><div class="ph" role="img" aria-label="Screenshot placeholder: Custom Setup Screen"><span class="ph-id">INS-NODE-006</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Custom Setup screen with the feature tree showing Node.js runtime, npm package manager, Online documentation shortcuts and Add to PATH, all set to be installed.</span></div><figcaption><strong>Figure INS-NODE-006:</strong> Custom Setup Screen</figcaption></figure>
+<h3 id="7-leave-tools-for-native-modules-unticked">7. Leave Tools for Native Modules Unticked</h3>
+<p>The <strong>Tools for Native Modules</strong> screen offers to install, through a separate PowerShell window, the Python and Visual Studio Build Tools needed to compile packages written in C or C++ (it also installs the Chocolatey package manager and can take a long time). Packages used in the book come ready-built for Windows, so <strong>leave the checkbox cleared</strong> and click <strong>Next</strong>.</p>
+<figure class="fig placeholder" id="fig-ins-node-007"><div class="ph" role="img" aria-label="Screenshot placeholder: Tools for Native Modules Screen"><span class="ph-id">INS-NODE-007</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Tools for Native Modules screen with the checkbox Automatically install the necessary tools… cleared.</span></div><figcaption><strong>Figure INS-NODE-007:</strong> Tools for Native Modules Screen</figcaption></figure>
+<h3 id="8-install">8. Install</h3>
+<p>On the <strong>Ready to install Node.js</strong> screen, click <strong>Install</strong>. Windows shows a <strong>User Account Control</strong> prompt asking <em>Do you want to allow this app to make changes to your device?</em>; click <strong>Yes</strong>. A progress bar shows the installation, which takes about a minute.</p>
+<figure class="fig placeholder" id="fig-ins-node-008"><div class="ph" role="img" aria-label="Screenshot placeholder: Ready to Install Node.js"><span class="ph-id">INS-NODE-008</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Ready to install Node.js screen with the Install button (with the administrator shield icon).</span></div><figcaption><strong>Figure INS-NODE-008:</strong> Ready to Install Node.js</figcaption></figure>
+<figure class="fig placeholder" id="fig-ins-node-009"><div class="ph" role="img" aria-label="Screenshot placeholder: User Account Control Prompt for the Node.js Installer"><span class="ph-id">INS-NODE-009</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Windows User Account Control dialog asking Do you want to allow this app to make changes to your device?, naming Windows Installer / Node.js, with Yes and No buttons.</span></div><figcaption><strong>Figure INS-NODE-009:</strong> User Account Control Prompt for the Node.js Installer</figcaption></figure>
+<h3 id="9-finish-the-installation">9. Finish the Installation</h3>
+<p>The final screen reads <strong>Completed the Node.js Setup Wizard</strong>. Click <strong>Finish</strong>.</p>
+<figure class="fig placeholder" id="fig-ins-node-010"><div class="ph" role="img" aria-label="Screenshot placeholder: Completed the Node.js Setup Wizard"><span class="ph-id">INS-NODE-010</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The last screen of the Node.js setup reporting that the installation is complete, with the Finish button.</span></div><figcaption><strong>Figure INS-NODE-010:</strong> Completed the Node.js Setup Wizard</figcaption></figure>
+<h2 id="initial-configuration-and-setup">Initial Configuration and Setup</h2>
+<p>Node.js needs no configuration for the book. Three optional npm settings are useful in some situations:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>When to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>npm config set fund false</code></td>
+<td>Hides the "packages are looking for funding" message after <code>npm install</code></td>
+</tr>
+<tr>
+<td><code>npm config set proxy http://proxy.college.ac.in:8080</code> and <code>npm config set https-proxy http://proxy.college.ac.in:8080</code></td>
+<td>Only if the college network reaches the internet through a proxy server (ask the laboratory staff for the address)</td>
+</tr>
+<tr>
+<td><code>npm config get registry</code></td>
+<td>Should print <code>https://registry.npmjs.org/</code>; another value means a different registry has been set</td>
+</tr>
+</tbody>
+</table>
+<h2 id="configuration-of-environment-variables">Configuration of Environment Variables</h2>
+<p>The installer adds two folders to the Path (Step 6):</p>
+<ul>
+<li><code>C:\Program Files\nodejs\</code> (system Path) – contains <code>node.exe</code>, <code>npm.cmd</code> and <code>npx.cmd</code>.</li>
+<li><code>C:\Users\&lt;your user name&gt;\AppData\Roaming\npm</code> (user Path) – where commands installed with <code>npm install -g</code> are placed.</li>
+</ul>
+<p>To see them, press <kbd>Windows</kbd>, type <code>environment</code>, open <strong>Edit the system environment variables</strong>, click <strong>Environment Variables…</strong> and open <strong>Path</strong> in each list.</p>
+<figure class="fig placeholder" id="fig-ins-node-011"><div class="ph" role="img" aria-label="Screenshot placeholder: Node.js Folders in the Path Variable"><span class="ph-id">INS-NODE-011</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Edit environment variable dialog for the system Path, listing C:\Program Files\nodejs\ among the entries.</span></div><figcaption><strong>Figure INS-NODE-011:</strong> Node.js Folders in the Path Variable</figcaption></figure>
+<p>Environment variables are read by a program only when it starts. <strong>Close every Command Prompt and VS Code window and open them again after installing Node.js.</strong></p>
+<h2 id="installation-of-necessary-packages">Installation of Necessary Packages</h2>
+<p>Packages are installed <strong>per project</strong>, not once for the whole computer. Inside a project folder, <code>npm install express</code> downloads Express into that project's <code>node_modules</code> folder and records it in its <code>package.json</code>. When you download a practical from this website, run <code>npm install</code> once in its folder; npm reads <code>package.json</code> and installs everything listed there. Nothing needs to be installed globally for this book.</p>
+<h2 id="launching-nodejs-for-the-first-time">Launching Node.js for the First Time</h2>
+<p>Node.js has no window of its own; it is used from a terminal. Typing <code>node</code> alone starts the <strong>REPL</strong> (Read–Eval–Print Loop), where JavaScript can be typed line by line:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>node
+</code></pre></div>
+<div class="code output"><div class="code-head"><span class="code-name">Output</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>Welcome to Node.js v26.x.x.
+Type ".help" for more information.
+&gt; 2 + 3
+5
+&gt; 'Ludhiana'.toUpperCase()
+'LUDHIANA'
+&gt; .exit
+</code></pre></div>
+<p>Type <code>.exit</code> (or press <kbd>Ctrl</kbd>+<kbd>C</kbd> twice) to leave the REPL.</p>
+<figure class="fig placeholder" id="fig-ins-node-012"><div class="ph" role="img" aria-label="Screenshot placeholder: The Node.js REPL"><span class="ph-id">INS-NODE-012</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">A Command Prompt window running node, showing the welcome line with the version, two expressions evaluated (2 + 3 and &#x27;Ludhiana&#x27;.toUpperCase()) with their results, and .exit.</span></div><figcaption><strong>Figure INS-NODE-012:</strong> The Node.js REPL</figcaption></figure>
+<h2 id="understanding-the-basic-interface">Understanding the Basic Interface</h2>
+<p>Four commands are used again and again in the book:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node file.js</code></td>
+<td>Runs the JavaScript file <code>file.js</code></td>
+</tr>
+<tr>
+<td><code>npm init -y</code></td>
+<td>Creates a <code>package.json</code> file in the current folder with default values</td>
+</tr>
+<tr>
+<td><code>npm install</code> (or <code>npm i</code>)</td>
+<td>Installs all packages listed in <code>package.json</code>; with a name, as in <code>npm install express</code>, it adds that package</td>
+</tr>
+<tr>
+<td><code>npm run &lt;name&gt;</code></td>
+<td>Runs a script defined in the <code>"scripts"</code> part of <code>package.json</code>, such as <code>npm run dev</code>; <code>npm start</code> is a shortcut for <code>npm run start</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="verification-of-successful-installation">Verification of Successful Installation</h2>
+<h3 id="10-check-the-versions">10. Check the Versions</h3>
+<p>Open a <strong>new</strong> Command Prompt window and type the two commands below, one at a time:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>node -v
+npm -v
+</code></pre></div>
+<div class="code output"><div class="code-head"><span class="code-name">Output</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>v26.x.x
+11.x.x
+</code></pre></div>
+<p>The first line is the Node.js version and must begin with <code>v26</code> (or <code>v24</code>). The second line is the npm version. Exact numbers will differ.</p>
+<figure class="fig placeholder" id="fig-ins-node-013"><div class="ph" role="img" aria-label="Screenshot placeholder: Checking the Node.js and npm Versions"><span class="ph-id">INS-NODE-013</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">A Command Prompt window showing node -v printing v26.x.x and npm -v printing 11.x.x.</span></div><figcaption><strong>Figure INS-NODE-013:</strong> Checking the Node.js and npm Versions</figcaption></figure>
+<h3 id="11-check-from-the-vs-code-terminal">11. Check from the VS Code Terminal</h3>
+<p>Open VS Code, press <kbd>Ctrl</kbd>+<kbd><code>&lt;/kbd&gt; and run</code>node -v` again. If the version appears in Command Prompt but not in VS Code, close VS Code completely and start it again.</p>
+<h2 id="creating-and-running-a-simple-test-program">Creating and Running a Simple Test Program</h2>
+<h3 id="12-a-first-nodejs-program">12. A First Node.js Program</h3>
+<p>In Command Prompt create a folder and open it in VS Code:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">md</span> C:\awd\test-node
+<span class="k">cd</span> C:\awd\test-node
+code .
+</code></pre></div>
+<p>Create a file <code>hello.js</code> with this code:</p>
+<div class="code code"><div class="code-head"><span class="code-name">hello.js</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// A first Node.js program: uses a core module, so no package is needed</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">os</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'node:os'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Aman Sharma'</span><span class="p">;</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`Hello, </span><span class="si">${</span><span class="nx">name</span><span class="si">}</span><span class="sb">!`</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`Node.js version: </span><span class="si">${</span><span class="nx">process</span><span class="p">.</span><span class="nx">version</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`Platform: </span><span class="si">${</span><span class="nx">os</span><span class="p">.</span><span class="nx">platform</span><span class="p">()</span><span class="si">}</span><span class="sb">, CPU cores: </span><span class="si">${</span><span class="nx">os</span><span class="p">.</span><span class="nx">cpus</span><span class="p">().</span><span class="nx">length</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+</code></pre></div>
+<p>Create <code>package.json</code> in the same folder so that Node.js treats <code>.js</code> files as ECMAScript modules (the style used throughout the book):</p>
+<div class="code code"><div class="code-head"><span class="code-name">package.json</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"test-node"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0.0"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"module"</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Run the program in the VS Code terminal:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>node hello.js
+</code></pre></div>
+<div class="code output"><div class="code-head"><span class="code-name">Output</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>Hello, Aman Sharma!
+Node.js version: v26.x.x
+Platform: win32, CPU cores: 8
+</code></pre></div>
+<p>The number of cores depends on your computer.</p>
+<figure class="fig placeholder" id="fig-ins-node-014"><div class="ph" role="img" aria-label="Screenshot placeholder: Running a First Node.js Program in VS Code"><span class="ph-id">INS-NODE-014</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">VS Code with hello.js open in the editor and the terminal showing node hello.js and its three output lines.</span></div><figcaption><strong>Figure INS-NODE-014:</strong> Running a First Node.js Program in VS Code</figcaption></figure>
+<h3 id="13-install-a-package-and-start-a-web-server">13. Install a Package and Start a Web Server</h3>
+<p>This step checks that npm can download packages from the internet. In the same folder run:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm install express
+</code></pre></div>
+<p>npm downloads Express and the packages it depends on, creates the folder <code>node_modules</code> and the file <code>package-lock.json</code>, and adds <code>"express"</code> to <code>package.json</code>. Then create <code>server.js</code>:</p>
+<div class="code code"><div class="code-head"><span class="code-name">server.js</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">import</span><span class="w"> </span><span class="nx">express</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'express'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">express</span><span class="p">();</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'/'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="s1">'Node.js and Express are working.'</span><span class="p">));</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">listen</span><span class="p">(</span><span class="mf">3000</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Open http://localhost:3000'</span><span class="p">));</span>
+</code></pre></div>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>node server.js
+</code></pre></div>
+<p>Open <code>http://localhost:3000</code> in the browser. It shows <em>Node.js and Express are working.</em> Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in the terminal to stop the server.</p>
+<figure class="fig placeholder" id="fig-ins-node-015"><div class="ph" role="img" aria-label="Screenshot placeholder: Express Test Server Running"><span class="ph-id">INS-NODE-015</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The terminal showing npm install express completed and node server.js printing Open http://localhost:3000, beside the browser showing Node.js and Express are working. at localhost:3000.</span></div><figcaption><strong>Figure INS-NODE-015:</strong> Express Test Server Running</figcaption></figure>
+<p>When Node.js starts a server for the first time, <strong>Windows Defender Firewall</strong> may ask whether <em>Node.js JavaScript Runtime</em> may communicate on networks. Allow it on <strong>Private networks</strong> only.</p>
+<figure class="fig placeholder" id="fig-ins-node-016"><div class="ph" role="img" aria-label="Screenshot placeholder: Windows Security Alert for Node.js"><span class="ph-id">INS-NODE-016</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Windows Defender Firewall alert for Node.js JavaScript Runtime with Private networks selected and Public networks cleared, and the Allow access button.</span></div><figcaption><strong>Figure INS-NODE-016:</strong> Windows Security Alert for Node.js</figcaption></figure>
+<h2 id="common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>'node' is not recognized as an internal or external command</em></td>
+<td>The window was opened before installation, or <em>Add to PATH</em> was removed</td>
+<td>Close and reopen Command Prompt/VS Code. If it persists, run the installer again and choose <strong>Repair</strong>, keeping <em>Add to PATH</em>.</td>
+</tr>
+<tr>
+<td><em>npm.ps1 cannot be loaded because running scripts is disabled on this system</em></td>
+<td>The terminal is PowerShell</td>
+<td>Use Command Prompt (set it as VS Code's default profile), or run <code>npm.cmd</code> instead of <code>npm</code>.</td>
+</tr>
+<tr>
+<td><em>npm error code ENOENT … Could not read package.json</em></td>
+<td>The command was run in the wrong folder</td>
+<td><code>cd</code> into the project folder (the one containing <code>package.json</code>) first.</td>
+</tr>
+<tr>
+<td><em>npm error code ETIMEDOUT / ECONNRESET / UNABLE_TO_GET_ISSUER_CERT_LOCALLY</em></td>
+<td>No internet, or a college proxy/firewall</td>
+<td>Check the connection; set the proxy as shown in <em>Initial Configuration</em>; ask the laboratory staff.</td>
+</tr>
+<tr>
+<td><em>npm error code EPERM … operation not permitted</em></td>
+<td>Antivirus or another program (often VS Code) is locking a file in <code>node_modules</code></td>
+<td>Close the dev server and other VS Code windows, delete <code>node_modules</code>, run <code>npm install</code> again.</td>
+</tr>
+<tr>
+<td><em>Error: listen EADDRINUSE: address already in use :::3000</em></td>
+<td>Another server already uses port 3000</td>
+<td>Stop the other server (<kbd>Ctrl</kbd>+<kbd>C</kbd> in its terminal), or start this one on another port: <code>set "PORT=3001" &amp;&amp; npm start</code>.</td>
+</tr>
+<tr>
+<td><em>Vite requires Node.js version 20.19+ or 22.12+</em></td>
+<td>An old Node.js is installed</td>
+<td>Install the current LTS version from nodejs.org; the new installer replaces the old version.</td>
+</tr>
+<tr>
+<td><em>SyntaxError: Cannot use import statement outside a module</em></td>
+<td><code>package.json</code> has no <code>"type": "module"</code></td>
+<td>Add <code>"type": "module"</code> to <code>package.json</code>.</td>
+</tr>
+<tr>
+<td><em>node: .env: not found</em></td>
+<td>A script uses <code>--env-file=.env</code> but <code>.env</code> has not been created</td>
+<td>Copy <code>.env.example</code> to <code>.env</code> (<code>copy .env.example .env</code>).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="important-precautions-and-useful-tips">Important Precautions and Useful Tips</h2>
+<ul>
+<li><strong>Never copy or submit the <code>node_modules</code> folder.</strong> It is large and is recreated with <code>npm install</code>. When you share a project, share <code>package.json</code> and the source files only (the ZIP files on this website already exclude it).</li>
+<li>Keep <code>package-lock.json</code> in your projects; it records the exact package versions so that <code>npm install</code> gives the same result on another computer.</li>
+<li>Run <code>npm install</code> again whenever <code>package.json</code> changes.</li>
+<li>To update Node.js later, download the newer LTS installer and run it; it upgrades the existing installation.</li>
+<li>Students who need several Node.js versions can use a version manager such as <em>nvm for Windows</em>, but it is not needed for this book.</li>
+</ul>
+<h2 id="final-installation-verification-checklist">Final Installation Verification Checklist</h2>
+<ul class="checklist" data-key="nodejs"><li><label><input type="checkbox"> <code>node -v</code> prints <code>v26.…</code> (or <code>v24.…</code>) in a new Command Prompt window.</label></li><li><label><input type="checkbox"> <code>npm -v</code> prints a version number.</label></li><li><label><input type="checkbox"> <code>node -v</code> also works in the VS Code terminal.</label></li><li><label><input type="checkbox"> <code>node hello.js</code> prints the greeting and the Node.js version.</label></li><li><label><input type="checkbox"> <code>npm install express</code> completes without errors.</label></li><li><label><input type="checkbox"> The Express test server shows its message at <code>http://localhost:3000</code> and stops with <kbd>Ctrl</kbd>+<kbd>C</kbd>.</label></li></ul>
+<p><strong>Next:</strong> <a href="postman.html">Postman</a>. To create your first React project, follow <em>Project Setup</em> in <a href="../practicals/react-hooks.html">Practical 7</a>.</p>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="xampp.html"><span>Previous</span>XAMPP (MySQL/MariaDB Server)</a><a class="next" href="postman.html"><span>Next</span>Postman</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Companion website to the textbook <em>Advanced Web Development</em> by Dr. Puneet Kumar.</p>
+  <p><a href="../index.html">Home</a> · <a href="../installations/index.html">Installation guides</a> · <a href="../practicals/index.html">Laboratory exercises</a> · <a href="#content">Back to top</a></p>
+</footer>
+<script src="../assets/js/site.js?v=3" defer></script>
+</body>
+</html>

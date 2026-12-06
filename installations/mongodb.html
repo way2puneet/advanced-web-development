@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MongoDB Community Server and mongosh Installation Guide – Advanced Web Development Companion</title>
+<meta name="description" content="The document database (with mongosh and MongoDB Compass) used in Chapter 6 and Practicals 13 and 18.">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AWD</span><span>Practical Companion</span></a>
+  <nav aria-label="Main" class="topnav">
+    <a href="../installations/index.html">Installations</a>
+    <a href="../practicals/index.html">Practicals</a>
+    <a href="../index.html#search" class="search-link">Search</a>
+  </nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../installations/index.html">Installation Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">MongoDB Community Server and mongosh</span></nav>
+<div class="layout">
+  <main id="content" tabindex="-1">
+    <p class="kicker">Installation Guide 5 of 6 · Windows 11 · QR code in Chapter 6</p><h1>MongoDB Community Server and mongosh Installation Guide</h1>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#introduction-to-mongodb-community-server">Introduction to MongoDB Community Server</a></li><li><a href="#purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</a></li><li><a href="#hardware-and-software-requirements">Hardware and Software Requirements</a></li><li><a href="#prerequisites-and-dependencies">Prerequisites and Dependencies</a></li><li><a href="#official-website-and-download-link">Official Website and Download Link</a></li><li><a href="#selecting-the-appropriate-version">Selecting the Appropriate Version</a></li><li><a href="#downloading-mongodb-community-server">Downloading MongoDB Community Server</a></li><li><a href="#installing-mongodb-community-server">Installing MongoDB Community Server</a></li><li><a href="#initial-configuration-and-setup">Initial Configuration and Setup</a></li><li><a href="#configuration-of-environment-variables">Configuration of Environment Variables</a></li><li><a href="#installation-of-the-mongodb-shell-mongosh">Installation of the MongoDB Shell (mongosh)</a></li><li><a href="#launching-mongosh-and-understanding-the-basic-interface">Launching mongosh and Understanding the Basic Interface</a></li><li><a href="#verification-of-successful-installation">Verification of Successful Installation</a></li><li><a href="#creating-and-running-a-simple-test-program">Creating and Running a Simple Test Program</a></li><li><a href="#using-mongodb-compass">Using MongoDB Compass</a></li><li><a href="#common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</a></li><li><a href="#important-precautions-and-useful-tips">Important Precautions and Useful Tips</a></li><li><a href="#final-installation-verification-checklist">Final Installation Verification Checklist</a></li></ol></details>
+    <h2 id="introduction-to-mongodb-community-server">Introduction to MongoDB Community Server</h2>
+<p><strong>MongoDB</strong> is a NoSQL <em>document database</em>. Instead of tables with fixed columns, it stores <strong>documents</strong> – records written in a JSON-like form, such as <code>{ "rollNo": "BCA2301", "name": "Aman Sharma", "course": "BCA" }</code> – inside <strong>collections</strong>. Documents in the same collection may have different fields, and a field may itself hold an object or an array. Inside the database, documents are stored in a binary form called <strong>BSON</strong>.</p>
+<p>The free edition of the database server is called <strong>MongoDB Community Server</strong>. On Windows it is distributed as an <strong>MSI</strong> (Microsoft Installer) package, which installs the server through a series of setup screens and can set it up as a <strong>Windows service</strong> – a program that Windows runs in the background and starts automatically whenever the computer is switched on. The command-line client, the <strong>MongoDB Shell (mongosh)</strong>, is installed separately at the end of this guide.</p>
+<h2 id="purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chapter 6, Section 6.6 (QR code)</td>
+<td>Programs 6.13–6.19: connecting with the official <code>mongodb</code> driver, inserting, finding, updating and deleting documents, the MongoDB data module for the Student API</td>
+</tr>
+<tr>
+<td>Practical 13</td>
+<td>Connecting a Node.js application to MongoDB and performing basic queries</td>
+</tr>
+<tr>
+<td>Practical 18</td>
+<td>Query optimisation and indexing, measured with <code>explain()</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="hardware-and-software-requirements">Hardware and Software Requirements</h2>
+<p>Before downloading MongoDB, confirm that the computer meets the following requirements:</p>
+<ul>
+<li><strong>Operating system:</strong> 64-bit Windows 11 (or Windows 10) on an x86_64 (Intel or AMD) processor.</li>
+<li><strong>User rights:</strong> An account with administrator rights, because the installer creates a Windows service and writes to the Program Files folder.</li>
+<li><strong>Internet connection:</strong> A working internet connection and a web browser to download the installer files.</li>
+<li><strong>Disk space:</strong> About 1 GB free on drive C: for the program files, and more for the databases created later (Practical 18 creates about 60 MB of data).</li>
+<li><strong>Memory:</strong> 4 GB minimum; 8 GB recommended.</li>
+</ul>
+<h2 id="prerequisites-and-dependencies">Prerequisites and Dependencies</h2>
+<ul>
+<li>No other software is required by the server itself.</li>
+<li><strong>Node.js</strong> (<a href="nodejs.html">guide</a>) is needed to run the programs of Chapter 6 and the practicals.</li>
+<li><strong>MongoDB Compass</strong>, the graphical tool, is offered by the server installer (Step 7); its use is explained in <em>Using MongoDB Compass</em> below.</li>
+</ul>
+<h2 id="official-website-and-download-link">Official Website and Download Link</h2>
+<ul>
+<li><strong>MongoDB Download Center (Community Server):</strong> <a href="https://www.mongodb.com/try/download/community">https://www.mongodb.com/try/download/community</a></li>
+<li><strong>MongoDB Shell (mongosh):</strong> <a href="https://www.mongodb.com/try/download/shell">https://www.mongodb.com/try/download/shell</a></li>
+<li><strong>Documentation:</strong> <a href="https://www.mongodb.com/docs/manual/">https://www.mongodb.com/docs/manual/</a></li>
+</ul>
+<h2 id="selecting-the-appropriate-version">Selecting the Appropriate Version</h2>
+<p>The download page shows three drop-down lists. Make the following selections:</p>
+<table>
+<thead>
+<tr>
+<th>Drop-down</th>
+<th>Choose</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Version</strong></td>
+<td>The latest release marked <em>current</em>, for example <strong>9.0.x</strong></td>
+<td>The newest stable server; the programs also work on 8.0</td>
+</tr>
+<tr>
+<td><strong>Platform</strong></td>
+<td><strong>Windows x64</strong></td>
+<td>64-bit Windows on Intel/AMD</td>
+</tr>
+<tr>
+<td><strong>Package</strong></td>
+<td><strong>msi</strong></td>
+<td>The installer with setup screens (the <em>zip</em> package needs manual setup)</td>
+</tr>
+</tbody>
+</table>
+<p>Avoid versions marked <em>rc</em> (release candidate) or <em>development release</em>.</p>
+<h2 id="downloading-mongodb-community-server">Downloading MongoDB Community Server</h2>
+<h3 id="1-open-the-download-center">1. Open the Download Center</h3>
+<p>Open a web browser and go to the MongoDB Download Center at <code>https://www.mongodb.com/try/download/community</code>. Scroll to the box titled <strong>MongoDB Community Server Download</strong>.</p>
+<h3 id="2-select-and-download-the-installer">2. Select and Download the Installer</h3>
+<ol>
+<li>In <strong>Version</strong>, select the latest release, for example 9.0.1.</li>
+<li>In <strong>Platform</strong>, select <strong>Windows x64</strong>.</li>
+<li>In <strong>Package</strong>, select <strong>msi</strong>.</li>
+<li>Click the <strong>Download</strong> button.</li>
+</ol>
+<p>The browser saves the installer file, named in the form <code>mongodb-windows-x86_64-9.0.1-signed.msi</code>, in the <strong>Downloads</strong> folder.</p>
+<figure class="fig placeholder" id="fig-ins-mdb-001"><div class="ph" role="img" aria-label="Screenshot placeholder: MongoDB Community Server Download Page"><span class="ph-id">INS-MDB-001</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The MongoDB Download Center with Version set to the latest 9.0 release, Platform set to Windows x64 and Package set to msi, and the green Download button.</span></div><figcaption><strong>Figure INS-MDB-001:</strong> MongoDB Community Server Download Page</figcaption></figure>
+<h2 id="installing-mongodb-community-server">Installing MongoDB Community Server</h2>
+<h3 id="3-start-the-setup-wizard">3. Start the Setup Wizard</h3>
+<p>Open File Explorer, go to the <strong>Downloads</strong> folder and double-click the downloaded <code>.msi</code> file. The MongoDB setup wizard opens with its <strong>Welcome</strong> screen. Click <strong>Next</strong>.</p>
+<figure class="fig placeholder" id="fig-ins-mdb-002"><div class="ph" role="img" aria-label="Screenshot placeholder: Welcome Screen of the MongoDB Setup Wizard"><span class="ph-id">INS-MDB-002</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The first screen of the MongoDB Community Server setup wizard, titled Welcome to the MongoDB … Setup Wizard, with the Next button.</span></div><figcaption><strong>Figure INS-MDB-002:</strong> Welcome Screen of the MongoDB Setup Wizard</figcaption></figure>
+<h3 id="4-accept-the-license-agreement">4. Accept the License Agreement</h3>
+<p>The next screen, <strong>End-User License Agreement</strong>, displays the terms under which MongoDB may be used. Read the terms, select the checkbox <strong>I accept the terms in the License Agreement</strong>, and click <strong>Next</strong>. The <strong>Next</strong> button remains disabled until the checkbox is selected.</p>
+<figure class="fig placeholder" id="fig-ins-mdb-003"><div class="ph" role="img" aria-label="Screenshot placeholder: End-User License Agreement Screen"><span class="ph-id">INS-MDB-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The End-User License Agreement screen of the MongoDB setup with the acceptance checkbox selected.</span></div><figcaption><strong>Figure INS-MDB-003:</strong> End-User License Agreement Screen</figcaption></figure>
+<h3 id="5-choose-the-setup-type">5. Choose the Setup Type</h3>
+<p>The <strong>Choose Setup Type</strong> screen offers two choices. <strong>Complete</strong> installs all program features in the default folder, and <strong>Custom</strong> allows the features and the installation folder to be chosen. Click <strong>Complete</strong>, which is the recommended choice for students. The program files are then installed in the folder <code>C:\Program Files\MongoDB\Server\9.0\</code>.</p>
+<figure class="fig placeholder" id="fig-ins-mdb-004"><div class="ph" role="img" aria-label="Screenshot placeholder: Choose Setup Type Screen"><span class="ph-id">INS-MDB-004</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Choose Setup Type screen with the Complete and Custom buttons and their descriptions.</span></div><figcaption><strong>Figure INS-MDB-004:</strong> Choose Setup Type Screen</figcaption></figure>
+<h3 id="6-configure-mongodb-as-a-windows-service">6. Configure MongoDB as a Windows Service</h3>
+<p>The <strong>Service Configuration</strong> screen decides how the MongoDB server will run. Its fields control the following settings:</p>
+<ul>
+<li><strong>Install MongoD as a Service:</strong> When this checkbox is selected, the MongoDB server program, <code>mongod</code>, is installed as a Windows service that starts automatically. Keep it selected.</li>
+<li><strong>Run service as Network Service user:</strong> Runs the service under a built-in Windows account with limited rights, which is safer than a personal account. It is selected by default.</li>
+<li><strong>Service Name:</strong> The name by which Windows identifies the service. The default is <strong>MongoDB</strong>.</li>
+<li><strong>Data Directory:</strong> The folder in which MongoDB stores the database files: <code>C:\Program Files\MongoDB\Server\9.0\data\</code>.</li>
+<li><strong>Log Directory:</strong> The folder in which MongoDB writes its log, a record of the server's activities and errors: <code>C:\Program Files\MongoDB\Server\9.0\log\</code>.</li>
+</ul>
+<p>Keep all the default values and click <strong>Next</strong>.</p>
+<figure class="fig placeholder" id="fig-ins-mdb-005"><div class="ph" role="img" aria-label="Screenshot placeholder: Service Configuration Screen"><span class="ph-id">INS-MDB-005</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Service Configuration screen with Install MongoD as a Service selected, Run service as Network Service user selected, Service Name MongoDB, and the default Data Directory and Log Directory.</span></div><figcaption><strong>Figure INS-MDB-005:</strong> Service Configuration Screen</figcaption></figure>
+<h3 id="7-choose-whether-to-install-mongodb-compass">7. Choose Whether to Install MongoDB Compass</h3>
+<p>The next screen offers to install <strong>MongoDB Compass</strong>, the official graphical tool for viewing and managing MongoDB data. The checkbox <strong>Install MongoDB Compass</strong> is selected by default. Keep it selected – Compass is used in Practical 18 to see query plans – and click <strong>Next</strong>. (If the Compass installation fails or is skipped, download Compass from <a href="https://www.mongodb.com/try/download/compass">https://www.mongodb.com/try/download/compass</a> – Platform <em>Windows 64-bit (10+)</em>, Package <em>exe</em> – and double-click the file; it installs itself without questions.)</p>
+<figure class="fig placeholder" id="fig-ins-mdb-006"><div class="ph" role="img" aria-label="Screenshot placeholder: Install MongoDB Compass Screen"><span class="ph-id">INS-MDB-006</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The setup screen with the Install MongoDB Compass checkbox selected.</span></div><figcaption><strong>Figure INS-MDB-006:</strong> Install MongoDB Compass Screen</figcaption></figure>
+<h3 id="8-install-mongodb">8. Install MongoDB</h3>
+<p>The <strong>Ready to install</strong> screen confirms that all choices have been made. Click <strong>Install</strong>. Windows displays a <strong>User Account Control</strong> prompt; click <strong>Yes</strong>. A progress bar shows the files being copied and the service being created. The installation usually takes a few minutes, and longer when Compass is also being installed.</p>
+<figure class="fig placeholder" id="fig-ins-mdb-007"><div class="ph" role="img" aria-label="Screenshot placeholder: Ready to Install Screen"><span class="ph-id">INS-MDB-007</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Ready to install MongoDB screen with the Install button.</span></div><figcaption><strong>Figure INS-MDB-007:</strong> Ready to Install Screen</figcaption></figure>
+<h3 id="9-finish-the-installation">9. Finish the Installation</h3>
+<p>When the files have been copied, the wizard shows its final screen, <strong>Completed the MongoDB Setup Wizard</strong>. Click <strong>Finish</strong>. The MongoDB service has now been installed and started, and the server is waiting for connections on <strong>port 27017</strong> of the computer itself. A port is a numbered channel through which programs communicate, and 27017 is the standard port of MongoDB.</p>
+<figure class="fig placeholder" id="fig-ins-mdb-008"><div class="ph" role="img" aria-label="Screenshot placeholder: Completed Screen of the Setup Wizard"><span class="ph-id">INS-MDB-008</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The final screen of the MongoDB setup wizard with the Finish button.</span></div><figcaption><strong>Figure INS-MDB-008:</strong> Completed Screen of the Setup Wizard</figcaption></figure>
+<h2 id="initial-configuration-and-setup">Initial Configuration and Setup</h2>
+<h3 id="10-check-the-mongodb-service">10. Check the MongoDB Service</h3>
+<p>Press <kbd>Windows</kbd>+<kbd>R</kbd>, type <code>services.msc</code> and press <kbd>Enter</kbd>. In the list, find <strong>MongoDB Server (MongoDB)</strong>. Its <strong>Status</strong> should be <strong>Running</strong> and its <strong>Startup Type</strong> <strong>Automatic</strong>.</p>
+<figure class="fig placeholder" id="fig-ins-mdb-009"><div class="ph" role="img" aria-label="Screenshot placeholder: MongoDB Service in the Services Console"><span class="ph-id">INS-MDB-009</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Windows Services console with the entry MongoDB Server (MongoDB) selected, showing Status Running and Startup Type Automatic.</span></div><figcaption><strong>Figure INS-MDB-009:</strong> MongoDB Service in the Services Console</figcaption></figure>
+<p>The service can also be stopped and started from a Command Prompt opened <strong>as administrator</strong> (press <kbd>Windows</kbd>, type <code>cmd</code>, right-click <strong>Command Prompt</strong>, <strong>Run as administrator</strong>):</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>net stop MongoDB
+net start MongoDB
+</code></pre></div>
+<div class="code output"><div class="code-head"><span class="code-name">Output</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>The MongoDB Server (MongoDB) service is stopping.
+The MongoDB Server (MongoDB) service was stopped successfully.
+
+The MongoDB Server (MongoDB) service is starting.
+The MongoDB Server (MongoDB) service was started successfully.
+</code></pre></div>
+<p>In an ordinary (non-administrator) Command Prompt, Windows reports <em>System error 5 has occurred. Access is denied.</em></p>
+<h2 id="configuration-of-environment-variables">Configuration of Environment Variables</h2>
+<h3 id="11-add-the-mongodb-bin-folder-to-the-path-optional">11. Add the MongoDB bin Folder to the Path (Optional)</h3>
+<p>The server program <code>mongod.exe</code> is in <code>C:\Program Files\MongoDB\Server\9.0\bin</code>. To run it from any folder:</p>
+<ol>
+<li>Press <kbd>Windows</kbd>, type <code>environment</code>, and click <strong>Edit the system environment variables</strong>. Click <strong>Environment Variables…</strong>.</li>
+<li>Under <strong>System variables</strong>, select <strong>Path</strong> and click <strong>Edit…</strong>.</li>
+<li>Click <strong>New</strong>, type <code>C:\Program Files\MongoDB\Server\9.0\bin</code> and press <kbd>Enter</kbd>. Click <strong>OK</strong>.</li>
+<li>Click <strong>OK</strong> in the remaining dialogs, and close every open Command Prompt window.</li>
+</ol>
+<figure class="fig placeholder" id="fig-ins-mdb-010"><div class="ph" role="img" aria-label="Screenshot placeholder: Adding the MongoDB bin Folder to the Path"><span class="ph-id">INS-MDB-010</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Edit environment variable dialog for the system Path with the new entry C:\Program Files\MongoDB\Server\9.0\bin selected.</span></div><figcaption><strong>Figure INS-MDB-010:</strong> Adding the MongoDB bin Folder to the Path</figcaption></figure>
+<h2 id="installation-of-the-mongodb-shell-mongosh">Installation of the MongoDB Shell (mongosh)</h2>
+<h3 id="12-download-and-install-mongosh">12. Download and Install mongosh</h3>
+<p>The MongoDB Shell is not included in the server installer. Open <code>https://www.mongodb.com/try/download/shell</code>, choose <strong>Platform: Windows 64-bit (10+) (MSI)</strong>, keep the latest version, and click <strong>Download</strong>. Double-click the downloaded file (named like <code>mongosh-2.5.x-x64.msi</code>) and follow its screens: <strong>Next</strong> on the Welcome screen, keep the <strong>Destination Folder</strong>, <strong>Install</strong> (click <strong>Yes</strong> if User Account Control asks), and <strong>Finish</strong>. The mongosh installer adds its folder to the Path automatically.</p>
+<figure class="fig placeholder" id="fig-ins-mdb-011"><div class="ph" role="img" aria-label="Screenshot placeholder: MongoDB Shell Download Page"><span class="ph-id">INS-MDB-011</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The MongoDB Shell download page with Platform set to Windows 64-bit (10+) (MSI) and the Download button.</span></div><figcaption><strong>Figure INS-MDB-011:</strong> MongoDB Shell Download Page</figcaption></figure>
+<h3 id="13-install-the-nodejs-driver-in-projects">13. Install the Node.js Driver in Projects</h3>
+<p>In each Node.js project that uses MongoDB, install the official driver:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm install mongodb
+</code></pre></div>
+<h2 id="launching-mongosh-and-understanding-the-basic-interface">Launching mongosh and Understanding the Basic Interface</h2>
+<p>Open a new Command Prompt and type <code>mongosh</code>. Started without a connection string, it connects to the local server at <code>127.0.0.1:27017</code> and shows the prompt <code>test&gt;</code>, which is the name of the current database. The commands below are enough to look around:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>mongosh
+</code></pre></div>
+<div class="code output"><div class="code-head"><span class="code-name">Typed at the mongosh prompt</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>show dbs
+use student_portal
+show collections
+db.students.find()
+exit
+</code></pre></div>
+<p><code>show dbs</code> lists the databases; <code>use</code> switches to a database (it is created when the first document is inserted); <code>db.students.find()</code> lists the documents of the <code>students</code> collection; <code>exit</code> leaves the shell.</p>
+<figure class="fig placeholder" id="fig-ins-mdb-012"><div class="ph" role="img" aria-label="Screenshot placeholder: mongosh Connected to the Local Server"><span class="ph-id">INS-MDB-012</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">A Command Prompt window running mongosh, showing the Current Mongosh Log ID, Connecting to: mongodb://127.0.0.1:27017/…, Using MongoDB: 9.0.x, Using Mongosh: 2.5.x, and the test&gt; prompt with show dbs output (admin, config, local).</span></div><figcaption><strong>Figure INS-MDB-012:</strong> mongosh Connected to the Local Server</figcaption></figure>
+<h2 id="verification-of-successful-installation">Verification of Successful Installation</h2>
+<h3 id="14-check-the-versions">14. Check the Versions</h3>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>mongod --version
+mongosh --version
+</code></pre></div>
+<div class="code output"><div class="code-head"><span class="code-name">Output</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>db version v9.0.x
+Build Info: { ... }
+
+2.5.x
+</code></pre></div>
+<p>If <code>mongod --version</code> reports <em>'mongod' is not recognized…</em>, the bin folder was not added to the Path (Step 11) or the window was opened before the change. <code>mongosh --version</code> must work in any case.</p>
+<figure class="fig placeholder" id="fig-ins-mdb-013"><div class="ph" role="img" aria-label="Screenshot placeholder: Checking the MongoDB Server and Shell Versions"><span class="ph-id">INS-MDB-013</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Command Prompt showing mongod --version with db version v9.0.x and build information, and mongosh --version printing 2.5.x.</span></div><figcaption><strong>Figure INS-MDB-013:</strong> Checking the MongoDB Server and Shell Versions</figcaption></figure>
+<h2 id="creating-and-running-a-simple-test-program">Creating and Running a Simple Test Program</h2>
+<h3 id="15-insert-and-read-a-document-with-mongosh">15. Insert and Read a Document with mongosh</h3>
+<div class="code output"><div class="code-head"><span class="code-name">Typed at the mongosh prompt</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>use student_portal
+db.students.insertOne({ rollNo: "BCA2301", name: "Aman Sharma", course: "BCA", semester: 6 })
+db.students.find({ course: "BCA" })
+</code></pre></div>
+<p><code>insertOne</code> answers <code>{ acknowledged: true, insertedId: ObjectId('…') }</code> and <code>find</code> shows the document with its automatically created <code>_id</code>.</p>
+<h3 id="16-connect-from-nodejs-program-613">16. Connect from Node.js (Program 6.13)</h3>
+<p>Create a folder <code>C:\awd\mongo-test</code> with <code>package.json</code> containing <code>{ "type": "module" }</code>, a <code>.env</code> file and the file <code>mongo-test.js</code> of <strong>Program 6.13</strong>:</p>
+<div class="code code"><div class="code-head"><span class="code-name">.env</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="nv">MONGODB_URI</span><span class="o">=</span>mongodb://127.0.0.1:27017
+<span class="nv">MONGODB_DB</span><span class="o">=</span>student_portal
+</code></pre></div>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm install mongodb
+node --env-file=.env mongo-test.js
+</code></pre></div>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">node --env-file=.env mongo-test.js</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>Connected to MongoDB. Ping reply ok = 1
+Client closed.
+</code></pre></div></div>
+<figure class="fig placeholder" id="fig-ins-mdb-014"><div class="ph" role="img" aria-label="Screenshot placeholder: Program 6.13 Connected to the Local MongoDB Server"><span class="ph-id">INS-MDB-014</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The VS Code terminal showing node --env-file=.env mongo-test.js with the output Connected to MongoDB. Ping reply ok = 1 and Client closed.</span></div><figcaption><strong>Figure INS-MDB-014:</strong> Program 6.13 Connected to the Local MongoDB Server</figcaption></figure>
+<aside class="callout tip"><p class="callout-title">localhost or 127.0.0.1?</p><p>The book's <code>.env</code> uses <code>mongodb://localhost:27017</code>. On some Windows computers <code>localhost</code> is resolved to the IPv6 address <code>::1</code>, while MongoDB listens only on the IPv4 address <code>127.0.0.1</code>, giving <em>ECONNREFUSED ::1:27017</em>. Writing <code>127.0.0.1</code> avoids this, which is why the practicals use it.</p></aside>
+<h2 id="using-mongodb-compass">Using MongoDB Compass</h2>
+<p><strong>MongoDB Compass</strong>, installed in Step 7, shows databases, collections and documents in a window, lets you filter documents, and displays the indexes and the query plan (<em>Explain Plan</em>) of a query. It is used in Practicals 13 and 18.</p>
+<h3 id="17-connect-compass-to-the-local-server">17. Connect Compass to the Local Server</h3>
+<p>Start <strong>MongoDB Compass</strong> from the Start menu. On the first start it may ask about automatic updates and usage statistics; choose as you prefer and click <strong>Start</strong>. Click <strong>Add new connection</strong> (<strong>+</strong>), change the URI to <code>mongodb://127.0.0.1:27017</code>, type the name <code>Local MongoDB</code> and click <strong>Save &amp; Connect</strong>. The left panel lists the databases of the server.</p>
+<figure class="fig placeholder" id="fig-ins-mdb-015"><div class="ph" role="img" aria-label="Screenshot placeholder: New Connection Dialog of MongoDB Compass"><span class="ph-id">INS-MDB-015</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Compass New Connection dialog with the URI mongodb://127.0.0.1:27017, the Name box containing Local MongoDB, and the Save &amp; Connect button.</span></div><figcaption><strong>Figure INS-MDB-015:</strong> New Connection Dialog of MongoDB Compass</figcaption></figure>
+<h3 id="18-look-at-the-documents">18. Look at the Documents</h3>
+<p>Open <strong>student_portal &gt; students</strong> (created in Step 15). The <strong>Documents</strong> tab lists the documents; type <code>{ course: "BCA" }</code> in the <strong>Filter</strong> bar and click <strong>Find</strong> to filter them. The <strong>Indexes</strong> tab lists the indexes, and the <strong>Explain</strong> button shows how MongoDB executed the current filter – <strong>COLLSCAN</strong> (every document read) or <strong>IXSCAN</strong> (an index used), with the numbers of documents and index keys examined.</p>
+<figure class="fig placeholder" id="fig-ins-mdb-016"><div class="ph" role="img" aria-label="Screenshot placeholder: Documents Tab of the students Collection in Compass"><span class="ph-id">INS-MDB-016</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Compass with student_portal &gt; students selected in the left tree, the Documents tab showing the student documents, and the filter { course: &quot;BCA&quot; } in the Filter bar.</span></div><figcaption><strong>Figure INS-MDB-016:</strong> Documents Tab of the students Collection in Compass</figcaption></figure>
+<h2 id="common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>MongoServerSelectionError: connect ECONNREFUSED 127.0.0.1:27017</em></td>
+<td>The MongoDB service is not running</td>
+<td>Start it with <code>net start MongoDB</code> (administrator) or in <code>services.msc</code>.</td>
+</tr>
+<tr>
+<td><em>ECONNREFUSED ::1:27017</em></td>
+<td><code>localhost</code> resolved to IPv6</td>
+<td>Use <code>mongodb://127.0.0.1:27017</code> in <code>.env</code>.</td>
+</tr>
+<tr>
+<td><em>System error 5 has occurred. Access is denied.</em></td>
+<td><code>net start/stop</code> in a normal Command Prompt</td>
+<td>Open Command Prompt <strong>as administrator</strong>.</td>
+</tr>
+<tr>
+<td><em>'mongosh' is not recognized…</em></td>
+<td>mongosh not installed, or the window was opened before installation</td>
+<td>Install mongosh (Step 12) and open a new window.</td>
+</tr>
+<tr>
+<td>The service fails to start: <em>Error 1067: The process terminated unexpectedly</em></td>
+<td>Damaged data files after a power cut, or the data folder is not accessible</td>
+<td>Read the log in <code>C:\Program Files\MongoDB\Server\9.0\log\mongod.log</code>; ask the laboratory staff before deleting any data.</td>
+</tr>
+<tr>
+<td>Compass installation step fails during setup</td>
+<td>Network or policy problem</td>
+<td>Finish the server installation and install Compass separately from its download page (see Step 7).</td>
+</tr>
+<tr>
+<td><em>E11000 duplicate key error</em> when re-running Practical 13</td>
+<td>The documents were inserted earlier</td>
+<td>Run <code>npm run reset</code> in the practical folder, then insert again.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="important-precautions-and-useful-tips">Important Precautions and Useful Tips</h2>
+<ul>
+<li>Keep connection strings in <code>.env</code> (variable <code>MONGODB_URI</code>) and never commit <code>.env</code>; for MongoDB Atlas the string contains a password.</li>
+<li>A locally installed server accepts connections only from the same computer (<code>bindIp 127.0.0.1</code>). Do not change this in a laboratory or on public Wi-Fi.</li>
+<li>MongoDB creates a database and a collection the first time a document is inserted, so a misspelt name silently creates a new, empty database. Check with <code>show dbs</code>.</li>
+<li>For a cloud database instead of a local one, MongoDB Atlas offers a free cluster; only the connection string in <code>.env</code> changes.</li>
+</ul>
+<h2 id="final-installation-verification-checklist">Final Installation Verification Checklist</h2>
+<ul class="checklist" data-key="mongodb"><li><label><input type="checkbox"> The <strong>MongoDB Server (MongoDB)</strong> service is <em>Running</em> with startup type <em>Automatic</em>.</label></li><li><label><input type="checkbox"> <code>mongosh</code> connects and shows the <code>test&gt;</code> prompt.</label></li><li><label><input type="checkbox"> <code>mongosh --version</code> prints a version number (and <code>mongod --version</code> if the Path was set).</label></li><li><label><input type="checkbox"> A document can be inserted and found in the <code>student_portal</code> database with mongosh.</label></li><li><label><input type="checkbox"> MongoDB Compass connects to <code>mongodb://127.0.0.1:27017</code> and shows the documents.</label></li><li><label><input type="checkbox"> Program 6.13 prints <em>Connected to MongoDB. Ping reply ok = 1</em>.</label></li></ul>
+<p><strong>Next:</strong> <a href="redis.html">Redis Server</a>.</p>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="postman.html"><span>Previous</span>Postman</a><a class="next" href="redis.html"><span>Next</span>Redis Server</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Companion website to the textbook <em>Advanced Web Development</em> by Dr. Puneet Kumar.</p>
+  <p><a href="../index.html">Home</a> · <a href="../installations/index.html">Installation guides</a> · <a href="../practicals/index.html">Laboratory exercises</a> · <a href="#content">Back to top</a></p>
+</footer>
+<script src="../assets/js/site.js?v=3" defer></script>
+</body>
+</html>

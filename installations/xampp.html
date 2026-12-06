@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XAMPP (MySQL/MariaDB Server) Installation Guide – Advanced Web Development Companion</title>
+<meta name="description" content="The database server used by the MySQL programs of Chapter 6.">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AWD</span><span>Practical Companion</span></a>
+  <nav aria-label="Main" class="topnav">
+    <a href="../installations/index.html">Installations</a>
+    <a href="../practicals/index.html">Practicals</a>
+    <a href="../index.html#search" class="search-link">Search</a>
+  </nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../installations/index.html">Installation Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">XAMPP (MySQL/MariaDB Server)</span></nav>
+<div class="layout">
+  <main id="content" tabindex="-1">
+    <p class="kicker">Installation Guide 2 of 6 · Windows 11 · QR code in Chapter 6</p><h1>XAMPP (MySQL/MariaDB Server) Installation Guide</h1>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#introduction-to-xampp">Introduction to XAMPP</a></li><li><a href="#purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</a></li><li><a href="#hardware-and-software-requirements">Hardware and Software Requirements</a></li><li><a href="#prerequisites-and-dependencies">Prerequisites and Dependencies</a></li><li><a href="#official-website-and-download-link">Official Website and Download Link</a></li><li><a href="#selecting-the-appropriate-version">Selecting the Appropriate Version</a></li><li><a href="#downloading-xampp">Downloading XAMPP</a></li><li><a href="#installing-xampp">Installing XAMPP</a></li><li><a href="#launching-xampp-and-understanding-the-control-panel">Launching XAMPP and Understanding the Control Panel</a></li><li><a href="#initial-configuration-and-setup">Initial Configuration and Setup</a></li><li><a href="#configuration-of-environment-variables">Configuration of Environment Variables</a></li><li><a href="#installation-of-necessary-packages">Installation of Necessary Packages</a></li><li><a href="#verification-of-successful-installation">Verification of Successful Installation</a></li><li><a href="#creating-and-running-a-simple-test-program">Creating and Running a Simple Test Program</a></li><li><a href="#common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</a></li><li><a href="#important-precautions-and-useful-tips">Important Precautions and Useful Tips</a></li><li><a href="#final-installation-verification-checklist">Final Installation Verification Checklist</a></li></ol></details>
+    <h2 id="introduction-to-xampp">Introduction to XAMPP</h2>
+<p><strong>XAMPP</strong> is a free package that installs a complete local web-server environment in one step. Its name lists the main programs it contains: <strong>X</strong> (cross-platform), <strong>A</strong>pache web server, <strong>M</strong>ariaDB database server (a compatible replacement for MySQL), <strong>P</strong>HP and <strong>P</strong>erl. It also contains <strong>phpMyAdmin</strong>, a web page for managing MariaDB databases, and the <strong>XAMPP Control Panel</strong>, a window with buttons for starting and stopping each server.</p>
+<p>In this book XAMPP is used only for its <strong>MySQL-compatible database server</strong>. The Node.js programs of Chapter 6 connect to it through the <code>mysql2</code> driver, exactly as they would connect to MySQL.</p>
+<h2 id="purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chapter 6, Section 6.3 (QR code)</td>
+<td>Programs 6.1–6.8: creating the <code>student_portal</code> database, connection pools, CRUD queries, error codes, the MySQL data module for the Student API</td>
+</tr>
+<tr>
+<td>Chapter 8, Section 8.2</td>
+<td>Programs 8.1–8.4: SQL injection and safe parameterised queries, least-privilege accounts</td>
+</tr>
+</tbody>
+</table>
+<p>XAMPP is <strong>not</strong> needed for the laboratory exercises; the practicals use MongoDB and Redis.</p>
+<h2 id="hardware-and-software-requirements">Hardware and Software Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Operating system</td>
+<td>Windows 11 or Windows 10, 64-bit</td>
+</tr>
+<tr>
+<td>Disk space</td>
+<td>About 1 GB in <code>C:\xampp</code></td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>2 GB free</td>
+</tr>
+<tr>
+<td>Account rights</td>
+<td>Administrator rights for installation</td>
+</tr>
+<tr>
+<td>Ports</td>
+<td>3306 for MariaDB; 80 and 443 for Apache (needed only for phpMyAdmin)</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>Microsoft Visual C++ Redistributable (already present on most computers; see <em>Common Errors</em>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="prerequisites-and-dependencies">Prerequisites and Dependencies</h2>
+<ul>
+<li><strong>Node.js</strong> (<a href="nodejs.html">guide</a>) and <strong>VS Code</strong> for running the Chapter 6 programs.</li>
+<li>If <strong>MySQL Server</strong> or another MariaDB is already installed and running as a Windows service, it already uses port 3306. Either use that server instead of XAMPP, or stop it before starting XAMPP's MariaDB.</li>
+</ul>
+<h2 id="official-website-and-download-link">Official Website and Download Link</h2>
+<ul>
+<li><strong>Official download page:</strong> <a href="https://www.apachefriends.org/download.html">https://www.apachefriends.org/download.html</a></li>
+</ul>
+<h2 id="selecting-the-appropriate-version">Selecting the Appropriate Version</h2>
+<p>The page offers XAMPP for Windows with different PHP versions. Choose the <strong>newest version</strong> in the list (8.2.12 when this guide was written). The PHP version does not matter for this book, because only the database server is used. The installer is named <code>xampp-windows-x64-8.2.12-0-VS16-installer.exe</code>.</p>
+<h2 id="downloading-xampp">Downloading XAMPP</h2>
+<h3 id="1-download-the-installer">1. Download the Installer</h3>
+<p>Open <code>https://www.apachefriends.org/download.html</code> and click <strong>Download (64 bit)</strong> for the newest version under <em>XAMPP for Windows</em>. The download is served by SourceForge and starts after a few seconds. The file is about 150 MB.</p>
+<figure class="fig placeholder" id="fig-ins-xampp-001"><div class="ph" role="img" aria-label="Screenshot placeholder: XAMPP Download Page"><span class="ph-id">INS-XAMPP-001</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Apache Friends download page showing XAMPP for Windows with the list of versions and the Download (64 bit) button for the newest version.</span></div><figcaption><strong>Figure INS-XAMPP-001:</strong> XAMPP Download Page</figcaption></figure>
+<h2 id="installing-xampp">Installing XAMPP</h2>
+<h3 id="2-start-the-installer-and-read-the-warnings">2. Start the Installer and Read the Warnings</h3>
+<p>Double-click the installer and click <strong>Yes</strong> in the User Account Control prompt. Two messages may appear before the wizard:</p>
+<ul>
+<li>A question about <strong>antivirus software</strong> slowing down the installation – click <strong>Yes</strong> to continue.</li>
+<li>A <strong>warning about User Account Control (UAC)</strong> saying that XAMPP should not be installed in <code>C:\Program Files</code> because of restricted write permissions – click <strong>OK</strong>. The default folder <code>C:\xampp</code> avoids this problem.</li>
+</ul>
+<figure class="fig placeholder" id="fig-ins-xampp-002"><div class="ph" role="img" aria-label="Screenshot placeholder: UAC Warning Shown by the XAMPP Installer"><span class="ph-id">INS-XAMPP-002</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The XAMPP warning dialog explaining that, because UAC is active, XAMPP should not be installed in C:\Program Files (x86), with the OK button.</span></div><figcaption><strong>Figure INS-XAMPP-002:</strong> UAC Warning Shown by the XAMPP Installer</figcaption></figure>
+<h3 id="3-welcome-screen">3. Welcome Screen</h3>
+<p>The <strong>Setup – XAMPP</strong> wizard opens with a welcome screen. Click <strong>Next</strong>.</p>
+<figure class="fig placeholder" id="fig-ins-xampp-003"><div class="ph" role="img" aria-label="Screenshot placeholder: XAMPP Setup Welcome Screen"><span class="ph-id">INS-XAMPP-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The welcome screen of the XAMPP setup wizard with the Next button.</span></div><figcaption><strong>Figure INS-XAMPP-003:</strong> XAMPP Setup Welcome Screen</figcaption></figure>
+<h3 id="4-select-components">4. Select Components</h3>
+<p>The <strong>Select Components</strong> screen lists the programs that can be installed. Keep only what is needed:</p>
+<ul>
+<li><strong>Server:</strong> keep <strong>Apache</strong> (needed for phpMyAdmin) and <strong>MySQL</strong> (this is MariaDB); untick FileZilla FTP Server, Mercury Mail Server and Tomcat.</li>
+<li><strong>Program Languages:</strong> <strong>PHP</strong> is required by phpMyAdmin and cannot be removed; untick Perl.</li>
+<li><strong>Program:</strong> keep <strong>phpMyAdmin</strong>; untick Webalizer and Fake Sendmail.</li>
+</ul>
+<p>Click <strong>Next</strong>.</p>
+<figure class="fig placeholder" id="fig-ins-xampp-004"><div class="ph" role="img" aria-label="Screenshot placeholder: Selecting XAMPP Components"><span class="ph-id">INS-XAMPP-004</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Select Components screen with Apache, MySQL, PHP and phpMyAdmin ticked and FileZilla FTP Server, Mercury Mail Server, Tomcat, Perl, Webalizer and Fake Sendmail cleared.</span></div><figcaption><strong>Figure INS-XAMPP-004:</strong> Selecting XAMPP Components</figcaption></figure>
+<h3 id="5-installation-folder">5. Installation Folder</h3>
+<p>Keep the folder <strong>C:\xampp</strong> and click <strong>Next</strong>. Do not choose a folder under <code>C:\Program Files</code>.</p>
+<figure class="fig placeholder" id="fig-ins-xampp-005"><div class="ph" role="img" aria-label="Screenshot placeholder: XAMPP Installation Folder"><span class="ph-id">INS-XAMPP-005</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Installation folder screen with C:\xampp in the folder box.</span></div><figcaption><strong>Figure INS-XAMPP-005:</strong> XAMPP Installation Folder</figcaption></figure>
+<h3 id="6-language-and-bitnami">6. Language and Bitnami</h3>
+<p>Choose <strong>English</strong> as the language of the Control Panel and click <strong>Next</strong>. On the <em>Bitnami for XAMPP</em> screen, untick <strong>Learn more about Bitnami for XAMPP</strong> (it only opens a web page) and click <strong>Next</strong>.</p>
+<h3 id="7-install">7. Install</h3>
+<p>On <strong>Ready to Install</strong>, click <strong>Next</strong>. The files are copied; this takes a few minutes. During installation, <strong>Windows Defender Firewall</strong> may ask whether <em>Apache HTTP Server</em> may communicate on networks. Allow <strong>Private networks</strong> only and click <strong>Allow access</strong>.</p>
+<figure class="fig placeholder" id="fig-ins-xampp-006"><div class="ph" role="img" aria-label="Screenshot placeholder: XAMPP Installation in Progress"><span class="ph-id">INS-XAMPP-006</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Installing screen of the XAMPP setup with the progress bar and the name of the file being unpacked.</span></div><figcaption><strong>Figure INS-XAMPP-006:</strong> XAMPP Installation in Progress</figcaption></figure>
+<figure class="fig placeholder" id="fig-ins-xampp-007"><div class="ph" role="img" aria-label="Screenshot placeholder: Firewall Alert for Apache HTTP Server"><span class="ph-id">INS-XAMPP-007</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Windows Defender Firewall alert for Apache HTTP Server with Private networks selected and Public networks cleared.</span></div><figcaption><strong>Figure INS-XAMPP-007:</strong> Firewall Alert for Apache HTTP Server</figcaption></figure>
+<h3 id="8-finish">8. Finish</h3>
+<p>On the last screen keep <strong>Do you want to start the Control Panel now?</strong> ticked and click <strong>Finish</strong>. The first time, the Control Panel asks for a language; choose the English flag and click <strong>Save</strong>.</p>
+<figure class="fig placeholder" id="fig-ins-xampp-008"><div class="ph" role="img" aria-label="Screenshot placeholder: Completing the XAMPP Setup"><span class="ph-id">INS-XAMPP-008</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The final screen of the XAMPP setup with the checkbox Do you want to start the Control Panel now? ticked and the Finish button.</span></div><figcaption><strong>Figure INS-XAMPP-008:</strong> Completing the XAMPP Setup</figcaption></figure>
+<h2 id="launching-xampp-and-understanding-the-control-panel">Launching XAMPP and Understanding the Control Panel</h2>
+<p>The <strong>XAMPP Control Panel</strong> lists each server (<em>Module</em>) in a row with its process ID (<strong>PID</strong>), its <strong>Port(s)</strong> and the buttons <strong>Start/Stop</strong>, <strong>Admin</strong>, <strong>Config</strong> and <strong>Logs</strong>. The log area at the bottom reports what happens.</p>
+<h3 id="9-start-mariadb-mysql-and-apache">9. Start MariaDB (MySQL) and Apache</h3>
+<p>Click <strong>Start</strong> next to <strong>MySQL</strong>. After a few seconds the module name turns green and the Port(s) column shows <strong>3306</strong>. Then click <strong>Start</strong> next to <strong>Apache</strong>; it shows ports <strong>80, 443</strong>. If Windows Firewall asks about <em>mysqld</em>, allow <strong>Private networks</strong> only.</p>
+<figure class="fig placeholder" id="fig-ins-xampp-009"><div class="ph" role="img" aria-label="Screenshot placeholder: XAMPP Control Panel with Apache and MySQL Running"><span class="ph-id">INS-XAMPP-009</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The XAMPP Control Panel with the Apache and MySQL rows highlighted in green, showing their PIDs, ports 80, 443 and 3306, and the Stop buttons; the log area shows Status change detected: running for both.</span></div><figcaption><strong>Figure INS-XAMPP-009:</strong> XAMPP Control Panel with Apache and MySQL Running</figcaption></figure>
+<p>To open the Control Panel later, run <strong>XAMPP Control Panel</strong> from the Start menu (or <code>C:\xampp\xampp-control.exe</code>). Servers stop when you click <strong>Stop</strong>; they do not start automatically with Windows unless you tick the <em>Svc</em> box to install them as services (not needed for the book).</p>
+<h2 id="initial-configuration-and-setup">Initial Configuration and Setup</h2>
+<h3 id="10-open-phpmyadmin">10. Open phpMyAdmin</h3>
+<p>Click <strong>Admin</strong> in the MySQL row, or open <code>http://localhost/phpmyadmin</code> in the browser. phpMyAdmin shows the databases in the left panel and tabs such as <strong>Databases</strong>, <strong>SQL</strong>, <strong>Status</strong> and <strong>User accounts</strong> at the top.</p>
+<figure class="fig placeholder" id="fig-ins-xampp-010"><div class="ph" role="img" aria-label="Screenshot placeholder: phpMyAdmin Home Page"><span class="ph-id">INS-XAMPP-010</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">phpMyAdmin at http://localhost/phpmyadmin showing the database list on the left, the top tabs (Databases, SQL, Status, User accounts, Export, Import) and the Database server panel with Server: 127.0.0.1 via TCP/IP and Server type: MariaDB.</span></div><figcaption><strong>Figure INS-XAMPP-010:</strong> phpMyAdmin Home Page</figcaption></figure>
+<h3 id="11-create-the-student_portal-database-program-61">11. Create the student_portal Database (Program 6.1)</h3>
+<p>Click the <strong>SQL</strong> tab, paste the statements of <strong>Program 6.1</strong> (<code>schema.sql</code>) from the book, and click <strong>Go</strong>. phpMyAdmin creates the <code>student_portal</code> database with the <code>students</code> and <code>fees</code> tables, inserts the sample rows and shows the results of the <code>SELECT</code> statements:</p>
+<div class="code output"><div class="code-head"><span class="code-name">Output</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>name          semester
+Aman Sharma   6
+Simran Kaur   6
+
+name          total_paid
+Aman Sharma   48000.00
+Simran Kaur   45500.00
+</code></pre></div>
+<p>(These statements were checked on a MySQL server while preparing this page; they give the same results on MariaDB.)</p>
+<figure class="fig placeholder" id="fig-ins-xampp-011"><div class="ph" role="img" aria-label="Screenshot placeholder: Running Program 6.1 in the phpMyAdmin SQL Tab"><span class="ph-id">INS-XAMPP-011</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The SQL tab of phpMyAdmin with the statements of Program 6.1 pasted in the box and the Go button.</span></div><figcaption><strong>Figure INS-XAMPP-011:</strong> Running Program 6.1 in the phpMyAdmin SQL Tab</figcaption></figure>
+<figure class="fig placeholder" id="fig-ins-xampp-012"><div class="ph" role="img" aria-label="Screenshot placeholder: student_portal Database Created"><span class="ph-id">INS-XAMPP-012</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">phpMyAdmin after running Program 6.1, with student_portal in the left panel expanded to show the fees and students tables, and the students table&#x27;s rows displayed.</span></div><figcaption><strong>Figure INS-XAMPP-012:</strong> student_portal Database Created</figcaption></figure>
+<h3 id="12-create-a-database-account-for-the-application">12. Create a Database Account for the Application</h3>
+<p>Programs should not connect as <code>root</code>, which has full rights over every database. Create a separate account that can only read and change the data of <code>student_portal</code>. In the <strong>SQL</strong> tab run (choose your own password):</p>
+<div class="code code"><div class="code-head"><span class="code-name">Run in phpMyAdmin &gt; SQL</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="s1">'portal_app'</span><span class="o">@</span><span class="s1">'localhost'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="s1">'choose-a-strong-password'</span><span class="p">;</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="p">,</span><span class="w"> </span><span class="k">INSERT</span><span class="p">,</span><span class="w"> </span><span class="k">UPDATE</span><span class="p">,</span><span class="w"> </span><span class="k">DELETE</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">student_portal</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'portal_app'</span><span class="o">@</span><span class="s1">'localhost'</span><span class="p">;</span>
+<span class="n">FLUSH</span><span class="w"> </span><span class="k">PRIVILEGES</span><span class="p">;</span>
+</code></pre></div>
+<p>The same can be done with <strong>User accounts &gt; Add user account</strong>: type the user name <code>portal_app</code>, host name <code>localhost</code> and the password, click <strong>Go</strong>, then open <strong>Database &gt; student_portal</strong> for that user and tick SELECT, INSERT, UPDATE and DELETE.</p>
+<figure class="fig placeholder" id="fig-ins-xampp-013"><div class="ph" role="img" aria-label="Screenshot placeholder: Creating the portal_app Account"><span class="ph-id">INS-XAMPP-013</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The phpMyAdmin User accounts tab after creating portal_app@localhost, or the SQL tab showing the CREATE USER and GRANT statements executed successfully.</span></div><figcaption><strong>Figure INS-XAMPP-013:</strong> Creating the portal_app Account</figcaption></figure>
+<h2 id="configuration-of-environment-variables">Configuration of Environment Variables</h2>
+<p>No Windows environment variables are required. The programs read the connection details from a <code>.env</code> file in the project folder (Chapter 6):</p>
+<div class="code code"><div class="code-head"><span class="code-name">.env (in the project folder – never share this file)</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="nv">DB_HOST</span><span class="o">=</span>localhost
+<span class="nv">DB_PORT</span><span class="o">=</span><span class="m">3306</span>
+<span class="nv">DB_USER</span><span class="o">=</span>portal_app
+<span class="nv">DB_PASSWORD</span><span class="o">=</span>choose-a-strong-password
+<span class="nv">DB_NAME</span><span class="o">=</span>student_portal
+</code></pre></div>
+<p>Optionally add <code>C:\xampp\mysql\bin</code> to the Path so that the command-line client <code>mysql</code> works in Command Prompt.</p>
+<h2 id="installation-of-necessary-packages">Installation of Necessary Packages</h2>
+<p>In the Node.js project folder of Chapter 6, install the driver:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm install mysql2
+</code></pre></div>
+<h2 id="verification-of-successful-installation">Verification of Successful Installation</h2>
+<h3 id="13-check-from-the-command-line">13. Check from the Command Line</h3>
+<p>With MySQL running in the Control Panel, open Command Prompt and type:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>C<span class="p">:</span><span class="nl">\xampp\mysql\bin\mysql.exe</span><span class="c1"> -u portal_app -p student_portal</span>
+</code></pre></div>
+<p>Type the password when asked. The prompt changes to <code>MariaDB [student_portal]&gt;</code>. Type <code>SELECT COUNT(*) FROM students;</code> – the answer is 4. Type <code>exit</code> to leave.</p>
+<figure class="fig placeholder" id="fig-ins-xampp-014"><div class="ph" role="img" aria-label="Screenshot placeholder: Connecting with the mysql Command-Line Client"><span class="ph-id">INS-XAMPP-014</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Command Prompt showing the mysql.exe command, the Enter password prompt, the Welcome to the MariaDB monitor message, the prompt MariaDB [student_portal]&gt;, the query SELECT COUNT(*) FROM students; with the answer 4, and exit.</span></div><figcaption><strong>Figure INS-XAMPP-014:</strong> Connecting with the mysql Command-Line Client</figcaption></figure>
+<h2 id="creating-and-running-a-simple-test-program">Creating and Running a Simple Test Program</h2>
+<h3 id="14-run-program-62-connect-testjs">14. Run Program 6.2 (connect-test.js)</h3>
+<p>Create a folder <code>C:\awd\mysql-test</code> with <code>package.json</code> containing <code>{ "type": "module" }</code>, the <code>.env</code> file above, and the file <code>connect-test.js</code> of <strong>Program 6.2</strong> from the book. Then:</p>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm install mysql2
+node --env-file=.env connect-test.js
+</code></pre></div>
+<p>The book gives the expected output:</p>
+<div class="code output"><div class="code-head"><span class="code-name">Output</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>Connected. Test result: 5
+Connection closed.
+</code></pre></div>
+<p>If MySQL is stopped in the Control Panel, the output is <code>Connection failed: ECONNREFUSED</code> followed by <code>Connection closed.</code></p>
+<figure class="fig placeholder" id="fig-ins-xampp-015"><div class="ph" role="img" aria-label="Screenshot placeholder: Program 6.2 Connecting to XAMPP&#x27;s Database"><span class="ph-id">INS-XAMPP-015</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The VS Code terminal showing node --env-file=.env connect-test.js and the output Connected. Test result: 5 and Connection closed.</span></div><figcaption><strong>Figure INS-XAMPP-015:</strong> Program 6.2 Connecting to XAMPP&#x27;s Database</figcaption></figure>
+<h2 id="common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Port 80 in use by "Unable to open process" with PID 4!</em> / Apache does not start</td>
+<td>Another program (IIS, <em>World Wide Web Publishing Service</em>, Skype) uses port 80</td>
+<td>Stop that service, or in the Control Panel click <strong>Config &gt; Apache (httpd.conf)</strong>, change <code>Listen 80</code> to <code>Listen 8080</code> and use <code>http://localhost:8080/phpmyadmin</code>.</td>
+</tr>
+<tr>
+<td><em>Error: MySQL shutdown unexpectedly</em></td>
+<td>Port 3306 already used by another MySQL/MariaDB service, or a damaged data file after an improper shutdown</td>
+<td>Stop the other service in <code>services.msc</code>; check <strong>Logs &gt; mysql_error.log</strong>; as a last resort, back up <code>C:\xampp\mysql\data</code>, and restore it from <code>C:\xampp\mysql\backup</code> (keep your database folders).</td>
+</tr>
+<tr>
+<td><em>MSVCR110.dll / VCRUNTIME140.dll is missing</em></td>
+<td>Visual C++ Redistributable not installed</td>
+<td>Install the latest <em>Microsoft Visual C++ Redistributable (x64)</em> from Microsoft and restart.</td>
+</tr>
+<tr>
+<td><em>ER_ACCESS_DENIED_ERROR</em> in Node.js</td>
+<td>Wrong user name or password in <code>.env</code>, or the account was created for another host</td>
+<td>Check <code>.env</code>; create the user for <code>'localhost'</code> as in Step 12.</td>
+</tr>
+<tr>
+<td><em>ER_BAD_DB_ERROR: Unknown database 'student_portal'</em></td>
+<td>Program 6.1 was not run</td>
+<td>Run Program 6.1 in phpMyAdmin.</td>
+</tr>
+<tr>
+<td><em>ECONNREFUSED 127.0.0.1:3306</em></td>
+<td>MySQL not started</td>
+<td>Click <strong>Start</strong> for MySQL in the Control Panel.</td>
+</tr>
+<tr>
+<td>Control Panel buttons do nothing / settings not saved</td>
+<td>XAMPP installed under <code>C:\Program Files</code></td>
+<td>Reinstall in <code>C:\xampp</code>, or run the Control Panel as administrator.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="important-precautions-and-useful-tips">Important Precautions and Useful Tips</h2>
+<ul>
+<li>The <code>root</code> account of XAMPP has <strong>no password</strong>. This is acceptable only on your own computer, which is not reachable from the internet. Never use XAMPP as a public server.</li>
+<li>Always click <strong>Stop</strong> for MySQL before shutting down the computer, to avoid damaged data files.</li>
+<li>Keep database passwords in <code>.env</code> and add <code>.env</code> to <code>.gitignore</code> (Chapter 8, Section 8.5).</li>
+<li>Export important databases with phpMyAdmin (<strong>Export</strong> tab) before reinstalling XAMPP.</li>
+</ul>
+<h2 id="final-installation-verification-checklist">Final Installation Verification Checklist</h2>
+<ul class="checklist" data-key="xampp"><li><label><input type="checkbox"> XAMPP is installed in <code>C:\xampp</code> and the Control Panel opens.</label></li><li><label><input type="checkbox"> MySQL starts and shows port 3306; Apache starts and shows ports 80, 443 (or 8080).</label></li><li><label><input type="checkbox"> phpMyAdmin opens at <code>http://localhost/phpmyadmin</code> and shows <em>Server type: MariaDB</em>.</label></li><li><label><input type="checkbox"> The <code>student_portal</code> database with <code>students</code> and <code>fees</code> tables exists (Program 6.1).</label></li><li><label><input type="checkbox"> The <code>portal_app</code> account can log in with <code>mysql.exe -u portal_app -p</code>.</label></li><li><label><input type="checkbox"> <code>node --env-file=.env connect-test.js</code> prints <em>Connected. Test result: 5</em>.</label></li></ul>
+<p><strong>Next:</strong> <a href="mongodb.html">MongoDB Community Server</a>.</p>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="vscode.html"><span>Previous</span>Visual Studio Code</a><a class="next" href="nodejs.html"><span>Next</span>Node.js with npm</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Companion website to the textbook <em>Advanced Web Development</em> by Dr. Puneet Kumar.</p>
+  <p><a href="../index.html">Home</a> · <a href="../installations/index.html">Installation guides</a> · <a href="../practicals/index.html">Laboratory exercises</a> · <a href="#content">Back to top</a></p>
+</footer>
+<script src="../assets/js/site.js?v=3" defer></script>
+</body>
+</html>

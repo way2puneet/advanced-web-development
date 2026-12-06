@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Single-Page Application with React Router – Advanced Web Development Companion</title>
+<meta name="description" content="Create a single-page application with routing using React Router">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AWD</span><span>Practical Companion</span></a>
+  <nav aria-label="Main" class="topnav">
+    <a href="../installations/index.html">Installations</a>
+    <a href="../practicals/index.html">Practicals</a>
+    <a href="../index.html#search" class="search-link">Search</a>
+  </nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 9</span></nav>
+<div class="layout">
+  <main id="content" tabindex="-1">
+    <p class="kicker">Practical 9 · 8 of 18 prescribed exercises</p><h1>Single-Page Application with React Router</h1>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <div class="statement"><p class="label">Prescribed exercise</p><p>Create a single-page application with routing using React Router</p><p class="book-ref"><strong>In the book:</strong> Programs 4.1–4.6 (Chapter 4)</p><div class="actions"><a class="btn" href="../downloads/react-router.zip" download>Download source code (ZIP, 8 KB)</a><a class="btn ghost" href="../demos/react-router/" target="_blank" rel="noopener">Open live demo</a></div></div><h2 id="aim">Aim</h2>
+<p>To create a <strong>single-page application (SPA)</strong> for the Student Portal with <strong>React Router</strong>, having several views – Home, Students, Student Profile, Find Student, About and Page Not Found – each with its own address, a shared layout with an active navigation bar, a route parameter, a query-string filter and navigation after a form is submitted.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<ol>
+<li>Explain how an SPA differs from a multi-page website.</li>
+<li>Enable routing with <code>BrowserRouter</code> and define routes with <code>Routes</code> and <code>Route</code>.</li>
+<li>Build a shared layout with nested routes and <code>&lt;Outlet /&gt;</code>, and links with <code>Link</code> and <code>NavLink</code>.</li>
+<li>Read route parameters with <code>useParams</code> and query parameters with <code>useSearchParams</code>.</li>
+<li>Navigate from code with <code>useNavigate</code>, and handle unknown addresses with a catch-all route.</li>
+<li>Build and publish an SPA in a sub-folder with Vite's <code>base</code> option.</li>
+</ol>
+<h2 id="software-and-tools-required">Software and Tools Required</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js 26 LTS with npm</td>
+<td>Packages and the Vite dev server</td>
+<td><a href="../installations/nodejs.html">Install</a></td>
+</tr>
+<tr>
+<td>VS Code</td>
+<td>Editing</td>
+<td><a href="../installations/vscode.html">Install</a></td>
+</tr>
+<tr>
+<td>Chrome DevTools</td>
+<td>Network panel – confirming that no page is reloaded</td>
+<td>Built into the browser</td>
+</tr>
+</tbody>
+</table>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Practical 7.</li>
+<li>Sections 4.1 and 4.2 of the book (SPAs and routing), Programs 4.1–4.6.</li>
+</ul>
+<h2 id="conceptual-background">Conceptual Background</h2>
+<p>In a <strong>multi-page application</strong>, every click on a link asks the server for a new HTML page, and the browser discards and redraws the whole screen. A <strong>single-page application</strong> loads one HTML page once; afterwards JavaScript changes the content when the user moves between views. The address bar still changes – through the browser's <strong>History API</strong> (<code>history.pushState</code>) – so that each view can be bookmarked, shared and reached with the Back button.</p>
+<p><strong>React Router</strong> connects addresses to components:</p>
+<table>
+<thead>
+<tr>
+<th>Element / hook</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;BrowserRouter&gt;</code></td>
+<td>Enables routing using normal-looking addresses (<code>/students/2</code>)</td>
+</tr>
+<tr>
+<td><code>&lt;Routes&gt;</code>, <code>&lt;Route path element&gt;</code></td>
+<td>Lists the routes; the best match is rendered</td>
+</tr>
+<tr>
+<td>Nested <code>&lt;Route&gt;</code> + <code>&lt;Outlet /&gt;</code></td>
+<td>A parent route (layout) renders its matching child where <code>&lt;Outlet /&gt;</code> is placed</td>
+</tr>
+<tr>
+<td><code>index</code> route</td>
+<td>The child shown at the parent's own address (<code>/</code>)</td>
+</tr>
+<tr>
+<td><code>path="*"</code></td>
+<td>Catch-all for addresses that match nothing (404 page)</td>
+</tr>
+<tr>
+<td><code>&lt;Link to&gt;</code></td>
+<td>A link that changes the view without reloading the page</td>
+</tr>
+<tr>
+<td><code>&lt;NavLink&gt;</code></td>
+<td>A <code>Link</code> that knows whether it is active, for highlighting the current menu item</td>
+</tr>
+<tr>
+<td><code>useParams()</code></td>
+<td>Reads dynamic segments such as <code>:id</code> in <code>students/:id</code></td>
+</tr>
+<tr>
+<td><code>useSearchParams()</code></td>
+<td>Reads and writes the query string, such as <code>?course=BCA</code></td>
+</tr>
+<tr>
+<td><code>useNavigate()</code></td>
+<td>Changes the address from code, e.g. after a form is submitted, or <code>navigate(-1)</code> to go back</td>
+</tr>
+<tr>
+<td><code>useLocation()</code></td>
+<td>Information about the current address</td>
+</tr>
+</tbody>
+</table>
+<p>In version 7 and later, everything is imported from the single package <strong><code>react-router</code></strong> (earlier versions used <code>react-router-dom</code>).</p>
+<p><strong>Server configuration.</strong> With <code>BrowserRouter</code>, the address <code>/students/2</code> exists only inside the app. If the user reloads that address, the <em>server</em> is asked for <code>/students/2</code>, and must answer with <code>index.html</code> so that the app can start and show the right view. Vite's development and preview servers do this automatically; static hosts such as GitHub Pages need a work-around (a <code>404.html</code> that redirects to the app, as used for the live demo of this practical).</p>
+<h2 id="problem-statement">Problem Statement</h2>
+<p>Build a Student Portal SPA with the routes <code>/</code> (Home), <code>/students</code> (list with a course filter kept in the query string), <code>/students/:id</code> (profile with a <strong>Go back</strong> button and a "not found" message for unknown IDs), <code>/find</code> (a roll-number form that navigates to the matching profile or shows an error), <code>/about</code>, and a catch-all <strong>Page Not Found</strong> that shows the requested address. A header with active-link highlighting and a footer must appear on every view.</p>
+<h2 id="project-folder-structure">Project Folder Structure</h2>
+<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-09-react-router/
+├── index.html
+├── package.json
+├── vite.config.js              base path for publishing in a sub-folder
+└── src/
+    ├── main.jsx                &lt;BrowserRouter&gt; around &lt;App&gt;
+    ├── App.jsx                 all route definitions
+    ├── App.css
+    ├── data/
+    │   └── students.js
+    ├── components/
+    │   └── Layout.jsx          header with NavLinks, &lt;Outlet /&gt;, footer
+    └── pages/
+        ├── Home.jsx
+        ├── Students.jsx        useSearchParams
+        ├── StudentProfile.jsx  useParams, useNavigate(-1)
+        ├── FindStudent.jsx     useNavigate after submit
+        ├── About.jsx
+        └── NotFound.jsx        useLocation
+</code></pre></div>
+<h2 id="project-setup">Project Setup</h2>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">cd</span> C:\awd
+npm create vite@latest practical-09-react-router -- --template react
+<span class="k">cd</span> practical-09-react-router
+npm install
+npm install react-router
+code .
+</code></pre></div>
+<p>Or extract <code>react-router.zip</code> and run <code>npm install</code>.</p>
+<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version range</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>react</code>, <code>react-dom</code></td>
+<td>^19.3</td>
+<td>React</td>
+</tr>
+<tr>
+<td><code>react-router</code></td>
+<td>^8.5</td>
+<td>Routing components and hooks</td>
+</tr>
+<tr>
+<td><code>vite</code>, <code>@vitejs/plugin-react</code> (dev)</td>
+<td>^8.4, ^6.3</td>
+<td>Build tool</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
+<ol>
+<li><strong>Enable routing.</strong> In <code>main.jsx</code>, wrap <code>&lt;App /&gt;</code> in <code>&lt;BrowserRouter basename={import.meta.env.BASE_URL}&gt;</code>. <code>BASE_URL</code> is <code>/</code> during development.</li>
+<li><strong>Define the routes</strong> in <code>App.jsx</code>: a parent <code>&lt;Route path="/" element={&lt;Layout /&gt;}&gt;</code> with the children <code>index</code>, <code>students</code>, <code>students/:id</code>, <code>find</code>, <code>about</code> and <code>*</code>. Child paths are written <em>without</em> a leading slash, relative to the parent.</li>
+<li><strong>Layout.</strong> In <code>Layout.jsx</code>, write the header with <code>NavLink</code>s (the <code>className</code> prop receives <code>{ isActive }</code>), place <code>&lt;Outlet /&gt;</code> in <code>&lt;main&gt;</code>, and add the footer. Give the Home link the <code>end</code> prop so that it is active only at exactly <code>/</code>.</li>
+<li><strong>Students page.</strong> Read <code>course</code> with <code>useSearchParams()</code>, filter the list, and update the query string from the <code>&lt;select&gt;</code>. Each name is a <code>&lt;Link to={</code>/students/${s.id}<code>}&gt;</code>.</li>
+<li><strong>Profile page.</strong> Read <code>id</code> with <code>useParams()</code>, convert it with <code>Number(id)</code>, find the student, show a message if none is found, and add a <strong>Go back</strong> button calling <code>navigate(-1)</code>.</li>
+<li><strong>Find page.</strong> On submit, search by roll number (case-insensitive) and call <code>navigate(</code>/students/${student.id}<code>)</code>, or show an error with <code>role="alert"</code>.</li>
+<li><strong>Not-found page.</strong> Show <code>useLocation().pathname</code>.</li>
+<li><strong>Base path.</strong> In <code>vite.config.js</code>, set <code>base: process.env.BASE_PATH ?? '/'</code>, so the same code can be built for a sub-folder.</li>
+</ol>
+<h2 id="complete-source-code">Complete Source Code</h2>
+<div class="code code"><div class="code-head"><span class="code-name">src/main.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-router/src/main.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/main.jsx</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">StrictMode</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createRoot</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react-dom/client'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">BrowserRouter</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react-router'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">App</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./App.jsx'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="s1">'./App.css'</span><span class="p">;</span>
+
+<span class="nx">createRoot</span><span class="p">(</span><span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="s1">'root'</span><span class="p">)).</span><span class="nx">render</span><span class="p">(</span>
+<span class="w">  </span><span class="p">&lt;</span><span class="nt">StrictMode</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">{</span><span class="cm">/* basename matches the folder the app is served from ('/' by default) */</span><span class="p">}</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">BrowserRouter</span><span class="w"> </span><span class="na">basename</span><span class="o">=</span><span class="p">{</span><span class="k">import</span><span class="p">.</span><span class="nx">meta</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">BASE_URL</span><span class="p">}&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">App</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">BrowserRouter</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">&lt;/</span><span class="nt">StrictMode</span><span class="p">&gt;</span>
+<span class="p">);</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/App.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-router/src/App.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/App.jsx</span>
+<span class="c1">// All routes are defined in one place. Layout is the parent route;</span>
+<span class="c1">// the child routes are shown inside its &lt;Outlet /&gt;.</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Routes</span><span class="p">,</span><span class="w"> </span><span class="nx">Route</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react-router'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">Layout</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./components/Layout.jsx'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">Home</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./pages/Home.jsx'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">Students</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./pages/Students.jsx'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">StudentProfile</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./pages/StudentProfile.jsx'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">FindStudent</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./pages/FindStudent.jsx'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">About</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./pages/About.jsx'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">NotFound</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./pages/NotFound.jsx'</span><span class="p">;</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">App</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;</span><span class="nt">Routes</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Route</span><span class="w"> </span><span class="na">path</span><span class="o">=</span><span class="s">"/"</span><span class="w"> </span><span class="na">element</span><span class="o">=</span><span class="p">{&lt;</span><span class="nt">Layout</span><span class="w"> </span><span class="p">/&gt;}&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">Route</span><span class="w"> </span><span class="na">index</span><span class="w"> </span><span class="na">element</span><span class="o">=</span><span class="p">{&lt;</span><span class="nt">Home</span><span class="w"> </span><span class="p">/&gt;}</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">Route</span><span class="w"> </span><span class="na">path</span><span class="o">=</span><span class="s">"students"</span><span class="w"> </span><span class="na">element</span><span class="o">=</span><span class="p">{&lt;</span><span class="nt">Students</span><span class="w"> </span><span class="p">/&gt;}</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">Route</span><span class="w"> </span><span class="na">path</span><span class="o">=</span><span class="s">"students/:id"</span><span class="w"> </span><span class="na">element</span><span class="o">=</span><span class="p">{&lt;</span><span class="nt">StudentProfile</span><span class="w"> </span><span class="p">/&gt;}</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">Route</span><span class="w"> </span><span class="na">path</span><span class="o">=</span><span class="s">"find"</span><span class="w"> </span><span class="na">element</span><span class="o">=</span><span class="p">{&lt;</span><span class="nt">FindStudent</span><span class="w"> </span><span class="p">/&gt;}</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">Route</span><span class="w"> </span><span class="na">path</span><span class="o">=</span><span class="s">"about"</span><span class="w"> </span><span class="na">element</span><span class="o">=</span><span class="p">{&lt;</span><span class="nt">About</span><span class="w"> </span><span class="p">/&gt;}</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">Route</span><span class="w"> </span><span class="na">path</span><span class="o">=</span><span class="s">"*"</span><span class="w"> </span><span class="na">element</span><span class="o">=</span><span class="p">{&lt;</span><span class="nt">NotFound</span><span class="w"> </span><span class="p">/&gt;}</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">Route</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">Routes</span><span class="p">&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">App</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/components/Layout.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-router/src/components/Layout.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/components/Layout.jsx</span>
+<span class="c1">// The shared frame of every page: header, navigation bar, footer.</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">NavLink</span><span class="p">,</span><span class="w"> </span><span class="nx">Outlet</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react-router'</span><span class="p">;</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">Layout</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// NavLink passes { isActive } so the current link can be styled differently</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">linkClass</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">({</span><span class="w"> </span><span class="nx">isActive</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="nx">isActive</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s1">'nav-link active'</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s1">'nav-link'</span><span class="p">);</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">header</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"header"</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">p</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"logo"</span><span class="p">&gt;</span><span class="nx">Student</span><span class="w"> </span><span class="nx">Portal</span><span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">nav</span><span class="w"> </span><span class="na">aria-label</span><span class="o">=</span><span class="s">"Main"</span><span class="p">&gt;</span>
+<span class="w">          </span><span class="p">&lt;</span><span class="nt">NavLink</span><span class="w"> </span><span class="na">to</span><span class="o">=</span><span class="s">"/"</span><span class="w"> </span><span class="na">end</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="p">{</span><span class="nx">linkClass</span><span class="p">}&gt;</span><span class="nx">Home</span><span class="p">&lt;/</span><span class="nt">NavLink</span><span class="p">&gt;</span>
+<span class="w">          </span><span class="p">&lt;</span><span class="nt">NavLink</span><span class="w"> </span><span class="na">to</span><span class="o">=</span><span class="s">"/students"</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="p">{</span><span class="nx">linkClass</span><span class="p">}&gt;</span><span class="nx">Students</span><span class="p">&lt;/</span><span class="nt">NavLink</span><span class="p">&gt;</span>
+<span class="w">          </span><span class="p">&lt;</span><span class="nt">NavLink</span><span class="w"> </span><span class="na">to</span><span class="o">=</span><span class="s">"/find"</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="p">{</span><span class="nx">linkClass</span><span class="p">}&gt;</span><span class="nx">Find</span><span class="p">&lt;/</span><span class="nt">NavLink</span><span class="p">&gt;</span>
+<span class="w">          </span><span class="p">&lt;</span><span class="nt">NavLink</span><span class="w"> </span><span class="na">to</span><span class="o">=</span><span class="s">"/about"</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="p">{</span><span class="nx">linkClass</span><span class="p">}&gt;</span><span class="nx">About</span><span class="p">&lt;/</span><span class="nt">NavLink</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">&lt;/</span><span class="nt">nav</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">header</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">main</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"content"</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">Outlet</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">main</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">footer</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"footer"</span><span class="p">&gt;</span><span class="nx">Single</span><span class="o">-</span><span class="nx">page</span><span class="w"> </span><span class="nx">application</span><span class="w"> </span><span class="o">&amp;</span><span class="nx">middot</span><span class="p">;</span><span class="w"> </span><span class="nx">React</span><span class="w"> </span><span class="nx">Router</span><span class="p">&lt;/</span><span class="nt">footer</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">Layout</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/pages/Home.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-router/src/pages/Home.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/pages/Home.jsx</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Link</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react-router'</span><span class="p">;</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">Home</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span><span class="nx">Welcome</span><span class="w"> </span><span class="nx">to</span><span class="w"> </span><span class="nx">the</span><span class="w"> </span><span class="nx">Student</span><span class="w"> </span><span class="nx">Portal</span><span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span><span class="nx">This</span><span class="w"> </span><span class="nx">page</span><span class="w"> </span><span class="nx">was</span><span class="w"> </span><span class="nx">not</span><span class="w"> </span><span class="nx">downloaded</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="nx">the</span><span class="w"> </span><span class="nx">server</span><span class="p">.</span><span class="w"> </span><span class="nx">React</span><span class="w"> </span><span class="nx">Router</span><span class="w"> </span><span class="nx">drew</span><span class="w"> </span><span class="nx">it</span>
+<span class="w">        </span><span class="ow">in</span><span class="w"> </span><span class="nx">the</span><span class="w"> </span><span class="nx">browser</span><span class="w"> </span><span class="nx">when</span><span class="w"> </span><span class="nx">the</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="nx">changed</span><span class="p">.&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;&lt;</span><span class="nt">Link</span><span class="w"> </span><span class="na">to</span><span class="o">=</span><span class="s">"/students"</span><span class="p">&gt;</span><span class="nx">View</span><span class="w"> </span><span class="nx">all</span><span class="w"> </span><span class="nx">students</span><span class="p">&lt;/</span><span class="nt">Link</span><span class="p">&gt;&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">Home</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/pages/Students.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-router/src/pages/Students.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/pages/Students.jsx</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Link</span><span class="p">,</span><span class="w"> </span><span class="nx">useSearchParams</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react-router'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">students</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'../data/students.js'</span><span class="p">;</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">Students</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// ?course=BCA in the address is read with useSearchParams</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">searchParams</span><span class="p">,</span><span class="w"> </span><span class="nx">setSearchParams</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useSearchParams</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">course</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">searchParams</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'course'</span><span class="p">)</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">''</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">course</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">s</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">s</span><span class="p">.</span><span class="nx">course</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">course</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="nx">students</span><span class="p">;</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span><span class="nx">All</span><span class="w"> </span><span class="nx">Students</span><span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">label</span><span class="w"> </span><span class="na">htmlFor</span><span class="o">=</span><span class="s">"course"</span><span class="p">&gt;</span><span class="nx">Course</span><span class="w"> </span><span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">select</span><span class="w"> </span><span class="na">id</span><span class="o">=</span><span class="s">"course"</span><span class="w"> </span><span class="na">value</span><span class="o">=</span><span class="p">{</span><span class="nx">course</span><span class="p">}</span>
+<span class="w">        </span><span class="na">onChange</span><span class="o">=</span><span class="p">{(</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setSearchParams</span><span class="p">(</span><span class="nx">e</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="p">{})}&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">option</span><span class="w"> </span><span class="na">value</span><span class="o">=</span><span class="s">""</span><span class="p">&gt;</span><span class="nx">All</span><span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">option</span><span class="w"> </span><span class="na">value</span><span class="o">=</span><span class="s">"BCA"</span><span class="p">&gt;</span><span class="nx">BCA</span><span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">option</span><span class="w"> </span><span class="na">value</span><span class="o">=</span><span class="s">"B.Sc."</span><span class="p">&gt;</span><span class="nx">B</span><span class="p">.</span><span class="nx">Sc</span><span class="p">.&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">option</span><span class="w"> </span><span class="na">value</span><span class="o">=</span><span class="s">"B.Com"</span><span class="p">&gt;</span><span class="nx">B</span><span class="p">.</span><span class="nx">Com</span><span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">select</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">ul</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"list"</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">{</span><span class="nx">list</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">s</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">(</span>
+<span class="w">          </span><span class="p">&lt;</span><span class="nt">li</span><span class="w"> </span><span class="na">key</span><span class="o">=</span><span class="p">{</span><span class="nx">s</span><span class="p">.</span><span class="nx">id</span><span class="p">}&gt;</span>
+<span class="w">            </span><span class="p">&lt;</span><span class="nt">Link</span><span class="w"> </span><span class="na">to</span><span class="o">=</span><span class="p">{</span><span class="sb">`/students/</span><span class="si">${</span><span class="nx">s</span><span class="p">.</span><span class="nx">id</span><span class="si">}</span><span class="sb">`</span><span class="p">}&gt;{</span><span class="nx">s</span><span class="p">.</span><span class="nx">name</span><span class="p">}&lt;/</span><span class="nt">Link</span><span class="p">&gt;</span><span class="w"> </span><span class="p">({</span><span class="nx">s</span><span class="p">.</span><span class="nx">course</span><span class="p">})</span>
+<span class="w">          </span><span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">))}</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">Students</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/pages/StudentProfile.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-router/src/pages/StudentProfile.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/pages/StudentProfile.jsx</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useParams</span><span class="p">,</span><span class="w"> </span><span class="nx">Link</span><span class="p">,</span><span class="w"> </span><span class="nx">useNavigate</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react-router'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">students</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'../data/students.js'</span><span class="p">;</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">StudentProfile</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useParams</span><span class="p">();</span><span class="w">              </span><span class="c1">// the :id part of /students/:id (a string)</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">navigate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useNavigate</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">student</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">find</span><span class="p">((</span><span class="nx">s</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">s</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">id</span><span class="p">));</span>
+
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">student</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">      </span><span class="p">&lt;&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span><span class="nx">Student</span><span class="w"> </span><span class="nx">Not</span><span class="w"> </span><span class="nx">Found</span><span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span><span class="nx">No</span><span class="w"> </span><span class="nx">student</span><span class="w"> </span><span class="nx">has</span><span class="w"> </span><span class="nx">the</span><span class="w"> </span><span class="nx">ID</span><span class="w"> </span><span class="p">{</span><span class="nx">id</span><span class="p">}.&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">Link</span><span class="w"> </span><span class="na">to</span><span class="o">=</span><span class="s">"/students"</span><span class="p">&gt;</span><span class="nx">Back</span><span class="w"> </span><span class="nx">to</span><span class="w"> </span><span class="nx">all</span><span class="w"> </span><span class="nx">students</span><span class="p">&lt;/</span><span class="nt">Link</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;/&gt;</span>
+<span class="w">    </span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;{</span><span class="nx">student</span><span class="p">.</span><span class="nx">name</span><span class="p">}&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">dl</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"details"</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">dt</span><span class="p">&gt;</span><span class="nx">Roll</span><span class="w"> </span><span class="nx">number</span><span class="p">&lt;/</span><span class="nt">dt</span><span class="p">&gt;&lt;</span><span class="nt">dd</span><span class="p">&gt;{</span><span class="nx">student</span><span class="p">.</span><span class="nx">rollNo</span><span class="p">}&lt;/</span><span class="nt">dd</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">dt</span><span class="p">&gt;</span><span class="nx">Course</span><span class="p">&lt;/</span><span class="nt">dt</span><span class="p">&gt;&lt;</span><span class="nt">dd</span><span class="p">&gt;{</span><span class="nx">student</span><span class="p">.</span><span class="nx">course</span><span class="p">}&lt;/</span><span class="nt">dd</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">dt</span><span class="p">&gt;</span><span class="nx">Semester</span><span class="p">&lt;/</span><span class="nt">dt</span><span class="p">&gt;&lt;</span><span class="nt">dd</span><span class="p">&gt;{</span><span class="nx">student</span><span class="p">.</span><span class="nx">semester</span><span class="p">}&lt;/</span><span class="nt">dd</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">dt</span><span class="p">&gt;</span><span class="nx">City</span><span class="p">&lt;/</span><span class="nt">dt</span><span class="p">&gt;&lt;</span><span class="nt">dd</span><span class="p">&gt;{</span><span class="nx">student</span><span class="p">.</span><span class="nx">city</span><span class="p">}&lt;/</span><span class="nt">dd</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">dl</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">button</span><span class="w"> </span><span class="na">type</span><span class="o">=</span><span class="s">"button"</span><span class="w"> </span><span class="na">onClick</span><span class="o">=</span><span class="p">{()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">navigate</span><span class="p">(</span><span class="o">-</span><span class="mf">1</span><span class="p">)}&gt;</span><span class="nx">Go</span><span class="w"> </span><span class="nx">back</span><span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">StudentProfile</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/pages/FindStudent.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-router/src/pages/FindStudent.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/pages/FindStudent.jsx</span>
+<span class="c1">// Programmatic navigation: after the form is submitted, go to the profile page.</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useState</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">useNavigate</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react-router'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">students</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'../data/students.js'</span><span class="p">;</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">FindStudent</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">rollNo</span><span class="p">,</span><span class="w"> </span><span class="nx">setRollNo</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="s1">''</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">message</span><span class="p">,</span><span class="w"> </span><span class="nx">setMessage</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useState</span><span class="p">(</span><span class="s1">''</span><span class="p">);</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">navigate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useNavigate</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kd">function</span><span class="w"> </span><span class="nx">handleSubmit</span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">event</span><span class="p">.</span><span class="nx">preventDefault</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">student</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">find</span><span class="p">((</span><span class="nx">s</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">s</span><span class="p">.</span><span class="nx">rollNo</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">rollNo</span><span class="p">.</span><span class="nx">trim</span><span class="p">().</span><span class="nx">toUpperCase</span><span class="p">());</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">student</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">navigate</span><span class="p">(</span><span class="sb">`/students/</span><span class="si">${</span><span class="nx">student</span><span class="p">.</span><span class="nx">id</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">setMessage</span><span class="p">(</span><span class="sb">`No student has the roll number </span><span class="si">${</span><span class="nx">rollNo</span><span class="si">}</span><span class="sb">.`</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span><span class="nx">Find</span><span class="w"> </span><span class="nx">a</span><span class="w"> </span><span class="nx">Student</span><span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">form</span><span class="w"> </span><span class="na">onSubmit</span><span class="o">=</span><span class="p">{</span><span class="nx">handleSubmit</span><span class="p">}&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">label</span><span class="w"> </span><span class="na">htmlFor</span><span class="o">=</span><span class="s">"roll"</span><span class="p">&gt;</span><span class="nx">Roll</span><span class="w"> </span><span class="nx">number</span><span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">input</span><span class="w"> </span><span class="na">id</span><span class="o">=</span><span class="s">"roll"</span><span class="w"> </span><span class="na">value</span><span class="o">=</span><span class="p">{</span><span class="nx">rollNo</span><span class="p">}</span><span class="w"> </span><span class="na">placeholder</span><span class="o">=</span><span class="s">"BCA2302"</span>
+<span class="w">          </span><span class="na">onChange</span><span class="o">=</span><span class="p">{(</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setRollNo</span><span class="p">(</span><span class="nx">e</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">value</span><span class="p">)}</span><span class="w"> </span><span class="na">required</span><span class="w"> </span><span class="p">/&gt;</span>
+<span class="w">        </span><span class="p">&lt;</span><span class="nt">button</span><span class="w"> </span><span class="na">type</span><span class="o">=</span><span class="s">"submit"</span><span class="p">&gt;</span><span class="nx">Find</span><span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;/</span><span class="nt">form</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">{</span><span class="nx">message</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">p</span><span class="w"> </span><span class="na">role</span><span class="o">=</span><span class="s">"alert"</span><span class="w"> </span><span class="na">className</span><span class="o">=</span><span class="s">"error"</span><span class="p">&gt;{</span><span class="nx">message</span><span class="p">}&lt;/</span><span class="nt">p</span><span class="p">&gt;}</span>
+<span class="w">    </span><span class="p">&lt;/&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">FindStudent</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/pages/About.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-router/src/pages/About.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/pages/About.jsx</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">About</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span><span class="nx">About</span><span class="w"> </span><span class="nx">the</span><span class="w"> </span><span class="nx">Portal</span><span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span><span class="nx">The</span><span class="w"> </span><span class="nx">Student</span><span class="w"> </span><span class="nx">Portal</span><span class="w"> </span><span class="nx">shows</span><span class="w"> </span><span class="nx">profiles</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">students</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">BCA</span><span class="p">,</span><span class="w"> </span><span class="nx">B</span><span class="p">.</span><span class="nx">Sc</span><span class="p">.</span><span class="w"> </span><span class="nx">and</span><span class="w"> </span><span class="nx">B</span><span class="p">.</span><span class="nx">Com</span><span class="p">.</span>
+<span class="w">        </span><span class="nx">Each</span><span class="w"> </span><span class="nx">view</span><span class="w"> </span><span class="nx">has</span><span class="w"> </span><span class="nx">its</span><span class="w"> </span><span class="nx">own</span><span class="w"> </span><span class="nx">address</span><span class="p">,</span><span class="w"> </span><span class="nx">so</span><span class="w"> </span><span class="nx">it</span><span class="w"> </span><span class="nx">can</span><span class="w"> </span><span class="nx">be</span><span class="w"> </span><span class="nx">bookmarked</span><span class="w"> </span><span class="nx">and</span><span class="w"> </span><span class="nx">shared</span><span class="p">.&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">About</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/pages/NotFound.jsx</span><span class="code-actions"><a class="btn-sm" href="../code/react-router/src/pages/NotFound.jsx" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/pages/NotFound.jsx</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Link</span><span class="p">,</span><span class="w"> </span><span class="nx">useLocation</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'react-router'</span><span class="p">;</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">NotFound</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">useLocation</span><span class="p">();</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="p">&lt;&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span><span class="nx">Page</span><span class="w"> </span><span class="nx">Not</span><span class="w"> </span><span class="nx">Found</span><span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span><span class="nx">The</span><span class="w"> </span><span class="nx">address</span><span class="w"> </span><span class="p">&lt;</span><span class="nt">code</span><span class="p">&gt;{</span><span class="nx">location</span><span class="p">.</span><span class="nx">pathname</span><span class="p">}&lt;/</span><span class="nt">code</span><span class="p">&gt;</span><span class="w"> </span><span class="nx">does</span><span class="w"> </span><span class="nx">not</span><span class="w"> </span><span class="nx">match</span><span class="w"> </span><span class="nx">any</span><span class="w"> </span><span class="nx">page</span><span class="p">.&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="w">      </span><span class="p">&lt;</span><span class="nt">Link</span><span class="w"> </span><span class="na">to</span><span class="o">=</span><span class="s">"/"</span><span class="p">&gt;</span><span class="nx">Go</span><span class="w"> </span><span class="nx">to</span><span class="w"> </span><span class="nx">the</span><span class="w"> </span><span class="nx">home</span><span class="w"> </span><span class="nx">page</span><span class="p">&lt;/</span><span class="nt">Link</span><span class="p">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/&gt;</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">NotFound</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/data/students.js</span><span class="code-actions"><a class="btn-sm" href="../code/react-router/src/data/students.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: src/data/students.js</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">students</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA2301'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Aman Sharma'</span><span class="p">,</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA'</span><span class="p">,</span><span class="w"> </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">6</span><span class="p">,</span><span class="w"> </span><span class="nx">city</span><span class="o">:</span><span class="w"> </span><span class="s1">'Ludhiana'</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">2</span><span class="p">,</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA2302'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Simran Kaur'</span><span class="p">,</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA'</span><span class="p">,</span><span class="w"> </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">6</span><span class="p">,</span><span class="w"> </span><span class="nx">city</span><span class="o">:</span><span class="w"> </span><span class="s1">'Amritsar'</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">3</span><span class="p">,</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BSC2305'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Harpreet Singh'</span><span class="p">,</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'B.Sc.'</span><span class="p">,</span><span class="w"> </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">4</span><span class="p">,</span><span class="w"> </span><span class="nx">city</span><span class="o">:</span><span class="w"> </span><span class="s1">'Patiala'</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">4</span><span class="p">,</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCOM2310'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Neha Verma'</span><span class="p">,</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'B.Com'</span><span class="p">,</span><span class="w"> </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">2</span><span class="p">,</span><span class="w"> </span><span class="nx">city</span><span class="o">:</span><span class="w"> </span><span class="s1">'Jalandhar'</span><span class="w"> </span><span class="p">}</span>
+<span class="p">];</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">students</span><span class="p">;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">src/App.css</span><span class="code-actions"><a class="btn-sm" href="../code/react-router/src/App.css" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c">/* File: src/App.css */</span>
+
+<span class="c">/* The hidden attribute must always win over display: flex/grid set below */</span>
+<span class="o">[</span><span class="nt">hidden</span><span class="o">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="w"> </span><span class="cp">!important</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">body</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-family</span><span class="p">:</span><span class="w"> </span><span class="n">system-ui</span><span class="p">,</span><span class="w"> </span><span class="s2">"Segoe UI"</span><span class="p">,</span><span class="w"> </span><span class="n">Roboto</span><span class="p">,</span><span class="w"> </span><span class="n">Arial</span><span class="p">,</span><span class="w"> </span><span class="kc">sans-serif</span><span class="p">;</span>
+<span class="w">  </span><span class="k">line-height</span><span class="p">:</span><span class="w"> </span><span class="mf">1.5</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#1f2933</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#f4f6f9</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">header</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">flex-wrap</span><span class="p">:</span><span class="w"> </span><span class="kc">wrap</span><span class="p">;</span>
+<span class="w">  </span><span class="k">justify-content</span><span class="p">:</span><span class="w"> </span><span class="kc">space-between</span><span class="p">;</span>
+<span class="w">  </span><span class="k">align-items</span><span class="p">:</span><span class="w"> </span><span class="kc">center</span><span class="p">;</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#1a4d8f</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">logo</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">700</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">nav</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">flex-wrap</span><span class="p">:</span><span class="w"> </span><span class="kc">wrap</span><span class="p">;</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mf">0.25</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">nav-link</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.35</span><span class="kt">rem</span><span class="w"> </span><span class="mf">0.75</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mf">0.375</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="w">  </span><span class="k">text-decoration</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">nav-link</span><span class="p">.</span><span class="nc">active</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#1a4d8f</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">700</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">content</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">max-width</span><span class="p">:</span><span class="w"> </span><span class="mi">720</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">  </span><span class="k">min-height</span><span class="p">:</span><span class="w"> </span><span class="mi">60</span><span class="kt">vh</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="kc">auto</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">list</span><span class="w"> </span><span class="nt">li</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.25</span><span class="kt">rem</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">details</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="k">grid</span><span class="p">;</span>
+<span class="w">  </span><span class="k">grid-template-columns</span><span class="p">:</span><span class="w"> </span><span class="n">max-content</span><span class="w"> </span><span class="mi">1</span><span class="n">fr</span><span class="p">;</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mf">0.25</span><span class="kt">rem</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">details</span><span class="w"> </span><span class="nt">dt</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">700</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">details</span><span class="w"> </span><span class="nt">dd</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">input</span><span class="o">,</span>
+<span class="nt">select</span><span class="o">,</span>
+<span class="nt">button</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.4</span><span class="kt">rem</span><span class="w"> </span><span class="mf">0.6</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font</span><span class="p">:</span><span class="w"> </span><span class="kc">inherit</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">error</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#b00020</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">footer</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">text-align</span><span class="p">:</span><span class="w"> </span><span class="kc">center</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#e4e7eb</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">vite.config.js</span><span class="code-actions"><a class="btn-sm" href="../code/react-router/vite.config.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: vite.config.js</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">defineConfig</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'vite'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">react</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'@vitejs/plugin-react'</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">defineConfig</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">plugins</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">react</span><span class="p">()],</span>
+<span class="w">  </span><span class="c1">// '/' for your own computer. When the app is published in a sub-folder,</span>
+<span class="w">  </span><span class="c1">// build it with BASE_PATH set, for example BASE_PATH=/portal/ npm run build</span>
+<span class="w">  </span><span class="nx">base</span><span class="o">:</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">BASE_PATH</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">'/'</span>
+<span class="p">});</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">package.json</span><span class="code-actions"><a class="btn-sm" href="../code/react-router/package.json" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"react-router-portal"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"private"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0.0"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"module"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"scripts"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"dev"</span><span class="p">:</span><span class="w"> </span><span class="s2">"vite"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"build"</span><span class="p">:</span><span class="w"> </span><span class="s2">"vite build"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"preview"</span><span class="p">:</span><span class="w"> </span><span class="s2">"vite preview"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"dependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"react"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^19.3.1"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"react-dom"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^19.3.1"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"react-router"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^8.5.3"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"devDependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"@vitejs/plugin-react"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^6.3.1"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"vite"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^8.4.1"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">index.html</span><span class="code-actions"><a class="btn-sm" href="../code/react-router/index.html" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="p">&lt;</span><span class="nt">html</span> <span class="na">lang</span><span class="o">=</span><span class="s">"en"</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"UTF-8"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">name</span><span class="o">=</span><span class="s">"viewport"</span> <span class="na">content</span><span class="o">=</span><span class="s">"width=device-width, initial-scale=1"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span>Student Portal<span class="p">&lt;/</span><span class="nt">title</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">div</span> <span class="na">id</span><span class="o">=</span><span class="s">"root"</span><span class="p">&gt;&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">script</span> <span class="na">type</span><span class="o">=</span><span class="s">"module"</span> <span class="na">src</span><span class="o">=</span><span class="s">"/src/main.jsx"</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</code></pre></div>
+<h2 id="explanation-of-the-source-code">Explanation of the Source Code</h2>
+<p><strong>Route matching.</strong> React Router picks the most specific matching route, not simply the first one written: <code>/students/2</code> matches <code>students/:id</code>, <code>/students</code> matches <code>students</code>, and only addresses that match nothing reach <code>*</code>. Because all routes are children of the <code>Layout</code> route, the header and footer are rendered once and stay on screen while only the <code>&lt;Outlet /&gt;</code> content changes.</p>
+<p><strong><code>NavLink</code> and <code>end</code>.</strong> <code>NavLink</code> calls the <code>className</code> function with <code>{ isActive }</code>. The Home link points to <code>/</code>, which is a prefix of every address; without <code>end</code> it would be highlighted on every page.</p>
+<p><strong><code>useParams</code>.</strong> For <code>/students/2</code>, <code>useParams()</code> returns <code>{ id: '2' }</code>. Parameters are always strings, so <code>Number(id)</code> is compared with the numeric <code>id</code> in the data. An unknown number shows a friendly message instead of crashing on <code>student.name</code> of <code>undefined</code>.</p>
+<p><strong><code>useSearchParams</code>.</strong> The selected course is kept in the address (<code>/students?course=BCA</code>), not in component state. The filtered list can therefore be bookmarked, reloaded and shared, and the Back button returns to the previous filter. Choosing <em>All</em> removes the parameter.</p>
+<p><strong><code>useNavigate</code>.</strong> In <code>FindStudent</code>, <code>navigate('/students/3')</code> changes the view after the form is submitted – the programmatic equivalent of clicking a link. In <code>StudentProfile</code>, <code>navigate(-1)</code> goes one step back in the browser history.</p>
+<p><strong><code>basename</code> and <code>base</code>.</strong> When the app is published at <code>https://…/advanced-web-development/demos/react-router/</code>, Vite must prefix asset addresses with that folder (<code>base</code>) and React Router must treat it as the root of the app (<code>basename</code>). Both come from the same <code>BASE_PATH</code> value, so the source code does not change between your computer and the website.</p>
+<h2 id="steps-to-execute-the-program">Steps to Execute the Program</h2>
+<ol>
+<li>Run <code>npm install</code> (once) and <code>npm run dev</code>; open <code>http://localhost:5173/</code>.</li>
+<li>Open DevTools &gt; <strong>Network</strong> and tick <strong>Preserve log</strong>. Click <strong>Students</strong>, then a name, then <strong>Find</strong>: the address changes each time, but no new document request appears – the page is never reloaded.</li>
+<li>On <strong>Students</strong>, choose <em>BCA</em> in the drop-down: the address becomes <code>/students?course=BCA</code>. Reload: the filter remains.</li>
+<li>On <strong>Find</strong>, type <code>bsc2305</code> and press <strong>Find</strong>: the profile of Harpreet Singh opens at <code>/students/3</code>. Try <code>BCA9999</code> to see the error message.</li>
+<li>Type <code>http://localhost:5173/xyz</code> in the address bar: <strong>Page Not Found</strong> shows <code>/xyz</code>.</li>
+<li>Use the browser's Back and Forward buttons: the views follow the history.</li>
+<li>Build for a sub-folder (optional), in Command Prompt: <code>set "BASE_PATH=/portal/" &amp;&amp; npm run build</code>, then <code>npm run preview</code> and open <code>http://localhost:4173/portal/</code>.</li>
+</ol>
+<p>The <a href="../demos/react-router/">live demo</a> is this app built with the website's sub-folder as <code>BASE_PATH</code>.</p>
+<h2 id="output">Output</h2>
+<figure class="fig" id="fig-prc-09-001"><a href="../assets/images/practicals/prc-09-001.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-09-001.png" alt="Home View at /" loading="lazy"></a><figcaption><strong>Figure PRC-09-001:</strong> Home View at / <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig" id="fig-prc-09-002"><a href="../assets/images/practicals/prc-09-002.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-09-002.png" alt="Students View with the Course Filter in the Query String" loading="lazy"></a><figcaption><strong>Figure PRC-09-002:</strong> Students View with the Course Filter in the Query String <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig" id="fig-prc-09-003"><a href="../assets/images/practicals/prc-09-003.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-09-003.png" alt="Student Profile Read with useParams (/students/2)" loading="lazy"></a><figcaption><strong>Figure PRC-09-003:</strong> Student Profile Read with useParams (/students/2) <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig" id="fig-prc-09-004"><a href="../assets/images/practicals/prc-09-004.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-09-004.png" alt="Catch-All Route for an Unknown Address (/xyz)" loading="lazy"></a><figcaption><strong>Figure PRC-09-004:</strong> Catch-All Route for an Unknown Address (/xyz) <span class="chip ok">Verified capture</span></figcaption></figure>
+<p>The addresses after each navigation were read by the automated browser test:</p>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Address bar after each action (production preview on port 4173)</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>Click "Students" in the menu          → http://localhost:4173/students
+Click "Simran Kaur"                   → http://localhost:4173/students/2
+Find roll number "bsc2305"            → http://localhost:4173/students/3 (Harpreet Singh)
+Open /xyz directly                    → Page Not Found showing /xyz
+</code></pre></div></div>
+<figure class="fig placeholder" id="fig-prc-09-005"><div class="ph" role="img" aria-label="Screenshot placeholder: Network Panel – No Page Reload During Navigation"><span class="ph-id">PRC-09-005</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Chrome DevTools Network panel with Preserve log ticked and the Doc filter selected, after clicking through Students, a profile and Find: only the single initial document request (localhost) is listed, showing that the views changed without reloading.</span></div><figcaption><strong>Figure PRC-09-005:</strong> Network Panel – No Page Reload During Navigation</figcaption></figure>
+<h2 id="testing-and-verification">Testing and Verification</h2>
+<table>
+<thead>
+<tr>
+<th>Address / action</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/</code></td>
+<td>Welcome heading; <strong>Home</strong> highlighted</td>
+</tr>
+<tr>
+<td><code>/students</code></td>
+<td>Four links; <strong>Students</strong> highlighted</td>
+</tr>
+<tr>
+<td><code>/students?course=B.Com</code></td>
+<td>Only Neha Verma</td>
+</tr>
+<tr>
+<td><code>/students/4</code></td>
+<td>Neha Verma's profile</td>
+</tr>
+<tr>
+<td><code>/students/99</code></td>
+<td><em>Student Not Found</em> message with a link back</td>
+</tr>
+<tr>
+<td><code>/find</code> + <code>BCOM2310</code></td>
+<td>Navigates to <code>/students/4</code></td>
+</tr>
+<tr>
+<td><code>/find</code> + <code>ABC1234</code></td>
+<td><em>No student has the roll number ABC1234.</em></td>
+</tr>
+<tr>
+<td><code>/anything</code></td>
+<td><em>Page Not Found</em> with <code>/anything</code></td>
+</tr>
+<tr>
+<td>Back/Forward buttons</td>
+<td>Views follow the history</td>
+</tr>
+<tr>
+<td>Network panel</td>
+<td>No new document requests while navigating</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-errors-and-troubleshooting">Common Errors and Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>useNavigate() may be used only in the context of a &lt;Router&gt; component</em></td>
+<td><code>BrowserRouter</code> missing</td>
+<td>Wrap <code>&lt;App /&gt;</code> in <code>&lt;BrowserRouter&gt;</code> in <code>main.jsx</code>.</td>
+</tr>
+<tr>
+<td>Child views do not appear inside the layout</td>
+<td><code>&lt;Outlet /&gt;</code> missing in <code>Layout</code></td>
+<td>Add <code>&lt;Outlet /&gt;</code> where the child view should be shown.</td>
+</tr>
+<tr>
+<td><strong>Home</strong> is highlighted on every page</td>
+<td><code>end</code> missing on the Home <code>NavLink</code></td>
+<td>Add <code>end</code>.</td>
+</tr>
+<tr>
+<td>Clicking a link reloads the whole page</td>
+<td><code>&lt;a href&gt;</code> used instead of <code>&lt;Link to&gt;</code></td>
+<td>Use <code>Link</code>/<code>NavLink</code> for internal links.</td>
+</tr>
+<tr>
+<td>Profile always says <em>Not Found</em></td>
+<td>Comparing the string <code>'2'</code> with the number <code>2</code> using <code>===</code></td>
+<td>Convert with <code>Number(id)</code>.</td>
+</tr>
+<tr>
+<td><em>Failed to resolve import "react-router-dom"</em></td>
+<td>Book examples for v6 copied</td>
+<td>Import from <code>react-router</code> (v7+), or install <code>react-router-dom</code>.</td>
+</tr>
+<tr>
+<td>After deploying, reloading <code>/students/2</code> gives the host's 404 page</td>
+<td>The static server does not return <code>index.html</code> for app routes</td>
+<td>Configure the server (fallback to <code>index.html</code>), or use a <code>404.html</code> redirect on GitHub Pages.</td>
+</tr>
+<tr>
+<td>Blank page after deploying in a sub-folder</td>
+<td><code>base</code>/<code>basename</code> not set</td>
+<td>Build with <code>BASE_PATH=/folder/</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<p>A single-page Student Portal was created with React Router. Nested routes rendered six views inside a shared layout, <code>NavLink</code> highlighted the current section, <code>useParams</code> read the student ID, <code>useSearchParams</code> kept the course filter in the address, <code>useNavigate</code> moved to a profile after a form submission, and a catch-all route handled unknown addresses. The test confirmed the expected address for each navigation, without page reloads.</p>
+<h2 id="viva-voce-questions-with-answers">Viva-Voce Questions with Answers</h2>
+<details class="qa"><summary>1. What is a single-page application?</summary><div class="qa-body"><p>A web application that loads one HTML page and then updates the content with JavaScript as the user moves between views, instead of loading a new page from the server for each view.</p></div></details>
+<details class="qa"><summary>2. How does an SPA change the address without reloading?</summary><div class="qa-body"><p>It uses the browser's History API (<code>history.pushState</code>/<code>replaceState</code>), which changes the URL and adds history entries without a request; the router listens to these changes and renders the matching component.</p></div></details>
+<details class="qa"><summary>3. Difference between Link and a normal anchor tag?</summary><div class="qa-body"><p><code>&lt;a href&gt;</code> makes the browser request a new page; <code>&lt;Link to&gt;</code> prevents that, updates the URL through the History API and lets React Router render the new view.</p></div></details>
+<details class="qa"><summary>4. What is the difference between Link and NavLink?</summary><div class="qa-body"><p><code>NavLink</code> is a <code>Link</code> that knows whether its route is active and can apply an active class or style, which is used for navigation menus.</p></div></details>
+<details class="qa"><summary>5. What is the purpose of Outlet?</summary><div class="qa-body"><p>In a parent (layout) route, <code>&lt;Outlet /&gt;</code> marks where the matching child route's component is rendered.</p></div></details>
+<details class="qa"><summary>6. How do you read a route parameter? What type is it?</summary><div class="qa-body"><p>With <code>const { id } = useParams();</code> for the path <code>students/:id</code>. Parameters are always strings and must be converted when compared with numbers.</p></div></details>
+<details class="qa"><summary>7. Route parameters versus query parameters?</summary><div class="qa-body"><p>Route parameters are part of the path and usually identify a resource (<code>/students/2</code>). Query parameters follow <code>?</code> and usually filter, sort or page a view (<code>/students?course=BCA</code>); they are read with <code>useSearchParams</code>.</p></div></details>
+<details class="qa"><summary>8. How do you navigate from code?</summary><div class="qa-body"><p>Call <code>const navigate = useNavigate();</code> and then <code>navigate('/students/3')</code>, or <code>navigate(-1)</code> to go back.</p></div></details>
+<details class="qa"><summary>9. How is a 404 page made in React Router?</summary><div class="qa-body"><p>With a catch-all route <code>&lt;Route path="*" element={&lt;NotFound /&gt;} /&gt;</code>, which matches any address that no other route matches.</p></div></details>
+<details class="qa"><summary>10. Why does refreshing a deep link fail on some hosts?</summary><div class="qa-body"><p>The server receives a request for a path such as <code>/students/2</code>, which is not a real file. Unless it is configured to return <code>index.html</code> for such paths, it answers 404 and the SPA never starts.</p></div></details>
+<h2 id="additional-practice-tasks">Additional Practice Tasks</h2>
+<ol>
+<li>Add a nested route <code>students/:id/marks</code> that shows a marks table below the profile, using a second <code>&lt;Outlet /&gt;</code>.</li>
+<li>Protect the Find page: if no user is "logged in" (use Context from Practical 8), redirect to <code>/login</code> with <code>&lt;Navigate to="/login" replace /&gt;</code>.</li>
+<li>Load the students with <code>fetch</code> from the API of Practical 12 instead of the local array.</li>
+<li>Add sorting with a second query parameter, <code>?sort=name</code>.</li>
+</ol>
+<h2 id="downloadable-source-code">Downloadable Source Code</h2>
+<p>Download <code>react-router.zip</code> with the button at the top of the page, then run <code>npm install</code> and <code>npm run dev</code>.</p>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="react-state.html"><span>Previous</span>Practical 8</a><a class="next" href="pwa-offline.html"><span>Next</span>Practical 10</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Companion website to the textbook <em>Advanced Web Development</em> by Dr. Puneet Kumar.</p>
+  <p><a href="../index.html">Home</a> · <a href="../installations/index.html">Installation guides</a> · <a href="../practicals/index.html">Laboratory exercises</a> · <a href="#content">Back to top</a></p>
+</footer>
+<script src="../assets/js/site.js?v=3" defer></script>
+</body>
+</html>

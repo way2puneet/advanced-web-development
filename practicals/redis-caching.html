@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caching with Redis in a Node.js Application – Advanced Web Development Companion</title>
+<meta name="description" content="Use Redis for caching in a Node.js application to improve performance.">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AWD</span><span>Practical Companion</span></a>
+  <nav aria-label="Main" class="topnav">
+    <a href="../installations/index.html">Installations</a>
+    <a href="../practicals/index.html">Practicals</a>
+    <a href="../index.html#search" class="search-link">Search</a>
+  </nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 17</span></nav>
+<div class="layout">
+  <main id="content" tabindex="-1">
+    <p class="kicker">Practical 17 · 16 of 18 prescribed exercises</p><h1>Caching with Redis in a Node.js Application</h1>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <div class="statement"><p class="label">Prescribed exercise</p><p>Use Redis for caching in a Node.js application to improve performance.</p><p class="book-ref"><strong>In the book:</strong> Based on Program 6.21 (Chapter 6) and Section 7.8</p><div class="actions"><a class="btn" href="../downloads/redis-caching.zip" download>Download source code (ZIP, 6 KB)</a><span class="chip">Runs on your computer (needs Node.js)</span></div></div><h2 id="aim">Aim</h2>
+<p>To use <strong>Redis</strong> as a cache in a Node.js/Express application so that repeated requests for the same student data are answered from memory instead of from a slow data source, applying the <strong>cache-aside</strong> pattern with a time-to-live (TTL), invalidating the cache when data changes, and measuring the improvement in response time.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<ol>
+<li>Explain caching, cache hits and misses, TTL and cache invalidation.</li>
+<li>Connect to Redis from Node.js with the official <code>redis</code> client.</li>
+<li>Implement the cache-aside pattern with <code>GET</code> and <code>SET … EX</code>.</li>
+<li>Design cache keys and remove related keys after a change with <code>SCAN</code> and <code>DEL</code>.</li>
+<li>Add <code>X-Cache</code> and <code>X-Response-Time</code> headers and measure response times.</li>
+<li>Close the Redis connection cleanly when the server stops.</li>
+</ol>
+<h2 id="software-and-tools-required">Software and Tools Required</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js 26 LTS with npm</td>
+<td>Running the API and the benchmark</td>
+<td><a href="../installations/nodejs.html">Install</a></td>
+</tr>
+<tr>
+<td>Redis Server (WSL) or Memurai, on port 6379</td>
+<td>The cache</td>
+<td><a href="../installations/redis.html">Install</a></td>
+</tr>
+<tr>
+<td>VS Code, Postman or <code>curl</code></td>
+<td>Editing and testing</td>
+<td><a href="../installations/vscode.html">VS Code</a>, <a href="../installations/postman.html">Postman</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Practicals 11 and 12.</li>
+<li>Section 6.8 of the book (sessions with a Redis store, Program 6.21 – the same <code>redis</code> client is used here) and Section 7.8 (caching concepts).</li>
+</ul>
+<h2 id="conceptual-background">Conceptual Background</h2>
+<p>A <strong>cache</strong> is a fast storage layer that keeps copies of data that are expensive to produce, so that later requests can be answered quickly. In a web application, the expensive step is often a database query that searches or joins large tables, or a call to another service. If many students open the same list of BCA students, the server need not run the same query hundreds of times.</p>
+<p><strong>Redis</strong> is well suited for caching: it keeps data in RAM (answers in well under a millisecond), is shared by all instances of the application, and can expire keys automatically.</p>
+<p><strong>Cache-aside (lazy loading).</strong> The application, not the database, manages the cache:</p>
+<ol>
+<li>Look for the key in Redis (<code>GET portal:students:BCA</code>).</li>
+<li><strong>Cache hit</strong> – the key exists: return the cached value.</li>
+<li><strong>Cache miss</strong> – the key does not exist: read from the data source, store the result in Redis with a TTL (<code>SET … EX 60</code>), and return it.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>TTL (time to live)</strong></td>
+<td>Seconds after which Redis deletes the key; the next request becomes a miss and fetches fresh data</td>
+</tr>
+<tr>
+<td><strong>Hit ratio</strong></td>
+<td>hits ÷ (hits + misses); higher is better</td>
+</tr>
+<tr>
+<td><strong>Cache invalidation</strong></td>
+<td>Removing cached copies when the underlying data changes, so users do not see stale data</td>
+</tr>
+<tr>
+<td><strong>Stale data</strong></td>
+<td>A cached copy that no longer matches the database</td>
+</tr>
+</tbody>
+</table>
+<p>Choosing the TTL is a trade-off: longer TTLs give more hits but data may be out of date for longer. Invalidation on writes reduces this problem.</p>
+<p><strong>Keys.</strong> A clear naming scheme such as <code>portal:students:BCA</code>, <code>portal:students:all</code> and <code>portal:student:BCA2301</code> (application prefix, type, identifier) makes keys readable and lets related keys be found with a pattern (<code>portal:students:*</code>). <code>SCAN</code> walks through the keys in small batches without blocking Redis; the command <code>KEYS</code> is convenient in <code>redis-cli</code> but should not be used in application code on large databases.</p>
+<p><strong>The slow data source.</strong> To make the effect easy to see, this practical uses a small module that imitates a slow database: every function waits <strong>800 ms</strong> before answering. In a real application this would be a MongoDB, MySQL or PostgreSQL query (Practical 13 and Chapter 6); the caching code would not change.</p>
+<h2 id="problem-statement">Problem Statement</h2>
+<p>Build a cached Student API: <code>GET /api/v1/students?course=…</code> and <code>GET /api/v1/students/:rollNo</code> must use cache-aside with a TTL from <code>.env</code> (60 s by default) and report <code>X-Cache: HIT</code> or <code>MISS</code>; <code>POST /api/v1/students</code> must add a student and remove all cached student lists; <code>GET /api/v1/cache/stats</code> must report hits, misses and the TTL. Every response must carry <code>X-Response-Time</code>. Write a benchmark that sends the same request five times and compares the first (uncached) and the cached response times.</p>
+<h2 id="project-folder-structure">Project Folder Structure</h2>
+<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-17-redis-caching/
+├── package.json
+├── .env.example          PORT, REDIS_URL, CACHE_TTL_SECONDS (copy to .env)
+├── .gitignore
+├── server.js             routes, timing middleware, graceful shutdown
+├── cache.js              getOrSetCache(), clearStudentCache(), getStats()
+├── redisClient.js        one shared Redis connection
+├── benchmark.js          measures five consecutive requests
+└── data/
+    └── studentData.js    stand-in for a slow database (800 ms per call)
+</code></pre></div>
+<h2 id="project-setup">Project Setup</h2>
+<ol>
+<li>Start Redis and check it: in the Ubuntu (WSL) window, <code>redis-cli ping</code> must answer <code>PONG</code> (with Memurai: <code>memurai-cli ping</code>).</li>
+<li>Create the project:</li>
+</ol>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">md</span> C:\awd\practical-17-redis-caching
+<span class="k">cd</span> C:\awd\practical-17-redis-caching
+npm init -y
+npm install express redis
+<span class="k">md</span> data
+code .
+<span class="k">copy</span> .env.example .env
+</code></pre></div>
+<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version range</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>express</code></td>
+<td>^5.3</td>
+<td>Web framework</td>
+</tr>
+<tr>
+<td><code>redis</code></td>
+<td>^6.4</td>
+<td>Official Redis client for Node.js (promise-based)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
+<ol>
+<li><strong>Slow data source</strong> (<code>data/studentData.js</code>): an array of students and three async functions that wait 800 ms.</li>
+<li><strong>Redis connection</strong> (<code>redisClient.js</code>): <code>createClient({ url })</code>, an <code>error</code> listener, and <code>await redis.connect()</code>.</li>
+<li><strong>Cache helper</strong> (<code>cache.js</code>): <code>getOrSetCache(key, loadFromDatabase)</code> implements cache-aside and counts hits and misses in Redis with <code>INCR</code>; <code>clearStudentCache()</code> deletes keys matching <code>portal:students:*</code> with <code>scanIterator</code>; <code>getStats()</code> reads the counters with <code>MGET</code>.</li>
+<li><strong>Timing middleware</strong> in <code>server.js</code>: wrap <code>res.json</code> to add <code>X-Response-Time</code> and log each request with its cache status.</li>
+<li><strong>Routes:</strong> the two GET routes call <code>getOrSetCache()</code> with keys <code>students:&lt;course|all&gt;</code> and <code>student:&lt;rollNo&gt;</code>; the POST route validates, adds and calls <code>clearStudentCache()</code>; the stats route returns <code>getStats()</code>.</li>
+<li><strong>Graceful shutdown:</strong> on <code>SIGINT</code> (<kbd>Ctrl</kbd>+<kbd>C</kbd>), close the HTTP server and call <code>redis.quit()</code>.</li>
+<li><strong>Benchmark</strong> (<code>benchmark.js</code>): five sequential <code>fetch</code> calls timed with <code>performance.now()</code>.</li>
+</ol>
+<h2 id="complete-source-code">Complete Source Code</h2>
+<div class="code code"><div class="code-head"><span class="code-name">package.json</span><span class="code-actions"><a class="btn-sm" href="../code/redis-caching/package.json" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"redis-caching"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0.0"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Caching API responses in Redis to improve performance"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"module"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"scripts"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"start"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --env-file=.env server.js"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"dev"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node --watch --env-file=.env server.js"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"benchmark"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node benchmark.js"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"dependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"express"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^5.3.0"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"redis"</span><span class="p">:</span><span class="w"> </span><span class="s2">"^6.4.0"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">.env.example</span><span class="code-actions"><a class="btn-sm" href="../code/redis-caching/.env.example" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1"># File: .env.example  (copy to .env)</span>
+<span class="nv">PORT</span><span class="o">=</span><span class="m">3000</span>
+<span class="nv">REDIS_URL</span><span class="o">=</span>redis://localhost:6379
+<span class="nv">CACHE_TTL_SECONDS</span><span class="o">=</span><span class="m">60</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">redisClient.js</span><span class="code-actions"><a class="btn-sm" href="../code/redis-caching/redisClient.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: redisClient.js</span>
+<span class="c1">// One shared connection to Redis for the whole application.</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createClient</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'redis'</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">redis</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createClient</span><span class="p">({</span><span class="w"> </span><span class="nx">url</span><span class="o">:</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">REDIS_URL</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">'redis://localhost:6379'</span><span class="w"> </span><span class="p">});</span>
+
+<span class="nx">redis</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s1">'error'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="s1">'Redis error:'</span><span class="p">,</span><span class="w"> </span><span class="nx">err</span><span class="p">.</span><span class="nx">message</span><span class="p">));</span>
+
+<span class="k">await</span><span class="w"> </span><span class="nx">redis</span><span class="p">.</span><span class="nx">connect</span><span class="p">();</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Connected to Redis'</span><span class="p">);</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">cache.js</span><span class="code-actions"><a class="btn-sm" href="../code/redis-caching/cache.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: cache.js</span>
+<span class="c1">// The cache-aside pattern in one helper function:</span>
+<span class="c1">//   1. look for the key in Redis</span>
+<span class="c1">//   2. HIT  -&gt; return the cached copy</span>
+<span class="c1">//   3. MISS -&gt; run the slow function, store its result with a TTL, return it</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">redis</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./redisClient.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">TTL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">CACHE_TTL_SECONDS</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">60</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">PREFIX</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'portal:'</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">getOrSetCache</span><span class="p">(</span><span class="nx">key</span><span class="p">,</span><span class="w"> </span><span class="nx">loadFromDatabase</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">fullKey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">PREFIX</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">key</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">cached</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">redis</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="nx">fullKey</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">cached</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="nx">redis</span><span class="p">.</span><span class="nx">incr</span><span class="p">(</span><span class="sb">`</span><span class="si">${</span><span class="nx">PREFIX</span><span class="si">}</span><span class="sb">stats:hits`</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">data</span><span class="o">:</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">cached</span><span class="p">),</span><span class="w"> </span><span class="nx">source</span><span class="o">:</span><span class="w"> </span><span class="s1">'HIT'</span><span class="w"> </span><span class="p">};</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">loadFromDatabase</span><span class="p">();</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">redis</span><span class="p">.</span><span class="nx">set</span><span class="p">(</span><span class="nx">fullKey</span><span class="p">,</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">data</span><span class="p">),</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">EX</span><span class="o">:</span><span class="w"> </span><span class="nx">TTL</span><span class="w"> </span><span class="p">});</span><span class="w">   </span><span class="c1">// EX = expire after TTL seconds</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">redis</span><span class="p">.</span><span class="nx">incr</span><span class="p">(</span><span class="sb">`</span><span class="si">${</span><span class="nx">PREFIX</span><span class="si">}</span><span class="sb">stats:misses`</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">data</span><span class="p">,</span><span class="w"> </span><span class="nx">source</span><span class="o">:</span><span class="w"> </span><span class="s1">'MISS'</span><span class="w"> </span><span class="p">};</span>
+<span class="p">}</span>
+
+<span class="c1">// Removes every cached student list, e.g. after a new student is added</span>
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">clearStudentCache</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">let</span><span class="w"> </span><span class="nx">removed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">keys</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">redis</span><span class="p">.</span><span class="nx">scanIterator</span><span class="p">({</span><span class="w"> </span><span class="nx">MATCH</span><span class="o">:</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">PREFIX</span><span class="si">}</span><span class="sb">students:*`</span><span class="p">,</span><span class="w"> </span><span class="nx">COUNT</span><span class="o">:</span><span class="w"> </span><span class="mf">100</span><span class="w"> </span><span class="p">}))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">keys</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="nx">removed</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">redis</span><span class="p">.</span><span class="nx">del</span><span class="p">(</span><span class="nx">keys</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">removed</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">getStats</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">[</span><span class="nx">hits</span><span class="p">,</span><span class="w"> </span><span class="nx">misses</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">redis</span><span class="p">.</span><span class="nx">mGet</span><span class="p">([</span><span class="sb">`</span><span class="si">${</span><span class="nx">PREFIX</span><span class="si">}</span><span class="sb">stats:hits`</span><span class="p">,</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">PREFIX</span><span class="si">}</span><span class="sb">stats:misses`</span><span class="p">]);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">hits</span><span class="o">:</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">hits</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">0</span><span class="p">),</span><span class="w"> </span><span class="nx">misses</span><span class="o">:</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">misses</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">0</span><span class="p">),</span><span class="w"> </span><span class="nx">ttlSeconds</span><span class="o">:</span><span class="w"> </span><span class="nx">TTL</span><span class="w"> </span><span class="p">};</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">data/studentData.js</span><span class="code-actions"><a class="btn-sm" href="../code/redis-caching/data/studentData.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: data/studentData.js</span>
+<span class="c1">// A stand-in for a slow database. Each function waits 800 ms before</span>
+<span class="c1">// answering, as a heavy query on a busy database server might.</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">DELAY_MS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">800</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">wait</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">ms</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Promise</span><span class="p">((</span><span class="nx">resolve</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setTimeout</span><span class="p">(</span><span class="nx">resolve</span><span class="p">,</span><span class="w"> </span><span class="nx">ms</span><span class="p">));</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">students</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA2301'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Aman Sharma'</span><span class="p">,</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA'</span><span class="p">,</span><span class="w"> </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">6</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA2302'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Simran Kaur'</span><span class="p">,</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCA'</span><span class="p">,</span><span class="w"> </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">6</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BSC2305'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Harpreet Singh'</span><span class="p">,</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'B.Sc.'</span><span class="p">,</span><span class="w"> </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">4</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nx">rollNo</span><span class="o">:</span><span class="w"> </span><span class="s1">'BCOM2310'</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'Neha Verma'</span><span class="p">,</span><span class="w"> </span><span class="nx">course</span><span class="o">:</span><span class="w"> </span><span class="s1">'B.Com'</span><span class="p">,</span><span class="w"> </span><span class="nx">semester</span><span class="o">:</span><span class="w"> </span><span class="mf">2</span><span class="w"> </span><span class="p">}</span>
+<span class="p">];</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">getStudents</span><span class="p">(</span><span class="nx">course</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">wait</span><span class="p">(</span><span class="nx">DELAY_MS</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">course</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">s</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">s</span><span class="p">.</span><span class="nx">course</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">course</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="p">[...</span><span class="nx">students</span><span class="p">];</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">getStudent</span><span class="p">(</span><span class="nx">rollNo</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">wait</span><span class="p">(</span><span class="nx">DELAY_MS</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">students</span><span class="p">.</span><span class="nx">find</span><span class="p">((</span><span class="nx">s</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">s</span><span class="p">.</span><span class="nx">rollNo</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">rollNo</span><span class="p">)</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">addStudent</span><span class="p">(</span><span class="nx">student</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">wait</span><span class="p">(</span><span class="nx">DELAY_MS</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">students</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="nx">student</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">student</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">server.js</span><span class="code-actions"><a class="btn-sm" href="../code/redis-caching/server.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: server.js</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">express</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'express'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">getStudents</span><span class="p">,</span><span class="w"> </span><span class="nx">getStudent</span><span class="p">,</span><span class="w"> </span><span class="nx">addStudent</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./data/studentData.js'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">getOrSetCache</span><span class="p">,</span><span class="w"> </span><span class="nx">clearStudentCache</span><span class="p">,</span><span class="w"> </span><span class="nx">getStats</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./cache.js'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">redis</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./redisClient.js'</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">express</span><span class="p">();</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">PORT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">PORT</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="mf">3000</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">COURSES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s1">'BCA'</span><span class="p">,</span><span class="w"> </span><span class="s1">'B.Sc.'</span><span class="p">,</span><span class="w"> </span><span class="s1">'B.Com'</span><span class="p">];</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">(</span><span class="nx">express</span><span class="p">.</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">limit</span><span class="o">:</span><span class="w"> </span><span class="s1">'10kb'</span><span class="w"> </span><span class="p">}));</span>
+
+<span class="c1">// Middleware that measures how long each request takes</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">((</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">hrtime</span><span class="p">.</span><span class="nx">bigint</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">originalJson</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">.</span><span class="nx">bind</span><span class="p">(</span><span class="nx">res</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">body</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">process</span><span class="p">.</span><span class="nx">hrtime</span><span class="p">.</span><span class="nx">bigint</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">start</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e6</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">set</span><span class="p">(</span><span class="s1">'X-Response-Time'</span><span class="p">,</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">ms</span><span class="p">.</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">1</span><span class="p">)</span><span class="si">}</span><span class="sb">ms`</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`</span><span class="si">${</span><span class="nx">req</span><span class="p">.</span><span class="nx">method</span><span class="si">}</span><span class="sb"> </span><span class="si">${</span><span class="nx">req</span><span class="p">.</span><span class="nx">originalUrl</span><span class="si">}</span><span class="sb"> </span><span class="si">${</span><span class="nx">res</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'X-Cache'</span><span class="p">)</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">''</span><span class="si">}</span><span class="sb"> </span><span class="si">${</span><span class="nx">ms</span><span class="p">.</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">1</span><span class="p">)</span><span class="si">}</span><span class="sb"> ms`</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">originalJson</span><span class="p">(</span><span class="nx">body</span><span class="p">);</span>
+<span class="w">  </span><span class="p">};</span>
+<span class="w">  </span><span class="nx">next</span><span class="p">();</span>
+<span class="p">});</span>
+
+<span class="c1">// GET /api/v1/students?course=BCA  (cached)</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'/api/v1/students'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">course</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">query</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">course</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="kc">undefined</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="nx">COURSES</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">course</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="sb">`course must be one of </span><span class="si">${</span><span class="nx">COURSES</span><span class="p">.</span><span class="nx">join</span><span class="p">(</span><span class="s1">', '</span><span class="p">)</span><span class="si">}</span><span class="sb">`</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`students:</span><span class="si">${</span><span class="nx">course</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">'all'</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">data</span><span class="p">,</span><span class="w"> </span><span class="nx">source</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">getOrSetCache</span><span class="p">(</span><span class="nx">key</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">getStudents</span><span class="p">(</span><span class="nx">course</span><span class="p">));</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">set</span><span class="p">(</span><span class="s1">'X-Cache'</span><span class="p">,</span><span class="w"> </span><span class="nx">source</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">data</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">next</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">});</span>
+
+<span class="c1">// GET /api/v1/students/BCA2301  (cached)</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'/api/v1/students/:rollNo'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">rollNo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">params</span><span class="p">.</span><span class="nx">rollNo</span><span class="p">.</span><span class="nx">toUpperCase</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">data</span><span class="p">,</span><span class="w"> </span><span class="nx">source</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">getOrSetCache</span><span class="p">(</span><span class="sb">`student:</span><span class="si">${</span><span class="nx">rollNo</span><span class="si">}</span><span class="sb">`</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">getStudent</span><span class="p">(</span><span class="nx">rollNo</span><span class="p">));</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">set</span><span class="p">(</span><span class="s1">'X-Cache'</span><span class="p">,</span><span class="w"> </span><span class="nx">source</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">404</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="sb">`Student </span><span class="si">${</span><span class="nx">rollNo</span><span class="si">}</span><span class="sb"> not found`</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">data</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">next</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">});</span>
+
+<span class="c1">// POST /api/v1/students  (changes data, so the cached lists become stale)</span>
+<span class="nx">app</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s1">'/api/v1/students'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">rollNo</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">course</span><span class="p">,</span><span class="w"> </span><span class="nx">semester</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">req</span><span class="p">.</span><span class="nx">body</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="p">{};</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="sr">/^[A-Z]{3,4}\d{4}$/</span><span class="p">.</span><span class="nx">test</span><span class="p">(</span><span class="nx">rollNo</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">''</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="ow">typeof</span><span class="w"> </span><span class="nx">name</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">'string'</span><span class="w"> </span><span class="o">||</span>
+<span class="w">        </span><span class="nx">name</span><span class="p">.</span><span class="nx">trim</span><span class="p">().</span><span class="nx">length</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">2</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="nx">COURSES</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">course</span><span class="p">)</span><span class="w"> </span><span class="o">||</span>
+<span class="w">        </span><span class="o">!</span><span class="nb">Number</span><span class="p">.</span><span class="nx">isInteger</span><span class="p">(</span><span class="nx">semester</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">semester</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">semester</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">6</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">400</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'rollNo, name, course and semester (1-6) are required'</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">student</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">addStudent</span><span class="p">({</span><span class="w"> </span><span class="nx">rollNo</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="nx">name</span><span class="p">.</span><span class="nx">trim</span><span class="p">(),</span><span class="w"> </span><span class="nx">course</span><span class="p">,</span><span class="w"> </span><span class="nx">semester</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">removed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">clearStudentCache</span><span class="p">();</span>
+<span class="w">    </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">201</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">student</span><span class="p">,</span><span class="w"> </span><span class="nx">cacheKeysRemoved</span><span class="o">:</span><span class="w"> </span><span class="nx">removed</span><span class="w"> </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">next</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">});</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'/api/v1/cache/stats'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="k">await</span><span class="w"> </span><span class="nx">getStats</span><span class="p">()));</span>
+
+<span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">((</span><span class="nx">err</span><span class="p">,</span><span class="w"> </span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="nx">err</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">res</span><span class="p">.</span><span class="nx">status</span><span class="p">(</span><span class="mf">500</span><span class="p">).</span><span class="nx">json</span><span class="p">({</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="s1">'Internal server error'</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">server</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">app</span><span class="p">.</span><span class="nx">listen</span><span class="p">(</span><span class="nx">PORT</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`Cached Student API on http://localhost:</span><span class="si">${</span><span class="nx">PORT</span><span class="si">}</span><span class="sb">`</span><span class="p">));</span>
+
+<span class="c1">// Close the Redis connection cleanly when Ctrl+C is pressed</span>
+<span class="nx">process</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s1">'SIGINT'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">server</span><span class="p">.</span><span class="nx">close</span><span class="p">();</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">redis</span><span class="p">.</span><span class="nx">quit</span><span class="p">();</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s1">'Server stopped and Redis connection closed.'</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">process</span><span class="p">.</span><span class="nx">exit</span><span class="p">(</span><span class="mf">0</span><span class="p">);</span>
+<span class="p">});</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">benchmark.js</span><span class="code-actions"><a class="btn-sm" href="../code/redis-caching/benchmark.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: benchmark.js</span>
+<span class="c1">// Sends the same request five times and prints the time of each one.</span>
+<span class="c1">// Start the server first (npm start), then run: npm run benchmark</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">URL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">process</span><span class="p">.</span><span class="nx">argv</span><span class="p">[</span><span class="mf">2</span><span class="p">]</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">'http://localhost:3000/api/v1/students?course=BCA'</span><span class="p">;</span>
+
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`Requesting </span><span class="si">${</span><span class="nx">URL</span><span class="si">}</span><span class="sb">\n`</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">times</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[];</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">let</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mf">5</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">performance</span><span class="p">.</span><span class="nx">now</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="nx">URL</span><span class="p">);</span>
+<span class="w">  </span><span class="k">await</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">performance</span><span class="p">.</span><span class="nx">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">start</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">times</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="nx">ms</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`Request </span><span class="si">${</span><span class="nx">i</span><span class="si">}</span><span class="sb">: </span><span class="si">${</span><span class="nx">ms</span><span class="p">.</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">1</span><span class="p">).</span><span class="nx">padStart</span><span class="p">(</span><span class="mf">7</span><span class="p">)</span><span class="si">}</span><span class="sb"> ms   X-Cache: </span><span class="si">${</span><span class="nx">response</span><span class="p">.</span><span class="nx">headers</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s1">'x-cache'</span><span class="p">)</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">times</span><span class="p">[</span><span class="mf">0</span><span class="p">];</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">rest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">times</span><span class="p">.</span><span class="nx">slice</span><span class="p">(</span><span class="mf">1</span><span class="p">).</span><span class="nx">reduce</span><span class="p">((</span><span class="nx">a</span><span class="p">,</span><span class="w"> </span><span class="nx">b</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">b</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="nx">times</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">1</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`\nFirst request (from the database): </span><span class="si">${</span><span class="nx">first</span><span class="p">.</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">1</span><span class="p">)</span><span class="si">}</span><span class="sb"> ms`</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`Average of the cached requests:    </span><span class="si">${</span><span class="nx">rest</span><span class="p">.</span><span class="nx">toFixed</span><span class="p">(</span><span class="mf">1</span><span class="p">)</span><span class="si">}</span><span class="sb"> ms`</span><span class="p">);</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`The cached requests were about </span><span class="si">${</span><span class="nb">Math</span><span class="p">.</span><span class="nx">round</span><span class="p">(</span><span class="nx">first</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nx">rest</span><span class="p">)</span><span class="si">}</span><span class="sb"> times faster.`</span><span class="p">);</span>
+</code></pre></div>
+<h2 id="explanation-of-the-source-code">Explanation of the Source Code</h2>
+<p><strong><code>redisClient.js</code>.</strong> The module connects once with top-level <code>await</code>; every module that imports <code>redis</code> shares this connection. Without the <code>error</code> listener, a lost connection would raise an unhandled error and stop Node.js.</p>
+<p><strong><code>getOrSetCache()</code>.</strong> Redis stores strings, so results are converted with <code>JSON.stringify</code> before <code>SET</code> and back with <code>JSON.parse</code> after <code>GET</code>. <code>redis.get()</code> returns <code>null</code> for a missing key – that is the miss test. <code>{ EX: TTL }</code> sets the expiry together with the value in one atomic command. Note that a <code>null</code> result (unknown roll number) is also cached, as the string <code>"null"</code>; this <em>negative caching</em> protects the slow source from repeated requests for students who do not exist.</p>
+<p><strong>Invalidation.</strong> After a new student is added, the cached lists (<code>students:all</code>, <code>students:BCA</code>, …) are out of date. <code>scanIterator({ MATCH: 'portal:students:*' })</code> yields batches of matching keys, which are removed with <code>DEL</code>. Single-student keys (<code>portal:student:…</code>) are not affected by adding a new student, so they are kept.</p>
+<p><strong>Timing middleware.</strong> It records <code>process.hrtime.bigint()</code> (a high-resolution clock) when the request arrives and replaces <code>res.json</code> with a function that calculates the elapsed time and sets the header just before the response is sent.</p>
+<p><strong>Graceful shutdown.</strong> Closing the Redis connection with <code>quit()</code> lets pending commands finish; the message <em>Server stopped and Redis connection closed.</em> confirms it.</p>
+<p><strong>Benchmark.</strong> It runs in Node.js with the built-in <code>fetch</code> and <code>performance.now()</code>. The first request is normally a miss (unless the key is already cached from an earlier run within the TTL); the following four are hits.</p>
+<h2 id="steps-to-execute-the-program">Steps to Execute the Program</h2>
+<ol>
+<li>Start the API in the VS Code terminal:</li>
+</ol>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm install
+npm start
+</code></pre></div>
+<p>The terminal shows <code>Connected to Redis</code> and <code>Cached Student API on http://localhost:3000</code>.</p>
+<ol start="2">
+<li>In a <strong>second</strong> terminal (click <strong>+</strong> in the terminal panel), run the benchmark:</li>
+</ol>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>npm run benchmark
+</code></pre></div>
+<ol start="3">
+<li>Send the same request twice in Postman (or <code>curl -i http://localhost:3000/api/v1/students/BCA2302</code>) and compare the <strong>Headers</strong> <code>X-Cache</code> and <code>X-Response-Time</code> and the response time Postman displays.</li>
+<li>In the Ubuntu window, look at the keys:</li>
+</ol>
+<div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>redis-cli<span class="w"> </span>KEYS<span class="w"> </span><span class="s2">"portal:*"</span>
+redis-cli<span class="w"> </span>TTL<span class="w"> </span>portal:students:BCA
+redis-cli<span class="w"> </span>GET<span class="w"> </span>portal:students:BCA
+</code></pre></div>
+<ol start="5">
+<li>Add a student with Postman: <code>POST http://localhost:3000/api/v1/students</code> with the raw JSON body <code>{"rollNo":"BCA2306","name":"Gurpreet Kaur","course":"BCA","semester":6}</code>. Then request <code>?course=BCA</code> again: it is a MISS (the list was invalidated) and contains Gurpreet Kaur.</li>
+<li>Open <code>http://localhost:3000/api/v1/cache/stats</code>.</li>
+<li>Wait more than 60 seconds and request a list again: it is a MISS because the key expired.</li>
+<li>Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in the server terminal.</li>
+</ol>
+<h2 id="output">Output</h2>
+<p>Captured with Node.js 26 and Redis 7 on the same computer; your times will differ, but the pattern – one slow miss, then fast hits – will be the same.</p>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">npm run benchmark</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>Requesting http://localhost:3000/api/v1/students?course=BCA
+
+Request 1:   879.5 ms   X-Cache: MISS
+Request 2:     3.7 ms   X-Cache: HIT
+Request 3:     2.0 ms   X-Cache: HIT
+Request 4:     2.0 ms   X-Cache: HIT
+Request 5:     1.8 ms   X-Cache: HIT
+
+First request (from the database): 879.5 ms
+Average of the cached requests:    2.4 ms
+The cached requests were about 372 times faster.
+</code></pre></div></div>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Headers, Redis keys, invalidation and statistics</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>$ curl -i http://localhost:3000/api/v1/students/BCA2302   (first time)
+HTTP/1.1 200 OK  X-Cache: MISS  X-Response-Time: 802.3ms
+{"rollNo":"BCA2302","name":"Simran Kaur","course":"BCA","semester":6}
+
+$ curl -i http://localhost:3000/api/v1/students/BCA2302   (second time)
+HTTP/1.1 200 OK  X-Cache: HIT  X-Response-Time: 0.6ms
+{"rollNo":"BCA2302","name":"Simran Kaur","course":"BCA","semester":6}
+
+$ redis-cli KEYS "portal:*"
+portal:stats:hits
+portal:stats:misses
+portal:student:BCA2302
+portal:students:BCA
+
+$ redis-cli TTL portal:students:BCA
+59
+
+$ curl -X POST ... {"rollNo":"BCA2306","name":"Gurpreet Kaur","course":"BCA","semester":6}
+{"student":{"rollNo":"BCA2306","name":"Gurpreet Kaur","course":"BCA","semester":6},"cacheKeysRemoved":1}  [201]
+
+$ curl -i "http://localhost:3000/api/v1/students?course=BCA"   (after the POST)
+HTTP/1.1 200 OK  X-Cache: MISS  X-Response-Time: 801.1ms
+[{"rollNo":"BCA2301","name":"Aman Sharma","course":"BCA","semester":6},{"rollNo":"BCA2302","name":"Simran Kaur","course":"BCA","semester":6},{"rollNo":"BCA2306","name":"Gurpreet Kaur","course":"BCA","semester":6}]
+
+$ curl http://localhost:3000/api/v1/cache/stats
+{"hits":5,"misses":3,"ttlSeconds":60}
+</code></pre></div></div>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Server terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>Connected to Redis
+Cached Student API on http://localhost:3000
+GET /api/v1/students?course=BCA MISS 804.1 ms
+GET /api/v1/students?course=BCA HIT 0.7 ms
+GET /api/v1/students?course=BCA HIT 0.5 ms
+GET /api/v1/students?course=BCA HIT 0.6 ms
+GET /api/v1/students?course=BCA HIT 0.4 ms
+GET /api/v1/students/BCA2302 MISS 802.3 ms
+GET /api/v1/students/BCA2302 HIT 0.6 ms
+POST /api/v1/students  801.7 ms
+GET /api/v1/students?course=BCA MISS 801.1 ms
+GET /api/v1/cache/stats  0.5 ms
+Server stopped and Redis connection closed.
+</code></pre></div></div>
+<p>The benchmark times (measured by the client) include the HTTP round trip; the times in the server log measure only the work inside the server, which is why a hit shows 0.4–0.7 ms there and about 2 ms in the benchmark.</p>
+<figure class="fig placeholder" id="fig-prc-17-001"><div class="ph" role="img" aria-label="Screenshot placeholder: Benchmark Output in the VS Code Terminal"><span class="ph-id">PRC-17-001</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">A second VS Code terminal showing npm run benchmark with Request 1 as MISS (about 800+ ms) and Requests 2–5 as HIT (a few ms), and the summary lines; the first terminal with the server log is visible in the terminal tabs.</span></div><figcaption><strong>Figure PRC-17-001:</strong> Benchmark Output in the VS Code Terminal</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-17-002"><div class="ph" role="img" aria-label="Screenshot placeholder: Cache Hit Headers in Postman"><span class="ph-id">PRC-17-002</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Postman with GET http://localhost:3000/api/v1/students/BCA2302 sent for the second time, the response Headers tab showing X-Cache: HIT and X-Response-Time below 1 ms, and the response time in the status bar.</span></div><figcaption><strong>Figure PRC-17-002:</strong> Cache Hit Headers in Postman</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-17-003"><div class="ph" role="img" aria-label="Screenshot placeholder: Cached Keys and TTL in redis-cli"><span class="ph-id">PRC-17-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Ubuntu (WSL) window showing redis-cli KEYS &quot;portal:*&quot; with the four keys, redis-cli TTL portal:students:BCA with a number below 60, and redis-cli GET portal:students:BCA with the cached JSON text.</span></div><figcaption><strong>Figure PRC-17-003:</strong> Cached Keys and TTL in redis-cli</figcaption></figure>
+<h2 id="testing-and-verification">Testing and Verification</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First request for a key</td>
+<td><code>X-Cache: MISS</code>, about 800 ms</td>
+</tr>
+<tr>
+<td>Same request within 60 s</td>
+<td><code>X-Cache: HIT</code>, a few ms or less</td>
+</tr>
+<tr>
+<td>Request after more than 60 s</td>
+<td><code>MISS</code> again (key expired; <code>TTL</code> showed −2 / key gone)</td>
+</tr>
+<tr>
+<td>POST a student</td>
+<td>201 and <code>cacheKeysRemoved</code> ≥ 1; next list request is a MISS that includes the new student</td>
+</tr>
+<tr>
+<td>Unknown roll number twice</td>
+<td>404 both times; second is a HIT (negative caching)</td>
+</tr>
+<tr>
+<td>Stop Redis (<code>sudo systemctl stop redis-server</code>) and send a request</td>
+<td>After about 5 seconds (the client's command timeout): 500 <em>Internal server error</em>; <em>Redis error</em> lines in the server log</td>
+</tr>
+<tr>
+<td>Start Redis again</td>
+<td>The client reconnects by itself and the next request succeeds</td>
+</tr>
+<tr>
+<td><kbd>Ctrl</kbd>+<kbd>C</kbd></td>
+<td><em>Server stopped and Redis connection closed.</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-errors-and-troubleshooting">Common Errors and Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Redis error: connect ECONNREFUSED 127.0.0.1:6379</em> and the server does not start</td>
+<td>Redis is not running (Ubuntu window closed)</td>
+<td>Open Ubuntu; <code>sudo systemctl start redis-server</code>; check <code>redis-cli ping</code>.</td>
+</tr>
+<tr>
+<td>Always <code>MISS</code></td>
+<td>TTL set to 0, or each request uses a different key</td>
+<td>Check <code>CACHE_TTL_SECONDS</code> in <code>.env</code>; print the key.</td>
+</tr>
+<tr>
+<td>Old data shown after adding a student</td>
+<td>Invalidation pattern does not match the keys</td>
+<td>Keys and pattern must use the same prefix (<code>portal:students:*</code>).</td>
+</tr>
+<tr>
+<td><em>SyntaxError: … is not valid JSON</em></td>
+<td>A value stored without <code>JSON.stringify</code></td>
+<td>Always stringify when setting and parse when getting.</td>
+</tr>
+<tr>
+<td><code>X-Cache</code> header missing</td>
+<td>Header set after <code>res.json()</code></td>
+<td>Set headers before sending the response.</td>
+</tr>
+<tr>
+<td>The benchmark first request is already a HIT</td>
+<td>The key is still cached from an earlier run</td>
+<td>Wait 60 s, or run <code>redis-cli DEL portal:students:BCA</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<p>Redis was used as a cache for a Node.js API with the cache-aside pattern. The first request for each key was read from the 800 ms data source and stored with a 60-second TTL; repeated requests were answered from Redis. In the measurement, the cached requests averaged 2.4 ms against 879.5 ms for the uncached request – about 372 times faster. Adding a student invalidated the cached lists, and hit/miss statistics and response-time headers made the behaviour visible.</p>
+<h2 id="viva-voce-questions-with-answers">Viva-Voce Questions with Answers</h2>
+<details class="qa"><summary>1. What is caching?</summary><div class="qa-body"><p>Storing copies of data that are expensive to obtain in a faster storage layer, so that later requests can be served quickly without repeating the expensive work.</p></div></details>
+<details class="qa"><summary>2. Why is Redis suitable as a cache?</summary><div class="qa-body"><p>It keeps data in memory (sub-millisecond access), supports expiry of keys (TTL), offers simple key–value commands, and can be shared by several application servers.</p></div></details>
+<details class="qa"><summary>3. Explain the cache-aside pattern.</summary><div class="qa-body"><p>The application first checks the cache; on a hit it returns the cached value; on a miss it reads from the database, stores the result in the cache with a TTL, and returns it.</p></div></details>
+<details class="qa"><summary>4. What is a TTL? How is it set in Redis?</summary><div class="qa-body"><p>Time to live – the number of seconds after which a key is deleted automatically. It is set with <code>SET key value EX seconds</code>, or later with <code>EXPIRE key seconds</code>; <code>TTL key</code> shows the remaining time.</p></div></details>
+<details class="qa"><summary>5. What is cache invalidation and why is it needed?</summary><div class="qa-body"><p>Removing or updating cached data when the source data changes, so users do not receive stale copies. Here, adding a student deletes the cached lists.</p></div></details>
+<details class="qa"><summary>6. What are a cache hit and a cache miss? What is the hit ratio?</summary><div class="qa-body"><p>A hit is a request answered from the cache; a miss is one that had to go to the data source. Hit ratio = hits ÷ (hits + misses).</p></div></details>
+<details class="qa"><summary>7. Why use SCAN instead of KEYS in application code?</summary><div class="qa-body"><p><code>KEYS</code> examines every key in one blocking operation, which can freeze Redis on a large database. <code>SCAN</code> returns keys in small batches with a cursor, without blocking.</p></div></details>
+<details class="qa"><summary>8. Why must data be JSON-stringified before storing it in Redis?</summary><div class="qa-body"><p>Redis string values hold text (bytes), not JavaScript objects; objects are converted to JSON text on writing and parsed back on reading.</p></div></details>
+<details class="qa"><summary>9. What are the disadvantages of caching?</summary><div class="qa-body"><p>Possible stale data, extra complexity (invalidation, key design), extra memory, and the first request after expiry is still slow.</p></div></details>
+<details class="qa"><summary>10. What is negative caching?</summary><div class="qa-body"><p>Caching the fact that something does not exist (here <code>null</code> for an unknown roll number), so repeated requests for missing data do not reach the database.</p></div></details>
+<h2 id="additional-practice-tasks">Additional Practice Tasks</h2>
+<ol>
+<li>Replace the slow data source with the MongoDB collection of Practical 13 and measure the speed-up again.</li>
+<li>Add <code>PUT /api/v1/students/:rollNo</code> that updates a student and deletes both <code>student:&lt;rollNo&gt;</code> and the lists.</li>
+<li>Store each student in a Redis <strong>hash</strong> (<code>HSET portal:student:BCA2301 name … course …</code>) instead of a JSON string.</li>
+<li>Add a query parameter <code>?fresh=1</code> that bypasses the cache and refreshes it.</li>
+</ol>
+<h2 id="downloadable-source-code">Downloadable Source Code</h2>
+<p>Download <code>redis-caching.zip</code> with the button at the top of the page. Create <code>.env</code> from <code>.env.example</code>, start Redis, then run <code>npm install</code> and <code>npm start</code>.</p>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="sse-notifications.html"><span>Previous</span>Practical 16</a><a class="next" href="mongodb-indexing.html"><span>Next</span>Practical 18</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Companion website to the textbook <em>Advanced Web Development</em> by Dr. Puneet Kumar.</p>
+  <p><a href="../index.html">Home</a> · <a href="../installations/index.html">Installation guides</a> · <a href="../practicals/index.html">Laboratory exercises</a> · <a href="#content">Back to top</a></p>
+</footer>
+<script src="../assets/js/site.js?v=3" defer></script>
+</body>
+</html>

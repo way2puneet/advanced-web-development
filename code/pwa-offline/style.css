@@ -1,0 +1,88 @@
+/* File: style.css */
+
+/* The hidden attribute must always win over display: flex/grid set below */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.5;
+  color: #1f2933;
+  background: #f4f6f9;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: #1a4f8b;
+  color: #ffffff;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.network {
+  padding: 0.15rem 0.6rem;
+  border-radius: 1rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.network.online {
+  background: #c6f6d5;
+  color: #22543d;
+}
+
+.network.offline {
+  background: #fed7d7;
+  color: #822727;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.notices {
+  padding: 0;
+  list-style: none;
+}
+
+.notices li {
+  margin-bottom: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid #1a4f8b;
+  border-radius: 0.25rem;
+  background: #ffffff;
+}
+
+.source {
+  font-size: 0.9rem;
+  color: #52606d;
+}
+
+.hint {
+  padding: 0.75rem;
+  border-left: 4px solid #b7791f;
+  background: #fffbea;
+  font-size: 0.9rem;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: #1a4f8b;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}

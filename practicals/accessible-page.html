@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessible Webpage with ARIA Roles and Semantic HTML – Advanced Web Development Companion</title>
+<meta name="description" content="Build an accessible webpage with ARIA roles and semantic HTML.">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css?v=3">
+
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">AWD</span><span>Practical Companion</span></a>
+  <nav aria-label="Main" class="topnav">
+    <a href="../installations/index.html">Installations</a>
+    <a href="../practicals/index.html">Practicals</a>
+    <a href="../index.html#search" class="search-link">Search</a>
+  </nav>
+</header>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 3</span></nav>
+<div class="layout">
+  <main id="content" tabindex="-1">
+    <p class="kicker">Practical 3 · 3 of 18 prescribed exercises</p><h1>Accessible Webpage with ARIA Roles and Semantic HTML</h1>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <div class="statement"><p class="label">Prescribed exercise</p><p>Build an accessible webpage with ARIA roles and semantic HTML.</p><p class="book-ref"><strong>In the book:</strong> Programs 2.12 and 2.13 (Chapter 2)</p><div class="actions"><a class="btn" href="../downloads/accessible-page.zip" download>Download source code (ZIP, 5 KB)</a><a class="btn ghost" href="../demos/accessible-page/" target="_blank" rel="noopener">Open live demo</a></div></div><h2 id="aim">Aim</h2>
+<p>To build an accessible <em>Notices</em> page for the Student Portal using <strong>semantic HTML</strong> for its structure and <strong>ARIA roles, states and properties</strong> for the interactive parts that HTML does not provide – a tab widget, an expandable FAQ, a toggle button and a live status message – and to verify the result with the browser's accessibility tree and a Lighthouse audit.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<ol>
+<li>Structure a page with landmark elements (<code>header</code>, <code>nav</code>, <code>main</code>, <code>aside</code>, <code>footer</code>) and a logical heading order.</li>
+<li>Add a skip link and a visible keyboard focus indicator.</li>
+<li>Mark up a data table with <code>caption</code>, <code>th</code> and <code>scope</code>.</li>
+<li>Build a tabs widget with <code>role="tablist"</code>, <code>role="tab"</code>, <code>role="tabpanel"</code>, <code>aria-selected</code>, <code>aria-controls</code> and arrow-key support.</li>
+<li>Build a disclosure (accordion) with <code>aria-expanded</code> and <code>aria-controls</code>, a toggle with <code>aria-pressed</code>, and a live region with <code>role="status"</code>.</li>
+<li>Apply the first rule of ARIA: use native HTML elements first.</li>
+</ol>
+<h2 id="software-and-tools-required">Software and Tools Required</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VS Code + Live Server</td>
+<td>Editing and serving the page</td>
+<td><a href="../installations/vscode.html">VS Code</a></td>
+</tr>
+<tr>
+<td>Chrome DevTools</td>
+<td>Accessibility pane, Lighthouse audit</td>
+<td>Built into the browser</td>
+</tr>
+<tr>
+<td>Windows Narrator (built in)</td>
+<td>Hearing how a screen reader announces the page (<kbd>Ctrl</kbd>+<kbd>Windows</kbd>+<kbd>Enter</kbd>)</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>Sections 2.6–2.9 of the book (web accessibility, semantic HTML, ARIA, inclusive design); Programs 2.11–2.14.</li>
+</ul>
+<h2 id="conceptual-background">Conceptual Background</h2>
+<p><strong>Web accessibility</strong> means that people with disabilities – for example blind users with screen readers, users who cannot use a mouse, users with low vision or colour blindness – can perceive, understand, navigate and operate a website. The W3C guidelines (WCAG) group the requirements under four principles: <em>perceivable, operable, understandable</em> and <em>robust</em>.</p>
+<p><strong>Semantic HTML</strong> uses elements according to their meaning. Browsers convert the DOM into an <strong>accessibility tree</strong>, which assistive technologies read. Semantic elements automatically give the tree the right <strong>roles</strong>: <code>&lt;header&gt;</code> at the top level becomes the <em>banner</em> landmark, <code>&lt;nav&gt;</code> <em>navigation</em>, <code>&lt;main&gt;</code> <em>main</em>, <code>&lt;aside&gt;</code> <em>complementary</em>, <code>&lt;footer&gt;</code> <em>contentinfo</em>. Screen-reader users jump between these landmarks and between headings.</p>
+<p><strong>ARIA</strong> (Accessible Rich Internet Applications) is a set of attributes that add or change information in the accessibility tree:</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Meaning</th>
+<th>Examples in this practical</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Role</strong></td>
+<td>What the element is</td>
+<td><code>tablist</code>, <code>tab</code>, <code>tabpanel</code>, <code>status</code></td>
+</tr>
+<tr>
+<td><strong>State</strong></td>
+<td>A value that changes as the user interacts</td>
+<td><code>aria-selected</code>, <code>aria-expanded</code>, <code>aria-pressed</code></td>
+</tr>
+<tr>
+<td><strong>Property</strong></td>
+<td>A more lasting characteristic or relationship</td>
+<td><code>aria-controls</code>, <code>aria-labelledby</code>, <code>aria-label</code>, <code>aria-live</code></td>
+</tr>
+</tbody>
+</table>
+<p>ARIA changes only what assistive technologies are told – never behaviour. A <code>&lt;div role="button"&gt;</code> is not focusable and does not respond to <kbd>Enter</kbd> unless JavaScript adds that. Hence the <strong>first rule of ARIA</strong>: if a native element such as <code>&lt;button&gt;</code> exists, use it. In this practical, every interactive element is a real <code>&lt;button&gt;</code>; ARIA is added only to describe the widgets that HTML lacks (tabs) and to report states.</p>
+<p><strong>Keyboard patterns.</strong> For tabs, the W3C ARIA Authoring Practices recommend a <em>roving tabindex</em>: only the selected tab is in the <kbd>Tab</kbd> order (<code>tabindex="0"</code>), the others have <code>tabindex="-1"</code>, and the arrow keys move between tabs.</p>
+<h2 id="problem-statement">Problem Statement</h2>
+<p>Create the <em>Notices</em> page of the Student Portal with: a skip link; a header with the main navigation; two notices as articles; an <em>Examination Timetable</em> tab widget with <strong>Theory</strong> and <strong>Practical</strong> tabs, each showing a properly marked-up table; an FAQ whose answers open and close; an <strong>E-mail alerts</strong> toggle button whose result is announced by a status message; an <em>Important Dates</em> sidebar; and a footer with its own navigation. The page must work fully with the keyboard and pass a Lighthouse accessibility audit.</p>
+<h2 id="project-folder-structure">Project Folder Structure</h2>
+<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-03-accessible-page/
+├── index.html    semantic structure, ARIA attributes
+├── style.css     skip link, focus indicator, styles chosen by ARIA states
+└── script.js     tabs (click + arrow keys), FAQ, toggle button
+</code></pre></div>
+<h2 id="project-setup">Project Setup</h2>
+<p>Create the folder <code>C:\awd\practical-03-accessible-page</code>, open it in VS Code and create the three files.</p>
+<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
+<p>None.</p>
+<h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
+<ol>
+<li><strong>Document basics.</strong> <code>&lt;html lang="en"&gt;</code> (tells screen readers which pronunciation to use), a descriptive <code>&lt;title&gt;</code> and the viewport tag.</li>
+<li><strong>Skip link.</strong> Make <code>&lt;a class="skip-link" href="#main"&gt;Skip to main content&lt;/a&gt;</code> the first element of <code>&lt;body&gt;</code>, and give <code>&lt;main id="main" tabindex="-1"&gt;</code> so that focus can move to it.</li>
+<li><strong>Landmarks and headings.</strong> Use <code>header</code>, two <code>nav</code> elements distinguished by <code>aria-label="Main"</code> and <code>aria-label="Footer"</code>, <code>main</code>, <code>aside aria-labelledby="dates-heading"</code> and <code>footer</code>. Use exactly one <code>h1</code>, then <code>h2</code> for sections and <code>h3</code> for FAQ questions. Mark the current menu link with <code>aria-current="page"</code>.</li>
+<li><strong>Tables.</strong> Each table has a <code>&lt;caption&gt;</code>, header cells <code>&lt;th scope="col"&gt;</code> and row headers <code>&lt;th scope="row"&gt;</code>.</li>
+<li><strong>Tabs.</strong> A container <code>role="tablist"</code> with an <code>aria-label</code>; each tab is a <code>&lt;button role="tab"&gt;</code> with an <code>id</code>, <code>aria-selected</code> and <code>aria-controls</code> pointing to its panel; each panel is <code>role="tabpanel"</code> with <code>aria-labelledby</code> pointing back to its tab. Non-selected panels have the <code>hidden</code> attribute.</li>
+<li><strong>FAQ.</strong> Each question is a <code>&lt;button aria-expanded="false" aria-controls="faq-1"&gt;</code> inside an <code>&lt;h3&gt;</code>; each answer <code>&lt;div id="faq-1" hidden&gt;</code>. The +/− sign is placed in a <code>&lt;span aria-hidden="true"&gt;</code>, so that it is not read as part of the button's name.</li>
+<li><strong>Toggle and live region.</strong> <code>&lt;button aria-pressed="false"&gt;</code> and an empty <code>&lt;p role="status" aria-live="polite"&gt;</code> whose text is changed by the script.</li>
+<li><strong>CSS.</strong> Hide the skip link above the page until it is focused; give every element a clear <code>:focus-visible</code> outline; style tabs, FAQ signs and the toggle <em>by their ARIA state</em> (<code>[aria-selected="true"]</code>, <code>[aria-expanded="true"]</code>, <code>[aria-pressed="true"]</code>), so that the visual state can never disagree with what screen readers are told.</li>
+<li><strong>JavaScript.</strong> Write <code>selectTab()</code>, the arrow/Home/End key handler, one delegated click listener for the FAQ, and the toggle handler that updates <code>aria-pressed</code> and the status text.</li>
+</ol>
+<h2 id="complete-source-code">Complete Source Code</h2>
+<div class="code code"><div class="code-head"><span class="code-name">index.html</span><span class="code-actions"><a class="btn-sm" href="../code/accessible-page/index.html" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="p">&lt;</span><span class="nt">html</span> <span class="na">lang</span><span class="o">=</span><span class="s">"en"</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"UTF-8"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">name</span><span class="o">=</span><span class="s">"viewport"</span> <span class="na">content</span><span class="o">=</span><span class="s">"width=device-width, initial-scale=1"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span>Notices – Student Portal<span class="p">&lt;/</span><span class="nt">title</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"style.css"</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+  <span class="cm">&lt;!-- 1. Skip link: the first focusable element on the page --&gt;</span>
+  <span class="p">&lt;</span><span class="nt">a</span> <span class="na">class</span><span class="o">=</span><span class="s">"skip-link"</span> <span class="na">href</span><span class="o">=</span><span class="s">"#main"</span><span class="p">&gt;</span>Skip to main content<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+
+  <span class="cm">&lt;!-- 2. Banner landmark --&gt;</span>
+  <span class="p">&lt;</span><span class="nt">header</span> <span class="na">class</span><span class="o">=</span><span class="s">"site-header"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">p</span> <span class="na">class</span><span class="o">=</span><span class="s">"logo"</span><span class="p">&gt;</span>Student Portal<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">nav</span> <span class="na">aria-label</span><span class="o">=</span><span class="s">"Main"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">ul</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"#"</span><span class="p">&gt;</span>Home<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"#"</span> <span class="na">aria-current</span><span class="o">=</span><span class="s">"page"</span><span class="p">&gt;</span>Notices<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"#"</span><span class="p">&gt;</span>Fees<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+      <span class="p">&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">nav</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">header</span><span class="p">&gt;</span>
+
+  <span class="cm">&lt;!-- 3. Main landmark --&gt;</span>
+  <span class="p">&lt;</span><span class="nt">main</span> <span class="na">id</span><span class="o">=</span><span class="s">"main"</span> <span class="na">tabindex</span><span class="o">=</span><span class="s">"-1"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>Notices<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+
+    <span class="p">&lt;</span><span class="nt">article</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span>Fee Deadline Extended<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>The last date for paying Semester 6 fees is now
+        <span class="p">&lt;</span><span class="nt">time</span> <span class="na">datetime</span><span class="o">=</span><span class="s">"2027-01-15"</span><span class="p">&gt;</span>15 January<span class="p">&lt;/</span><span class="nt">time</span><span class="p">&gt;</span>.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">article</span><span class="p">&gt;</span>
+
+    <span class="p">&lt;</span><span class="nt">article</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span>Practical Examinations<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Practical examinations begin on
+        <span class="p">&lt;</span><span class="nt">time</span> <span class="na">datetime</span><span class="o">=</span><span class="s">"2027-02-02"</span><span class="p">&gt;</span>2 February<span class="p">&lt;/</span><span class="nt">time</span><span class="p">&gt;</span>.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">article</span><span class="p">&gt;</span>
+
+    <span class="cm">&lt;!-- 4. Tabs widget built with ARIA roles --&gt;</span>
+    <span class="p">&lt;</span><span class="nt">section</span> <span class="na">aria-labelledby</span><span class="o">=</span><span class="s">"timetable-heading"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">h2</span> <span class="na">id</span><span class="o">=</span><span class="s">"timetable-heading"</span><span class="p">&gt;</span>Examination Timetable<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"tabs"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">role</span><span class="o">=</span><span class="s">"tablist"</span> <span class="na">aria-label</span><span class="o">=</span><span class="s">"Examination type"</span><span class="p">&gt;</span>
+          <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"button"</span> <span class="na">role</span><span class="o">=</span><span class="s">"tab"</span> <span class="na">id</span><span class="o">=</span><span class="s">"tab-theory"</span>
+                  <span class="na">aria-selected</span><span class="o">=</span><span class="s">"true"</span> <span class="na">aria-controls</span><span class="o">=</span><span class="s">"panel-theory"</span><span class="p">&gt;</span>Theory<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+          <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"button"</span> <span class="na">role</span><span class="o">=</span><span class="s">"tab"</span> <span class="na">id</span><span class="o">=</span><span class="s">"tab-practical"</span>
+                  <span class="na">aria-selected</span><span class="o">=</span><span class="s">"false"</span> <span class="na">aria-controls</span><span class="o">=</span><span class="s">"panel-practical"</span>
+                  <span class="na">tabindex</span><span class="o">=</span><span class="s">"-1"</span><span class="p">&gt;</span>Practical<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">role</span><span class="o">=</span><span class="s">"tabpanel"</span> <span class="na">id</span><span class="o">=</span><span class="s">"panel-theory"</span> <span class="na">aria-labelledby</span><span class="o">=</span><span class="s">"tab-theory"</span> <span class="na">tabindex</span><span class="o">=</span><span class="s">"0"</span><span class="p">&gt;</span>
+          <span class="p">&lt;</span><span class="nt">table</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">caption</span><span class="p">&gt;</span>Theory examinations, Semester 6<span class="p">&lt;/</span><span class="nt">caption</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">thead</span><span class="p">&gt;</span>
+              <span class="p">&lt;</span><span class="nt">tr</span><span class="p">&gt;&lt;</span><span class="nt">th</span> <span class="na">scope</span><span class="o">=</span><span class="s">"col"</span><span class="p">&gt;</span>Date<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;&lt;</span><span class="nt">th</span> <span class="na">scope</span><span class="o">=</span><span class="s">"col"</span><span class="p">&gt;</span>Subject<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;&lt;/</span><span class="nt">tr</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">thead</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">tbody</span><span class="p">&gt;</span>
+              <span class="p">&lt;</span><span class="nt">tr</span><span class="p">&gt;&lt;</span><span class="nt">th</span> <span class="na">scope</span><span class="o">=</span><span class="s">"row"</span><span class="p">&gt;</span>10 March<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;&lt;</span><span class="nt">td</span><span class="p">&gt;</span>Advanced Web Development<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;&lt;/</span><span class="nt">tr</span><span class="p">&gt;</span>
+              <span class="p">&lt;</span><span class="nt">tr</span><span class="p">&gt;&lt;</span><span class="nt">th</span> <span class="na">scope</span><span class="o">=</span><span class="s">"row"</span><span class="p">&gt;</span>13 March<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;&lt;</span><span class="nt">td</span><span class="p">&gt;</span>Computer Networks<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;&lt;/</span><span class="nt">tr</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">tbody</span><span class="p">&gt;</span>
+          <span class="p">&lt;/</span><span class="nt">table</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">role</span><span class="o">=</span><span class="s">"tabpanel"</span> <span class="na">id</span><span class="o">=</span><span class="s">"panel-practical"</span> <span class="na">aria-labelledby</span><span class="o">=</span><span class="s">"tab-practical"</span>
+             <span class="na">tabindex</span><span class="o">=</span><span class="s">"0"</span> <span class="na">hidden</span><span class="p">&gt;</span>
+          <span class="p">&lt;</span><span class="nt">table</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">caption</span><span class="p">&gt;</span>Practical examinations, Semester 6<span class="p">&lt;/</span><span class="nt">caption</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">thead</span><span class="p">&gt;</span>
+              <span class="p">&lt;</span><span class="nt">tr</span><span class="p">&gt;&lt;</span><span class="nt">th</span> <span class="na">scope</span><span class="o">=</span><span class="s">"col"</span><span class="p">&gt;</span>Date<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;&lt;</span><span class="nt">th</span> <span class="na">scope</span><span class="o">=</span><span class="s">"col"</span><span class="p">&gt;</span>Laboratory<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;&lt;/</span><span class="nt">tr</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">thead</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">tbody</span><span class="p">&gt;</span>
+              <span class="p">&lt;</span><span class="nt">tr</span><span class="p">&gt;&lt;</span><span class="nt">th</span> <span class="na">scope</span><span class="o">=</span><span class="s">"row"</span><span class="p">&gt;</span>2 February<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;&lt;</span><span class="nt">td</span><span class="p">&gt;</span>Web Development Lab<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;&lt;/</span><span class="nt">tr</span><span class="p">&gt;</span>
+              <span class="p">&lt;</span><span class="nt">tr</span><span class="p">&gt;&lt;</span><span class="nt">th</span> <span class="na">scope</span><span class="o">=</span><span class="s">"row"</span><span class="p">&gt;</span>4 February<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;&lt;</span><span class="nt">td</span><span class="p">&gt;</span>Networks Lab<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;&lt;/</span><span class="nt">tr</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">tbody</span><span class="p">&gt;</span>
+          <span class="p">&lt;/</span><span class="nt">table</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+      <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
+
+    <span class="cm">&lt;!-- 5. Expandable FAQ (disclosure pattern) --&gt;</span>
+    <span class="p">&lt;</span><span class="nt">section</span> <span class="na">aria-labelledby</span><span class="o">=</span><span class="s">"faq-heading"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">h2</span> <span class="na">id</span><span class="o">=</span><span class="s">"faq-heading"</span><span class="p">&gt;</span>Frequently Asked Questions<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"faq"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">h3</span><span class="p">&gt;</span>
+          <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"button"</span> <span class="na">aria-expanded</span><span class="o">=</span><span class="s">"false"</span> <span class="na">aria-controls</span><span class="o">=</span><span class="s">"faq-1"</span><span class="p">&gt;</span>
+            How can I pay my fees online?
+            <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"icon"</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+          <span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">h3</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">id</span><span class="o">=</span><span class="s">"faq-1"</span> <span class="na">hidden</span><span class="p">&gt;</span>
+          <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Log in, open Fees and choose a payment method.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">h3</span><span class="p">&gt;</span>
+          <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"button"</span> <span class="na">aria-expanded</span><span class="o">=</span><span class="s">"false"</span> <span class="na">aria-controls</span><span class="o">=</span><span class="s">"faq-2"</span><span class="p">&gt;</span>
+            When are results declared?
+            <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"icon"</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+          <span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">h3</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">id</span><span class="o">=</span><span class="s">"faq-2"</span> <span class="na">hidden</span><span class="p">&gt;</span>
+          <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Results are usually declared within six weeks.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+      <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
+
+    <span class="cm">&lt;!-- 6. Live region that announces a status message --&gt;</span>
+    <span class="p">&lt;</span><span class="nt">section</span> <span class="na">aria-labelledby</span><span class="o">=</span><span class="s">"sub-heading"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">h2</span> <span class="na">id</span><span class="o">=</span><span class="s">"sub-heading"</span><span class="p">&gt;</span>Notice Alerts<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"button"</span> <span class="na">id</span><span class="o">=</span><span class="s">"subscribe"</span> <span class="na">aria-pressed</span><span class="o">=</span><span class="s">"false"</span><span class="p">&gt;</span>
+        Get e-mail alerts
+      <span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">p</span> <span class="na">id</span><span class="o">=</span><span class="s">"status"</span> <span class="na">role</span><span class="o">=</span><span class="s">"status"</span> <span class="na">aria-live</span><span class="o">=</span><span class="s">"polite"</span><span class="p">&gt;&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">main</span><span class="p">&gt;</span>
+
+  <span class="cm">&lt;!-- 7. Complementary landmark named by its heading --&gt;</span>
+  <span class="p">&lt;</span><span class="nt">aside</span> <span class="na">aria-labelledby</span><span class="o">=</span><span class="s">"dates-heading"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">h2</span> <span class="na">id</span><span class="o">=</span><span class="s">"dates-heading"</span><span class="p">&gt;</span>Important Dates<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">ul</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;</span>10 January: Last date for examination forms<span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;</span>15 January: Last date for fees<span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">aside</span><span class="p">&gt;</span>
+
+  <span class="cm">&lt;!-- 8. Content-information landmark --&gt;</span>
+  <span class="p">&lt;</span><span class="nt">footer</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">nav</span> <span class="na">aria-label</span><span class="o">=</span><span class="s">"Footer"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"#"</span><span class="p">&gt;</span>Contact<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"#"</span><span class="p">&gt;</span>Accessibility statement<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">nav</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Student Portal, 2027<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">footer</span><span class="p">&gt;</span>
+
+  <span class="p">&lt;</span><span class="nt">script</span> <span class="na">src</span><span class="o">=</span><span class="s">"script.js"</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">style.css</span><span class="code-actions"><a class="btn-sm" href="../code/accessible-page/style.css" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c">/* File: style.css */</span>
+
+<span class="c">/* The hidden attribute must always win over display: flex/grid set below */</span>
+<span class="o">[</span><span class="nt">hidden</span><span class="o">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="w"> </span><span class="cp">!important</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">body</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-family</span><span class="p">:</span><span class="w"> </span><span class="n">system-ui</span><span class="p">,</span><span class="w"> </span><span class="s2">"Segoe UI"</span><span class="p">,</span><span class="w"> </span><span class="n">Roboto</span><span class="p">,</span><span class="w"> </span><span class="n">Arial</span><span class="p">,</span><span class="w"> </span><span class="kc">sans-serif</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">line-height</span><span class="p">:</span><span class="w"> </span><span class="mf">1.6</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#1f2933</span><span class="p">;</span><span class="w">            </span><span class="c">/* contrast with white: about 15:1 */</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">main</span><span class="o">,</span>
+<span class="nt">aside</span><span class="o">,</span>
+<span class="nt">footer</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">max-width</span><span class="p">:</span><span class="w"> </span><span class="mi">760</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="kc">auto</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c">/* Skip link: hidden above the page until it receives keyboard focus */</span>
+<span class="p">.</span><span class="nc">skip-link</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">position</span><span class="p">:</span><span class="w"> </span><span class="kc">absolute</span><span class="p">;</span>
+<span class="w">  </span><span class="k">top</span><span class="p">:</span><span class="w"> </span><span class="mi">-3</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">left</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#1a4d8f</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="w">  </span><span class="k">z-index</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">skip-link</span><span class="p">:</span><span class="nd">focus</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">top</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c">/* A clearly visible focus indicator for every focusable element */</span>
+<span class="p">:</span><span class="nd">focus-visible</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">outline</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#b45309</span><span class="p">;</span>
+<span class="w">  </span><span class="k">outline-offset</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="kt">px</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">site-header</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">flex-wrap</span><span class="p">:</span><span class="w"> </span><span class="kc">wrap</span><span class="p">;</span>
+<span class="w">  </span><span class="k">justify-content</span><span class="p">:</span><span class="w"> </span><span class="kc">space-between</span><span class="p">;</span>
+<span class="w">  </span><span class="k">align-items</span><span class="p">:</span><span class="w"> </span><span class="kc">center</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#1a4d8f</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">site-header</span><span class="w"> </span><span class="nt">a</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">logo</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">700</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">site-header</span><span class="w"> </span><span class="nt">ul</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">list-style</span><span class="p">:</span><span class="w"> </span><span class="kc">none</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="o">[</span><span class="nt">aria-current</span><span class="o">=</span><span class="s2">"page"</span><span class="o">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">700</span><span class="p">;</span>
+<span class="w">  </span><span class="k">text-decoration-thickness</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="kt">px</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">article</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">border-bottom</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#d9e2ec</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c">/* Tabs */</span>
+<span class="o">[</span><span class="nt">role</span><span class="o">=</span><span class="s2">"tablist"</span><span class="o">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mf">0.25</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="o">[</span><span class="nt">role</span><span class="o">=</span><span class="s2">"tab"</span><span class="o">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#52606d</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-bottom</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#f0f4f8</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font</span><span class="p">:</span><span class="w"> </span><span class="kc">inherit</span><span class="p">;</span>
+<span class="w">  </span><span class="k">cursor</span><span class="p">:</span><span class="w"> </span><span class="kc">pointer</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="o">[</span><span class="nt">role</span><span class="o">=</span><span class="s2">"tab"</span><span class="o">][</span><span class="nt">aria-selected</span><span class="o">=</span><span class="s2">"true"</span><span class="o">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#1a4d8f</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="o">[</span><span class="nt">role</span><span class="o">=</span><span class="s2">"tabpanel"</span><span class="o">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#52606d</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">table</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">width</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="kt">%</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-collapse</span><span class="p">:</span><span class="w"> </span><span class="kc">collapse</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">caption</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">700</span><span class="p">;</span>
+<span class="w">  </span><span class="k">text-align</span><span class="p">:</span><span class="w"> </span><span class="kc">left</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">th</span><span class="o">,</span>
+<span class="nt">td</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.4</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-bottom</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#d9e2ec</span><span class="p">;</span>
+<span class="w">  </span><span class="k">text-align</span><span class="p">:</span><span class="w"> </span><span class="kc">left</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c">/* FAQ */</span>
+<span class="p">.</span><span class="nc">faq</span><span class="w"> </span><span class="nt">h3</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">faq</span><span class="w"> </span><span class="nt">button</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">width</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="kt">%</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.75</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#52606d</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#f0f4f8</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font</span><span class="p">:</span><span class="w"> </span><span class="kc">inherit</span><span class="p">;</span>
+<span class="w">  </span><span class="k">text-align</span><span class="p">:</span><span class="w"> </span><span class="kc">left</span><span class="p">;</span>
+<span class="w">  </span><span class="k">cursor</span><span class="p">:</span><span class="w"> </span><span class="kc">pointer</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">faq</span><span class="w"> </span><span class="nt">button</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">justify-content</span><span class="p">:</span><span class="w"> </span><span class="kc">space-between</span><span class="p">;</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c">/* The + / − sign is drawn inside a span with aria-hidden="true",</span>
+<span class="c">   so screen readers do not read it as part of the button's name */</span>
+<span class="p">.</span><span class="nc">faq</span><span class="w"> </span><span class="p">.</span><span class="nc">icon</span><span class="p">::</span><span class="nd">after</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">content</span><span class="p">:</span><span class="w"> </span><span class="s2">"+"</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">700</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">faq</span><span class="w"> </span><span class="nt">button</span><span class="o">[</span><span class="nt">aria-expanded</span><span class="o">=</span><span class="s2">"true"</span><span class="o">]</span><span class="w"> </span><span class="p">.</span><span class="nc">icon</span><span class="p">::</span><span class="nd">after</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">content</span><span class="p">:</span><span class="w"> </span><span class="s2">"\2212"</span><span class="p">;</span><span class="w">              </span><span class="c">/* minus sign */</span>
+<span class="p">}</span>
+
+<span class="p">#</span><span class="nn">subscribe</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#1a4d8f</span><span class="p">;</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#1a4d8f</span><span class="p">;</span>
+<span class="w">  </span><span class="k">font</span><span class="p">:</span><span class="w"> </span><span class="kc">inherit</span><span class="p">;</span>
+<span class="w">  </span><span class="k">cursor</span><span class="p">:</span><span class="w"> </span><span class="kc">pointer</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">#</span><span class="nn">subscribe</span><span class="o">[</span><span class="nt">aria-pressed</span><span class="o">=</span><span class="s2">"true"</span><span class="o">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="mh">#1a4d8f</span><span class="p">;</span>
+<span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#ffffff</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">footer</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">margin-top</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding-bottom</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">border-top</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="mh">#d9e2ec</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">footer</span><span class="w"> </span><span class="nt">nav</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">  </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">  </span><span class="k">padding-top</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="kt">rem</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="code code"><div class="code-head"><span class="code-name">script.js</span><span class="code-actions"><a class="btn-sm" href="../code/accessible-page/script.js" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="c1">// File: script.js</span>
+<span class="c1">// Keyboard and ARIA behaviour for the tabs, the FAQ and the alert button.</span>
+
+<span class="c1">// ---------- 1. Tabs: click, Left/Right arrows, Home and End ----------</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">tabs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Array</span><span class="p">.</span><span class="kr">from</span><span class="p">(</span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelectorAll</span><span class="p">(</span><span class="s1">'[role="tab"]'</span><span class="p">));</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">selectTab</span><span class="p">(</span><span class="nx">newTab</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">tabs</span><span class="p">.</span><span class="nx">forEach</span><span class="p">((</span><span class="nx">tab</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">selected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">tab</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">newTab</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">tab</span><span class="p">.</span><span class="nx">setAttribute</span><span class="p">(</span><span class="s1">'aria-selected'</span><span class="p">,</span><span class="w"> </span><span class="nb">String</span><span class="p">(</span><span class="nx">selected</span><span class="p">));</span>
+<span class="w">    </span><span class="nx">tab</span><span class="p">.</span><span class="nx">tabIndex</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">selected</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mf">0</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="o">-</span><span class="mf">1</span><span class="p">;</span><span class="w">          </span><span class="c1">// roving tabindex</span>
+<span class="w">    </span><span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="nx">tab</span><span class="p">.</span><span class="nx">getAttribute</span><span class="p">(</span><span class="s1">'aria-controls'</span><span class="p">)).</span><span class="nx">hidden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">!</span><span class="nx">selected</span><span class="p">;</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="w">  </span><span class="nx">newTab</span><span class="p">.</span><span class="nx">focus</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="nx">tabs</span><span class="p">.</span><span class="nx">forEach</span><span class="p">((</span><span class="nx">tab</span><span class="p">,</span><span class="w"> </span><span class="nx">index</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">tab</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'click'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">selectTab</span><span class="p">(</span><span class="nx">tab</span><span class="p">));</span>
+<span class="w">  </span><span class="nx">tab</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'keydown'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="nx">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">.</span><span class="nx">key</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'ArrowRight'</span><span class="p">)</span><span class="w"> </span><span class="nx">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">tabs</span><span class="p">[(</span><span class="nx">index</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nx">tabs</span><span class="p">.</span><span class="nx">length</span><span class="p">];</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">.</span><span class="nx">key</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'ArrowLeft'</span><span class="p">)</span><span class="w"> </span><span class="nx">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">tabs</span><span class="p">[(</span><span class="nx">index</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">tabs</span><span class="p">.</span><span class="nx">length</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nx">tabs</span><span class="p">.</span><span class="nx">length</span><span class="p">];</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">.</span><span class="nx">key</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'Home'</span><span class="p">)</span><span class="w"> </span><span class="nx">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">tabs</span><span class="p">[</span><span class="mf">0</span><span class="p">];</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">.</span><span class="nx">key</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'End'</span><span class="p">)</span><span class="w"> </span><span class="nx">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">tabs</span><span class="p">[</span><span class="nx">tabs</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">1</span><span class="p">];</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">event</span><span class="p">.</span><span class="nx">preventDefault</span><span class="p">();</span>
+<span class="w">      </span><span class="nx">selectTab</span><span class="p">(</span><span class="nx">next</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="c1">// ---------- 2. FAQ: one delegated listener toggles aria-expanded ----------</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">faq</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'.faq'</span><span class="p">);</span>
+
+<span class="nx">faq</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'click'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">event</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">button</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">event</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">closest</span><span class="p">(</span><span class="s1">'button[aria-expanded]'</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">button</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">isOpen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">button</span><span class="p">.</span><span class="nx">getAttribute</span><span class="p">(</span><span class="s1">'aria-expanded'</span><span class="p">)</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'true'</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">panel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="nx">button</span><span class="p">.</span><span class="nx">getAttribute</span><span class="p">(</span><span class="s1">'aria-controls'</span><span class="p">));</span>
+<span class="w">  </span><span class="nx">button</span><span class="p">.</span><span class="nx">setAttribute</span><span class="p">(</span><span class="s1">'aria-expanded'</span><span class="p">,</span><span class="w"> </span><span class="nb">String</span><span class="p">(</span><span class="o">!</span><span class="nx">isOpen</span><span class="p">));</span>
+<span class="w">  </span><span class="nx">panel</span><span class="p">.</span><span class="nx">hidden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">isOpen</span><span class="p">;</span>
+<span class="p">});</span>
+
+<span class="c1">// ---------- 3. Toggle button with aria-pressed and a live region ----------</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">subscribe</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#subscribe'</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'#status'</span><span class="p">);</span>
+
+<span class="nx">subscribe</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s1">'click'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">pressed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">subscribe</span><span class="p">.</span><span class="nx">getAttribute</span><span class="p">(</span><span class="s1">'aria-pressed'</span><span class="p">)</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'true'</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">subscribe</span><span class="p">.</span><span class="nx">setAttribute</span><span class="p">(</span><span class="s1">'aria-pressed'</span><span class="p">,</span><span class="w"> </span><span class="nb">String</span><span class="p">(</span><span class="o">!</span><span class="nx">pressed</span><span class="p">));</span>
+<span class="w">  </span><span class="nx">status</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">pressed</span>
+<span class="w">    </span><span class="o">?</span><span class="w"> </span><span class="s1">'E-mail alerts switched off.'</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="s1">'E-mail alerts switched on. You will receive new notices by e-mail.'</span><span class="p">;</span>
+<span class="p">});</span>
+</code></pre></div>
+<h2 id="explanation-of-the-source-code">Explanation of the Source Code</h2>
+<p><strong>Structure.</strong> The page uses no <code>&lt;div&gt;</code> for structure except the tab and FAQ containers. Landmarks and headings form an outline that a screen-reader user can list and jump through. The two navigation regions would both be announced as "navigation" without their <code>aria-label</code>s. The sidebar takes its accessible name from its own heading via <code>aria-labelledby</code>, so the name is visible and never out of date.</p>
+<p><strong>Skip link.</strong> It is positioned at <code>top: -3rem</code> (off-screen) and moved to <code>top: 0.5rem</code> with <code>:focus</code>. Pressing <kbd>Tab</kbd> once on page load shows it; <kbd>Enter</kbd> moves focus to <code>&lt;main&gt;</code>, skipping the header links.</p>
+<p><strong>Tabs.</strong> <code>selectTab(newTab)</code> loops over all tabs: the chosen one gets <code>aria-selected="true"</code> and <code>tabIndex = 0</code>, the others <code>false</code> and <code>-1</code>, and each panel's <code>hidden</code> property follows its tab. The keydown handler maps <kbd>→</kbd>/<kbd>←</kbd> (wrapping around with the remainder operator <code>%</code>), <kbd>Home</kbd> and <kbd>End</kbd> to a tab and calls <code>event.preventDefault()</code> so that the page does not scroll. Panels have <code>tabindex="0"</code> so that keyboard users can move into a panel with <kbd>Tab</kbd>.</p>
+<p><strong>FAQ.</strong> One listener on <code>.faq</code> handles every question through event delegation (<code>closest('button[aria-expanded]')</code>). It reads the current state from <code>aria-expanded</code>, writes the opposite back, and sets the panel's <code>hidden</code> property – the state attribute and the visible state are changed in the same place.</p>
+<p><strong>Toggle and live region.</strong> <code>aria-pressed</code> makes the screen reader say "toggle button, pressed / not pressed". Changing the text of the <code>role="status"</code> paragraph makes screen readers announce it politely, after they finish the current sentence, without moving focus.</p>
+<p><strong>CSS.</strong> The text colour <code>#1f2933</code> on white has a contrast ratio of about 15:1 (WCAG AA needs 4.5:1 for normal text). The focus outline is 3 px, dark orange, with an offset, so it is visible on blue and white backgrounds.</p>
+<h2 id="steps-to-execute-the-program">Steps to Execute the Program</h2>
+<ol>
+<li>Open <code>index.html</code> with Live Server.</li>
+<li><strong>Keyboard test.</strong> Click the address bar, then press <kbd>Tab</kbd> repeatedly: the skip link appears first; continue through the menu links, the <strong>Theory</strong> tab, the panel, the FAQ buttons and the alert button. On the tabs, use <kbd>←</kbd> and <kbd>→</kbd>. Activate buttons with <kbd>Enter</kbd> or <kbd>Space</kbd>.</li>
+<li><strong>Accessibility tree.</strong> In DevTools &gt; Elements, select the <strong>Practical</strong> tab button and open the <strong>Accessibility</strong> pane: it shows <em>Name: Practical, Role: tab, Selected: true/false</em>.</li>
+<li><strong>Screen reader.</strong> Start Narrator with <kbd>Ctrl</kbd>+<kbd>Windows</kbd>+<kbd>Enter</kbd> and move through the page with <kbd>Tab</kbd>. Press the same keys to stop it.</li>
+<li><strong>Lighthouse.</strong> DevTools &gt; <strong>Lighthouse</strong> &gt; select <em>Accessibility</em> only &gt; <strong>Analyze page load</strong>.</li>
+</ol>
+<p>The <a href="../demos/accessible-page/">live demo</a> runs the same code.</p>
+<h2 id="output">Output</h2>
+<figure class="fig" id="fig-prc-03-001"><a href="../assets/images/practicals/prc-03-001.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-03-001.png" alt="Skip Link Revealed by the First Tab Key Press" loading="lazy"></a><figcaption><strong>Figure PRC-03-001:</strong> Skip Link Revealed by the First Tab Key Press <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig" id="fig-prc-03-002"><a href="../assets/images/practicals/prc-03-002.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-03-002.png" alt="Notices Page After Using the Tabs, FAQ and Toggle" loading="lazy"></a><figcaption><strong>Figure PRC-03-002:</strong> Notices Page After Using the Tabs, FAQ and Toggle <span class="chip ok">Verified capture</span></figcaption></figure>
+<p>The accessibility tree below was read from Chrome by an automated test after the same three actions. It shows the landmarks, headings, roles, names and states that assistive technologies receive (shortened):</p>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Accessibility tree (Chrome)</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>- link "Skip to main content"
+- banner:
+  - navigation "Main": list: link "Home", link "Notices", link "Fees"
+- main:
+  - heading "Notices" [level=1]
+  - article: heading "Fee Deadline Extended" [level=2]
+  - article: heading "Practical Examinations" [level=2]
+  - region "Examination Timetable":
+    - tablist "Examination type":
+      - tab "Theory"
+      - tab "Practical" [selected]
+    - tabpanel "Practical":
+      - table "Practical examinations, Semester 6":
+        - row: columnheader "Date", columnheader "Laboratory"
+        - row: rowheader "2 February", cell "Web Development Lab"
+  - region "Frequently Asked Questions":
+    - heading "How can I pay my fees online?" [level=3]
+      - button "How can I pay my fees online?" [expanded]
+    - heading "When are results declared?" [level=3]
+      - button "When are results declared?"
+  - region "Notice Alerts":
+    - button "Get e-mail alerts" [pressed]
+    - status: E-mail alerts switched on. You will receive new notices by e-mail.
+- complementary "Important Dates"
+- contentinfo:
+  - navigation "Footer": link "Contact", link "Accessibility statement"
+</code></pre></div></div>
+<div class="outwrap"><span class="chip ok">Verified output</span> <span class="out-note">Captured from a real run (Node.js 26 LTS, Chrome, MongoDB 8.0, Redis 7). Times and IDs will differ on your computer.</span><div class="code output"><div class="code-head"><span class="code-name">Lighthouse 13.7 accessibility audit (mobile)</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>Accessibility score: 100
+Passed audits: 28, including
+  [aria-*] attributes match their roles
+  Buttons have an accessible name
+  Background and foreground colors have a sufficient contrast ratio
+  Heading elements appear in a sequentially-descending order
+  &lt;html&gt; element has a [lang] attribute
+  Document has a main landmark
+  Skip links are focusable
+  No element has a [tabindex] value greater than 0
+  Touch targets have sufficient size and spacing
+Failed audits: 0
+</code></pre></div></div>
+<p>A score of 100 means that no automatically detectable problem was found; it does not prove that the page is fully accessible. Manual keyboard and screen-reader checks are still needed.</p>
+<figure class="fig placeholder" id="fig-prc-03-003"><div class="ph" role="img" aria-label="Screenshot placeholder: Accessibility Pane for the Selected Tab"><span class="ph-id">PRC-03-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Chrome DevTools Elements panel with the Practical tab button selected and the Accessibility pane open, showing the computed properties Name &quot;Practical&quot;, Role tab, Focusable true, Selected true, Controls panel-practical.</span></div><figcaption><strong>Figure PRC-03-003:</strong> Accessibility Pane for the Selected Tab</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-03-004"><div class="ph" role="img" aria-label="Screenshot placeholder: Lighthouse Accessibility Report"><span class="ph-id">PRC-03-004</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Lighthouse panel in Chrome DevTools showing the green Accessibility score of 100 for the Practical 3 page and the expandable list of passed audits.</span></div><figcaption><strong>Figure PRC-03-004:</strong> Lighthouse Accessibility Report</figcaption></figure>
+<h2 id="testing-and-verification">Testing and Verification</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First <kbd>Tab</kbd> on page load</td>
+<td>Skip link appears; <kbd>Enter</kbd> moves focus to the main content</td>
+</tr>
+<tr>
+<td>Tab order</td>
+<td>Logical: links, selected tab, panel, FAQ buttons, alert button, footer links</td>
+</tr>
+<tr>
+<td>Arrow keys on the tabs</td>
+<td>Selection and focus move; <kbd>Home</kbd>/<kbd>End</kbd> go to the first/last tab</td>
+</tr>
+<tr>
+<td>FAQ button</td>
+<td>Answer opens/closes; sign changes; <code>aria-expanded</code> changes in Elements</td>
+</tr>
+<tr>
+<td>Alert button</td>
+<td>Becomes filled; <code>aria-pressed="true"</code>; status message appears</td>
+</tr>
+<tr>
+<td>Zoom to 200 % (<kbd>Ctrl</kbd>+<kbd>+</kbd>)</td>
+<td>Text grows; no content is cut off or overlaps</td>
+</tr>
+<tr>
+<td>Lighthouse accessibility</td>
+<td>Score 100, no failed audits</td>
+</tr>
+<tr>
+<td>Narrator</td>
+<td>Announces the landmarks, the tab role with its selected state, the collapsed or expanded state of the FAQ buttons and the pressed state of the toggle (exact wording differs between screen readers)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="common-errors-and-troubleshooting">Common Errors and Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two panels visible at once</td>
+<td><code>hidden</code> overridden by a CSS <code>display</code> rule</td>
+<td>Add <code>[hidden] { display: none !important; }</code> or avoid setting <code>display</code> on panels.</td>
+</tr>
+<tr>
+<td>Arrow keys scroll the page</td>
+<td><code>event.preventDefault()</code> missing</td>
+<td>Call it when an arrow key is handled.</td>
+</tr>
+<tr>
+<td>Screen reader reads "+" or "−" in the button name</td>
+<td>The sign is generated with <code>::after</code> on the button itself</td>
+<td>Put the sign in a <code>&lt;span aria-hidden="true"&gt;</code> inside the button.</td>
+</tr>
+<tr>
+<td>Lighthouse: <em>IDs used in ARIA … are not unique / not found</em></td>
+<td><code>aria-controls</code> or <code>aria-labelledby</code> refers to a wrong id</td>
+<td>Check spelling; every referenced id must exist once.</td>
+</tr>
+<tr>
+<td>Focus outline invisible</td>
+<td><code>outline: none</code> set somewhere</td>
+<td>Never remove outlines without a visible replacement; use <code>:focus-visible</code>.</td>
+</tr>
+<tr>
+<td>Status message not announced</td>
+<td>Text set before the page loaded, or region added at the same time as its text</td>
+<td>The live region must exist in the HTML first; change only its text.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="result">Result</h2>
+<p>An accessible Notices page was built with semantic landmarks, a logical heading outline, a skip link, an accessible data table, and keyboard-operable ARIA widgets (tabs, disclosure FAQ, toggle button and live status). The accessibility tree showed correct roles, names and states, and a Lighthouse accessibility audit reported a score of 100 with no failed checks.</p>
+<h2 id="viva-voce-questions-with-answers">Viva-Voce Questions with Answers</h2>
+<details class="qa"><summary>1. What is the first rule of ARIA?</summary><div class="qa-body"><p>If a native HTML element or attribute with the required meaning and behaviour exists, use it instead of adding ARIA to another element. For example, use <code>&lt;button&gt;</code> instead of <code>&lt;div role="button"&gt;</code>.</p></div></details>
+<details class="qa"><summary>2. What is the difference between an ARIA role, state and property?</summary><div class="qa-body"><p>A role says what an element is (<code>tab</code>). A state is a value that changes during use (<code>aria-selected</code>, <code>aria-expanded</code>). A property is a more lasting characteristic or relationship (<code>aria-controls</code>, <code>aria-labelledby</code>).</p></div></details>
+<details class="qa"><summary>3. Name the landmark roles created by HTML5 elements.</summary><div class="qa-body"><p><code>header</code> → banner, <code>nav</code> → navigation, <code>main</code> → main, <code>aside</code> → complementary, <code>footer</code> → contentinfo, <code>form</code> with a name → form, <code>section</code> with a name → region, <code>search</code> → search.</p></div></details>
+<details class="qa"><summary>4. What is the purpose of a skip link?</summary><div class="qa-body"><p>It lets keyboard and screen-reader users jump past repeated content such as the header and menu directly to the main content with one key press.</p></div></details>
+<details class="qa"><summary>5. Difference between aria-label and aria-labelledby?</summary><div class="qa-body"><p><code>aria-label</code> gives the accessible name directly as text in the attribute. <code>aria-labelledby</code> takes the name from the text of other elements referenced by id, which keeps visible and spoken labels the same.</p></div></details>
+<details class="qa"><summary>6. What is a live region? Difference between polite and assertive?</summary><div class="qa-body"><p>A live region is an element whose content changes are announced automatically by screen readers. <code>polite</code> waits until the user is idle; <code>assertive</code> interrupts immediately and is used only for urgent messages. <code>role="status"</code> is polite; <code>role="alert"</code> is assertive.</p></div></details>
+<details class="qa"><summary>7. What is a roving tabindex?</summary><div class="qa-body"><p>In a composite widget such as tabs, only the active item has <code>tabindex="0"</code>; the others have <code>tabindex="-1"</code>. <kbd>Tab</kbd> enters and leaves the widget in one step, and the arrow keys move among the items.</p></div></details>
+<details class="qa"><summary>8. Why should tabindex values greater than 0 be avoided?</summary><div class="qa-body"><p>Positive values override the natural document order and create a confusing, hard-to-maintain tab sequence. Use <code>0</code> (natural order) and <code>-1</code> (focusable only by script).</p></div></details>
+<details class="qa"><summary>9. What does scope=&quot;col&quot; do in a table?</summary><div class="qa-body"><p>It tells assistive technologies that a <code>&lt;th&gt;</code> is the heading of its column, so they can announce "Laboratory: Web Development Lab" when the user moves through the cells.</p></div></details>
+<details class="qa"><summary>10. Does a Lighthouse score of 100 mean the page is fully accessible?</summary><div class="qa-body"><p>No. Automated tools detect only part of the problems (missing names, contrast, invalid ARIA). Keyboard testing, screen-reader testing and checking meaningful content and order are still required.</p></div></details>
+<h2 id="additional-practice-tasks">Additional Practice Tasks</h2>
+<ol>
+<li>Add a third tab, <em>Viva</em>, and make sure the arrow keys still wrap around correctly.</li>
+<li>Make the FAQ behave as an accordion in which opening one answer closes the others.</li>
+<li>Add a modal dialog using the native <code>&lt;dialog&gt;</code> element and <code>showModal()</code>, and check that focus moves into the dialog and returns to the button on close.</li>
+<li>Test the page with the Windows <em>High contrast</em> (Contrast themes) setting and adjust any element that disappears.</li>
+</ol>
+<h2 id="downloadable-source-code">Downloadable Source Code</h2>
+<p>Download <code>accessible-page.zip</code> with the button at the top of the page, or each file with its <strong>Download</strong> button.</p>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="css-animation.html"><span>Previous</span>Practical 2</a><a class="next" href="form-validation-events.html"><span>Next</span>Practical 4</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Companion website to the textbook <em>Advanced Web Development</em> by Dr. Puneet Kumar.</p>
+  <p><a href="../index.html">Home</a> · <a href="../installations/index.html">Installation guides</a> · <a href="../practicals/index.html">Laboratory exercises</a> · <a href="#content">Back to top</a></p>
+</footer>
+<script src="../assets/js/site.js?v=3" defer></script>
+</body>
+</html>
