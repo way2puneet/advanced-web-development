@@ -74,7 +74,7 @@
 <h2 id="configuration-of-environment-variables">Configuration of Environment Variables</h2>
 <p>No Windows environment variables are needed. (Postman's own <em>environments</em> – sets of variables such as a development and a production <code>baseUrl</code> – are created inside Postman under <strong>Environments</strong> and are optional for the practicals.)</p>
 <h2 id="importing-a-ready-made-collection">Importing a Ready-Made Collection</h2>
-<p>Practical 12 includes the file <code>student-api.postman_collection.json</code> with twelve requests and tests. To import it, click <strong>Import</strong> (top of the sidebar), drag the file into the dialog (or click <strong>files</strong> and choose it), and click <strong>Import</strong>. The collection <strong>Student API</strong> appears in the sidebar.</p>
+<p>Practical 11 includes the file <code>student-api.postman_collection.json</code> with twelve requests and tests. To import it, click <strong>Import</strong> (top of the sidebar), drag the file into the dialog (or click <strong>files</strong> and choose it), and click <strong>Import</strong>. The collection <strong>Student API</strong> appears in the sidebar.</p>
 <figure class="fig placeholder" id="fig-ins-pm-006"><div class="ph" role="img" aria-label="Screenshot placeholder: Importing a Collection File"><span class="ph-id">INS-PM-006</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Postman Import dialog with student-api.postman_collection.json dropped into it and the Import button.</span></div><figcaption><strong>Figure INS-PM-006:</strong> Importing a Collection File</figcaption></figure>
 <h2 id="verification-of-successful-installation">Verification of Successful Installation</h2>
 <h3 id="6-send-a-get-request">6. Send a GET Request</h3>
@@ -83,7 +83,7 @@
 <p>If the server is not running, Postman shows <strong>Error: connect ECONNREFUSED 127.0.0.1:3000</strong> – that message also confirms that Postman itself works; start the server and send again.</p>
 <h2 id="creating-and-running-a-simple-test">Creating and Running a Simple Test</h2>
 <h3 id="7-send-a-post-request-with-a-json-body">7. Send a POST Request with a JSON Body</h3>
-<p>Start the server of <a href="../practicals/express-server.html">Practical 11</a> (<code>npm start</code>). Then:</p>
+<p>Start the server of <a href="../practicals/express-server.html">Practical 10</a> (<code>npm start</code>). Then:</p>
 <ol>
 <li>Change the method to <strong>POST</strong> and the URL to <code>http://localhost:3000/api/v1/notices</code>.</li>
 <li>Click <strong>Body</strong>, choose <strong>raw</strong> and select <strong>JSON</strong> from the drop-down at the right.</li>
@@ -100,7 +100,7 @@
 <span class="p">});</span>
 </code></pre></div>
 <p>After <strong>Send</strong>, the <strong>Test Results</strong> tab of the response shows <em>PASS Status code is 201</em>. To run a whole collection in order, right-click it in the sidebar (or click <strong>⋯</strong>) and choose <strong>Run collection</strong>, then click <strong>Run Student API</strong>. The runner lists every request with its passed and failed tests.</p>
-<figure class="fig placeholder" id="fig-ins-pm-009"><div class="ph" role="img" aria-label="Screenshot placeholder: Collection Runner Results"><span class="ph-id">INS-PM-009</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Postman Collection Runner after running the imported Student API collection of Practical 12, showing 12 requests and all tests passed.</span></div><figcaption><strong>Figure INS-PM-009:</strong> Collection Runner Results</figcaption></figure>
+<figure class="fig placeholder" id="fig-ins-pm-009"><div class="ph" role="img" aria-label="Screenshot placeholder: Collection Runner Results"><span class="ph-id">INS-PM-009</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Postman Collection Runner after running the imported Student API collection of Practical 11, showing 12 requests and all tests passed.</span></div><figcaption><strong>Figure INS-PM-009:</strong> Collection Runner Results</figcaption></figure>
 <h2 id="common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</h2>
 <table>
 <thead>

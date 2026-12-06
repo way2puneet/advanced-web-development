@@ -19,10 +19,10 @@
     <a href="../index.html#search" class="search-link">Search</a>
   </nav>
 </header>
-<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 16</span></nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 15</span></nav>
 <div class="layout">
   <main id="content" tabindex="-1">
-    <p class="kicker">Practical 16 · 15 of 18 prescribed exercises</p><h1>Notification System with Server-Sent Events</h1>
+    <p class="kicker">Practical 15 of 18</p><h1>Notification System with Server-Sent Events</h1>
     <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
     <div class="statement"><p class="label">Prescribed exercise</p><p>Develop a notification system using server-sent events (SSE).</p><p class="book-ref"><strong>In the book:</strong> Website only (not covered as a program in the book)</p><div class="actions"><a class="btn" href="../downloads/sse-notifications.zip" download>Download source code (ZIP, 7 KB)</a><span class="chip">Runs on your computer (needs Node.js)</span></div></div><h2 id="aim">Aim</h2>
 <p>To develop a live notification system for the Student Portal with <strong>Server-Sent Events (SSE)</strong>: an Express server keeps an event stream open to every student page and pushes each notice published from an admin page instantly, with event types, event IDs, automatic reconnection, replay of missed notices and a heartbeat.</p>
@@ -485,10 +485,10 @@ event: count
 data: {"listeners":1}
 </code></pre></div></div>
 <p>The ISO time values were replaced with <code>...</code>. The server terminal printed <code>Client connected. Open connections: 1</code> and <code>Client disconnected. Open connections: 0</code> as the streams opened and closed.</p>
-<figure class="fig" id="fig-prc-16-001"><a href="../assets/images/practicals/prc-16-001.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-16-001.png" alt="Student Page Receiving Live Notices" loading="lazy"></a><figcaption><strong>Figure PRC-16-001:</strong> Student Page Receiving Live Notices <span class="chip ok">Verified capture</span></figcaption></figure>
-<figure class="fig" id="fig-prc-16-002"><a href="../assets/images/practicals/prc-16-002.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-16-002.png" alt="Admin Page After Publishing a Notice" loading="lazy"></a><figcaption><strong>Figure PRC-16-002:</strong> Admin Page After Publishing a Notice <span class="chip ok">Verified capture</span></figcaption></figure>
-<figure class="fig placeholder" id="fig-prc-16-003"><div class="ph" role="img" aria-label="Screenshot placeholder: EventStream Tab in Chrome DevTools"><span class="ph-id">PRC-16-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Chrome DevTools Network panel with the events request selected (type eventsource) and its EventStream tab listing each received event with its Id, Type (count, notice), Data and Time.</span></div><figcaption><strong>Figure PRC-16-003:</strong> EventStream Tab in Chrome DevTools</figcaption></figure>
-<figure class="fig placeholder" id="fig-prc-16-004"><div class="ph" role="img" aria-label="Screenshot placeholder: Unread Count in the Browser Tab Title"><span class="ph-id">PRC-16-004</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The browser tab strip showing the student tab titled (2) Live Notices while the admin tab is active, after two notices were published in the background.</span></div><figcaption><strong>Figure PRC-16-004:</strong> Unread Count in the Browser Tab Title</figcaption></figure>
+<figure class="fig" id="fig-prc-15-001"><a href="../assets/images/practicals/prc-15-001.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-15-001.png" alt="Student Page Receiving Live Notices" loading="lazy"></a><figcaption><strong>Figure PRC-15-001:</strong> Student Page Receiving Live Notices <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig" id="fig-prc-15-002"><a href="../assets/images/practicals/prc-15-002.png" target="_blank" rel="noopener"><img src="../assets/images/practicals/prc-15-002.png" alt="Admin Page After Publishing a Notice" loading="lazy"></a><figcaption><strong>Figure PRC-15-002:</strong> Admin Page After Publishing a Notice <span class="chip ok">Verified capture</span></figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-15-003"><div class="ph" role="img" aria-label="Screenshot placeholder: EventStream Tab in Chrome DevTools"><span class="ph-id">PRC-15-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Chrome DevTools Network panel with the events request selected (type eventsource) and its EventStream tab listing each received event with its Id, Type (count, notice), Data and Time.</span></div><figcaption><strong>Figure PRC-15-003:</strong> EventStream Tab in Chrome DevTools</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-15-004"><div class="ph" role="img" aria-label="Screenshot placeholder: Unread Count in the Browser Tab Title"><span class="ph-id">PRC-15-004</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The browser tab strip showing the student tab titled (2) Live Notices while the admin tab is active, after two notices were published in the background.</span></div><figcaption><strong>Figure PRC-15-004:</strong> Unread Count in the Browser Tab Title</figcaption></figure>
 <h2 id="testing-and-verification">Testing and Verification</h2>
 <table>
 <thead>
@@ -589,13 +589,13 @@ data: {"listeners":1}
 <h2 id="additional-practice-tasks">Additional Practice Tasks</h2>
 <ol>
 <li>Let students subscribe to categories: <code>/events?categories=exam,fee</code> sends only matching notices.</li>
-<li>Store notices in MongoDB (Practical 13) so that history survives a server restart.</li>
+<li>Store notices in MongoDB (Practical 12) so that history survives a server restart.</li>
 <li>Show a browser notification with the Notification API (after asking permission) when an <em>urgent</em> notice arrives in a background tab.</li>
-<li>Protect <code>POST /api/v1/notices</code> with the JWT middleware of Practical 14 so that only teachers can publish.</li>
+<li>Protect <code>POST /api/v1/notices</code> with the JWT middleware of Practical 13 so that only teachers can publish.</li>
 </ol>
 <h2 id="downloadable-source-code">Downloadable Source Code</h2>
 <p>Download <code>sse-notifications.zip</code> with the button at the top of the page, then run <code>npm install</code> and <code>npm start</code>.</p>
-    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="websocket-chat.html"><span>Previous</span>Practical 15</a><a class="next" href="redis-caching.html"><span>Next</span>Practical 17</a></nav>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="websocket-chat.html"><span>Previous</span>Practical 14</a><a class="next" href="redis-caching.html"><span>Next</span>Practical 16</a></nav>
   </main>
 </div>
 <footer class="foot">

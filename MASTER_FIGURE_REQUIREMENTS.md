@@ -28,20 +28,20 @@ Companion website for *Advanced Web Development* — generated 06 December 2026.
   - Practical 2: Web Animation Using CSS Keyframes — 3 figure(s)
   - Practical 3: Accessible Webpage with ARIA Roles and Semantic HTML — 4 figure(s)
   - Practical 4: Custom Event Listener for Form Validation — 3 figure(s)
-  - Practical 6: Lazy-Loading Images with the Intersection Observer API — 3 figure(s)
-  - Practical 7: React.js Application with Functional Components and Hooks — 3 figure(s)
-  - Practical 8: State Management with Context API and Redux — 4 figure(s)
-  - Practical 9: Single-Page Application with React Router — 5 figure(s)
-  - Practical 10: Progressive Web App with a Service Worker and Offline Support — 7 figure(s)
-  - Practical 11: Simple Web Server with Node.js and Express.js — 4 figure(s)
-  - Practical 12: RESTful API with CRUD Operations — 4 figure(s)
-  - Practical 13: Connecting Node.js to MongoDB and Performing Basic Queries — 4 figure(s)
-  - Practical 14: Login System with JWT and bcrypt — 5 figure(s)
-  - Practical 15: Real-Time Chat Application with WebSockets — 4 figure(s)
-  - Practical 16: Notification System with Server-Sent Events — 4 figure(s)
-  - Practical 17: Caching with Redis in a Node.js Application — 3 figure(s)
-  - Practical 18: Query Optimisation and Indexing in MongoDB — 4 figure(s)
-  - Practical 19: File Upload with Front-End Validation and Server-Side Storage — 5 figure(s)
+  - Practical 5: Lazy-Loading Images with the Intersection Observer API — 3 figure(s)
+  - Practical 6: React.js Application with Functional Components and Hooks — 3 figure(s)
+  - Practical 7: State Management with Context API and Redux — 4 figure(s)
+  - Practical 8: Single-Page Application with React Router — 5 figure(s)
+  - Practical 9: Progressive Web App with a Service Worker and Offline Support — 7 figure(s)
+  - Practical 10: Simple Web Server with Node.js and Express.js — 4 figure(s)
+  - Practical 11: RESTful API with CRUD Operations — 4 figure(s)
+  - Practical 12: Connecting Node.js to MongoDB and Performing Basic Queries — 4 figure(s)
+  - Practical 13: Login System with JWT and bcrypt — 5 figure(s)
+  - Practical 14: Real-Time Chat Application with WebSockets — 4 figure(s)
+  - Practical 15: Notification System with Server-Sent Events — 4 figure(s)
+  - Practical 16: Caching with Redis in a Node.js Application — 3 figure(s)
+  - Practical 17: Query Optimisation and Indexing in MongoDB — 4 figure(s)
+  - Practical 18: File Upload with Front-End Validation and Server-Side Storage — 5 figure(s)
 
 # Software Installation Guides
 
@@ -1816,7 +1816,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Placement:** Immediately after the text: “(green for success), time and size, and the Body, Headers and Test Results tabs.”
 
-**Additional Instructions:** Capture after running Practical 12, with the Student API running.
+**Additional Instructions:** Capture after running Practical 11, with the Student API running.
 
 **Status:** Placeholder — screenshot required
 
@@ -1968,7 +1968,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Figure Caption:** Collection Runner Results
 
-**Detailed Description:** The Postman Collection Runner after running the imported Student API collection of Practical 12, showing 12 requests and all tests passed.
+**Detailed Description:** The Postman Collection Runner after running the imported Student API collection of Practical 11, showing 12 requests and all tests passed.
 
 **Required Visual Elements:**
 
@@ -1978,7 +1978,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Placement:** Immediately after the text: “Run Student API. The runner lists every request with its passed and failed tests.”
 
-**Additional Instructions:** Capture after importing the Practical 12 collection with the Practical 12 server running and freshly started (so that IDs match).
+**Additional Instructions:** Capture after importing the Practical 11 collection with the Practical 11 server running and freshly started (so that IDs match).
 
 **Status:** Placeholder — screenshot required
 
@@ -3113,19 +3113,19 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/f
 
 ---
 
-## Practical 6: Lazy-Loading Images with the Intersection Observer API
+## Practical 5: Lazy-Loading Images with the Intersection Observer API
 
 Website page: https://way2puneet.github.io/advanced-web-development/practicals/lazy-load-images.html
 
-### Figure PRC-06-001
+### Figure PRC-05-001
 
-**Laboratory Exercise:** Practical 6: Lazy-Loading Images with the Intersection Observer API
+**Laboratory Exercise:** Practical 5: Lazy-Loading Images with the Intersection Observer API
 
-**Website Page:** Practical 6: Lazy-Loading Images with the Intersection Observer API — https://way2puneet.github.io/advanced-web-development/practicals/lazy-load-images.html#fig-prc-06-001
+**Website Page:** Practical 5: Lazy-Loading Images with the Intersection Observer API — https://way2puneet.github.io/advanced-web-development/practicals/lazy-load-images.html#fig-prc-05-001
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-06-001.png`
+**Image Filename:** `prc-05-001.png`
 
 **Figure Caption:** Gallery Immediately After Loading (Phone Size)
 
@@ -3146,15 +3146,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/l
 
 ---
 
-### Figure PRC-06-002
+### Figure PRC-05-002
 
-**Laboratory Exercise:** Practical 6: Lazy-Loading Images with the Intersection Observer API
+**Laboratory Exercise:** Practical 5: Lazy-Loading Images with the Intersection Observer API
 
-**Website Page:** Practical 6: Lazy-Loading Images with the Intersection Observer API — https://way2puneet.github.io/advanced-web-development/practicals/lazy-load-images.html#fig-prc-06-002
+**Website Page:** Practical 5: Lazy-Loading Images with the Intersection Observer API — https://way2puneet.github.io/advanced-web-development/practicals/lazy-load-images.html#fig-prc-05-002
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-06-002.png`
+**Image Filename:** `prc-05-002.png`
 
 **Figure Caption:** Gallery After Scrolling – Seven Photographs Loaded
 
@@ -3166,7 +3166,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/l
 - Photograph 7
 - loading log
 
-**Placement:** Output section, after Figure PRC-06-001.
+**Placement:** Output section, after Figure PRC-05-001.
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
@@ -3174,15 +3174,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/l
 
 ---
 
-### Figure PRC-06-003
+### Figure PRC-05-003
 
-**Laboratory Exercise:** Practical 6: Lazy-Loading Images with the Intersection Observer API
+**Laboratory Exercise:** Practical 5: Lazy-Loading Images with the Intersection Observer API
 
-**Website Page:** Practical 6: Lazy-Loading Images with the Intersection Observer API — https://way2puneet.github.io/advanced-web-development/practicals/lazy-load-images.html#fig-prc-06-003
+**Website Page:** Practical 5: Lazy-Loading Images with the Intersection Observer API — https://way2puneet.github.io/advanced-web-development/practicals/lazy-load-images.html#fig-prc-05-003
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-06-003.png`
+**Image Filename:** `prc-05-003.png`
 
 **Figure Caption:** Network Panel Showing Images Requested While Scrolling
 
@@ -3200,7 +3200,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/l
 
 - The staggered start times in the Waterfall column
 
-**Placement:** Output section, after Figure PRC-06-002.
+**Placement:** Output section, after Figure PRC-05-002.
 
 **Additional Instructions:** Capture on Windows in Chrome while scrolling slowly; Slow 4G throttling makes the stagger clearer.
 
@@ -3208,19 +3208,19 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/l
 
 ---
 
-## Practical 7: React.js Application with Functional Components and Hooks
+## Practical 6: React.js Application with Functional Components and Hooks
 
 Website page: https://way2puneet.github.io/advanced-web-development/practicals/react-hooks.html
 
-### Figure PRC-07-001
+### Figure PRC-06-001
 
-**Laboratory Exercise:** Practical 7: React.js Application with Functional Components and Hooks
+**Laboratory Exercise:** Practical 6: React.js Application with Functional Components and Hooks
 
-**Website Page:** Practical 7: React.js Application with Functional Components and Hooks — https://way2puneet.github.io/advanced-web-development/practicals/react-hooks.html#fig-prc-07-001
+**Website Page:** Practical 6: React.js Application with Functional Components and Hooks — https://way2puneet.github.io/advanced-web-development/practicals/react-hooks.html#fig-prc-06-001
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-07-001.png`
+**Image Filename:** `prc-06-001.png`
 
 **Figure Caption:** Student Dashboard with Two Students Present and the Search Filter
 
@@ -3242,15 +3242,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 ---
 
-### Figure PRC-07-002
+### Figure PRC-06-002
 
-**Laboratory Exercise:** Practical 7: React.js Application with Functional Components and Hooks
+**Laboratory Exercise:** Practical 6: React.js Application with Functional Components and Hooks
 
-**Website Page:** Practical 7: React.js Application with Functional Components and Hooks — https://way2puneet.github.io/advanced-web-development/practicals/react-hooks.html#fig-prc-07-002
+**Website Page:** Practical 6: React.js Application with Functional Components and Hooks — https://way2puneet.github.io/advanced-web-development/practicals/react-hooks.html#fig-prc-06-002
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-07-002.png`
+**Image Filename:** `prc-06-002.png`
 
 **Figure Caption:** Dashboard After Reloading – Attendance Restored from localStorage
 
@@ -3262,7 +3262,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 - Present: 2 of 4
 - four cards with two green
 
-**Placement:** Output section, after Figure PRC-07-001.
+**Placement:** Output section, after Figure PRC-06-001.
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
@@ -3270,15 +3270,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 ---
 
-### Figure PRC-07-003
+### Figure PRC-06-003
 
-**Laboratory Exercise:** Practical 7: React.js Application with Functional Components and Hooks
+**Laboratory Exercise:** Practical 6: React.js Application with Functional Components and Hooks
 
-**Website Page:** Practical 7: React.js Application with Functional Components and Hooks — https://way2puneet.github.io/advanced-web-development/practicals/react-hooks.html#fig-prc-07-003
+**Website Page:** Practical 6: React.js Application with Functional Components and Hooks — https://way2puneet.github.io/advanced-web-development/practicals/react-hooks.html#fig-prc-06-003
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-07-003.png`
+**Image Filename:** `prc-06-003.png`
 
 **Figure Caption:** React Developer Tools Showing the Hooks of App
 
@@ -3299,19 +3299,19 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 ---
 
-## Practical 8: State Management with Context API and Redux
+## Practical 7: State Management with Context API and Redux
 
 Website page: https://way2puneet.github.io/advanced-web-development/practicals/react-state.html
 
-### Figure PRC-08-001
+### Figure PRC-07-001
 
-**Laboratory Exercise:** Practical 8: State Management with Context API and Redux
+**Laboratory Exercise:** Practical 7: State Management with Context API and Redux
 
-**Website Page:** Practical 8: State Management with Context API and Redux — https://way2puneet.github.io/advanced-web-development/practicals/react-state.html#fig-prc-08-001
+**Website Page:** Practical 7: State Management with Context API and Redux — https://way2puneet.github.io/advanced-web-development/practicals/react-state.html#fig-prc-07-001
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-08-001.png`
+**Image Filename:** `prc-07-001.png`
 
 **Figure Caption:** Login Panel (Context API Not Yet Holding a User)
 
@@ -3331,15 +3331,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 ---
 
-### Figure PRC-08-002
+### Figure PRC-07-002
 
-**Laboratory Exercise:** Practical 8: State Management with Context API and Redux
+**Laboratory Exercise:** Practical 7: State Management with Context API and Redux
 
-**Website Page:** Practical 8: State Management with Context API and Redux — https://way2puneet.github.io/advanced-web-development/practicals/react-state.html#fig-prc-08-002
+**Website Page:** Practical 7: State Management with Context API and Redux — https://way2puneet.github.io/advanced-web-development/practicals/react-state.html#fig-prc-07-002
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-08-002.png`
+**Image Filename:** `prc-07-002.png`
 
 **Figure Caption:** Two Electives Selected (Redux State) with the User from Context
 
@@ -3352,7 +3352,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 - Submit and Clear buttons
 - Available Electives list with Remove/Add buttons
 
-**Placement:** Output section, after Figure PRC-08-001.
+**Placement:** Output section, after Figure PRC-07-001.
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
@@ -3360,15 +3360,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 ---
 
-### Figure PRC-08-003
+### Figure PRC-07-003
 
-**Laboratory Exercise:** Practical 8: State Management with Context API and Redux
+**Laboratory Exercise:** Practical 7: State Management with Context API and Redux
 
-**Website Page:** Practical 8: State Management with Context API and Redux — https://way2puneet.github.io/advanced-web-development/practicals/react-state.html#fig-prc-08-003
+**Website Page:** Practical 7: State Management with Context API and Redux — https://way2puneet.github.io/advanced-web-development/practicals/react-state.html#fig-prc-07-003
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-08-003.png`
+**Image Filename:** `prc-07-003.png`
 
 **Figure Caption:** Selection Submitted and Locked
 
@@ -3380,7 +3380,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 - disabled Remove and Add buttons
 - header badge 2
 
-**Placement:** Output section, after Figure PRC-08-002.
+**Placement:** Output section, after Figure PRC-07-002.
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
@@ -3388,15 +3388,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 ---
 
-### Figure PRC-08-004
+### Figure PRC-07-004
 
-**Laboratory Exercise:** Practical 8: State Management with Context API and Redux
+**Laboratory Exercise:** Practical 7: State Management with Context API and Redux
 
-**Website Page:** Practical 8: State Management with Context API and Redux — https://way2puneet.github.io/advanced-web-development/practicals/react-state.html#fig-prc-08-004
+**Website Page:** Practical 7: State Management with Context API and Redux — https://way2puneet.github.io/advanced-web-development/practicals/react-state.html#fig-prc-07-004
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-08-004.png`
+**Image Filename:** `prc-07-004.png`
 
 **Figure Caption:** Redux DevTools Showing Dispatched Actions
 
@@ -3409,7 +3409,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 - State/Diff tabs
 - electives state tree
 
-**Placement:** Output section, after Figure PRC-08-003.
+**Placement:** Output section, after Figure PRC-07-003.
 
 **Additional Instructions:** Requires the Redux DevTools browser extension; capture with npm run dev running.
 
@@ -3417,19 +3417,19 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 ---
 
-## Practical 9: Single-Page Application with React Router
+## Practical 8: Single-Page Application with React Router
 
 Website page: https://way2puneet.github.io/advanced-web-development/practicals/react-router.html
 
-### Figure PRC-09-001
+### Figure PRC-08-001
 
-**Laboratory Exercise:** Practical 9: Single-Page Application with React Router
+**Laboratory Exercise:** Practical 8: Single-Page Application with React Router
 
-**Website Page:** Practical 9: Single-Page Application with React Router — https://way2puneet.github.io/advanced-web-development/practicals/react-router.html#fig-prc-09-001
+**Website Page:** Practical 8: Single-Page Application with React Router — https://way2puneet.github.io/advanced-web-development/practicals/react-router.html#fig-prc-08-001
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-09-001.png`
+**Image Filename:** `prc-08-001.png`
 
 **Figure Caption:** Home View at /
 
@@ -3449,15 +3449,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 ---
 
-### Figure PRC-09-002
+### Figure PRC-08-002
 
-**Laboratory Exercise:** Practical 9: Single-Page Application with React Router
+**Laboratory Exercise:** Practical 8: Single-Page Application with React Router
 
-**Website Page:** Practical 9: Single-Page Application with React Router — https://way2puneet.github.io/advanced-web-development/practicals/react-router.html#fig-prc-09-002
+**Website Page:** Practical 8: Single-Page Application with React Router — https://way2puneet.github.io/advanced-web-development/practicals/react-router.html#fig-prc-08-002
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-09-002.png`
+**Image Filename:** `prc-08-002.png`
 
 **Figure Caption:** Students View with the Course Filter in the Query String
 
@@ -3469,7 +3469,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 - Course drop-down set to BCA
 - two student links
 
-**Placement:** Output section, after Figure PRC-09-001.
+**Placement:** Output section, after Figure PRC-08-001.
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
@@ -3477,15 +3477,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 ---
 
-### Figure PRC-09-003
+### Figure PRC-08-003
 
-**Laboratory Exercise:** Practical 9: Single-Page Application with React Router
+**Laboratory Exercise:** Practical 8: Single-Page Application with React Router
 
-**Website Page:** Practical 9: Single-Page Application with React Router — https://way2puneet.github.io/advanced-web-development/practicals/react-router.html#fig-prc-09-003
+**Website Page:** Practical 8: Single-Page Application with React Router — https://way2puneet.github.io/advanced-web-development/practicals/react-router.html#fig-prc-08-003
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-09-003.png`
+**Image Filename:** `prc-08-003.png`
 
 **Figure Caption:** Student Profile Read with useParams (/students/2)
 
@@ -3497,7 +3497,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 - definition list of details
 - Go back button
 
-**Placement:** Output section, after Figure PRC-09-002.
+**Placement:** Output section, after Figure PRC-08-002.
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
@@ -3505,15 +3505,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 ---
 
-### Figure PRC-09-004
+### Figure PRC-08-004
 
-**Laboratory Exercise:** Practical 9: Single-Page Application with React Router
+**Laboratory Exercise:** Practical 8: Single-Page Application with React Router
 
-**Website Page:** Practical 9: Single-Page Application with React Router — https://way2puneet.github.io/advanced-web-development/practicals/react-router.html#fig-prc-09-004
+**Website Page:** Practical 8: Single-Page Application with React Router — https://way2puneet.github.io/advanced-web-development/practicals/react-router.html#fig-prc-08-004
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-09-004.png`
+**Image Filename:** `prc-08-004.png`
 
 **Figure Caption:** Catch-All Route for an Unknown Address (/xyz)
 
@@ -3526,7 +3526,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 - Go to the home page link
 - header and footer still present
 
-**Placement:** Output section, after Figure PRC-09-003.
+**Placement:** Output section, after Figure PRC-08-003.
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
@@ -3534,15 +3534,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 ---
 
-### Figure PRC-09-005
+### Figure PRC-08-005
 
-**Laboratory Exercise:** Practical 9: Single-Page Application with React Router
+**Laboratory Exercise:** Practical 8: Single-Page Application with React Router
 
-**Website Page:** Practical 9: Single-Page Application with React Router — https://way2puneet.github.io/advanced-web-development/practicals/react-router.html#fig-prc-09-005
+**Website Page:** Practical 8: Single-Page Application with React Router — https://way2puneet.github.io/advanced-web-development/practicals/react-router.html#fig-prc-08-005
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-09-005.png`
+**Image Filename:** `prc-08-005.png`
 
 **Figure Caption:** Network Panel – No Page Reload During Navigation
 
@@ -3567,19 +3567,19 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 ---
 
-## Practical 10: Progressive Web App with a Service Worker and Offline Support
+## Practical 9: Progressive Web App with a Service Worker and Offline Support
 
 Website page: https://way2puneet.github.io/advanced-web-development/practicals/pwa-offline.html
 
-### Figure PRC-10-001
+### Figure PRC-09-001
 
-**Laboratory Exercise:** Practical 10: Progressive Web App with a Service Worker and Offline Support
+**Laboratory Exercise:** Practical 9: Progressive Web App with a Service Worker and Offline Support
 
-**Website Page:** Practical 10: Progressive Web App with a Service Worker and Offline Support — https://way2puneet.github.io/advanced-web-development/practicals/pwa-offline.html#fig-prc-10-001
+**Website Page:** Practical 9: Progressive Web App with a Service Worker and Offline Support — https://way2puneet.github.io/advanced-web-development/practicals/pwa-offline.html#fig-prc-09-001
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-10-001.png`
+**Image Filename:** `prc-09-001.png`
 
 **Figure Caption:** Notices PWA Online – Data from the Network
 
@@ -3601,15 +3601,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 
 ---
 
-### Figure PRC-10-002
+### Figure PRC-09-002
 
-**Laboratory Exercise:** Practical 10: Progressive Web App with a Service Worker and Offline Support
+**Laboratory Exercise:** Practical 9: Progressive Web App with a Service Worker and Offline Support
 
-**Website Page:** Practical 10: Progressive Web App with a Service Worker and Offline Support — https://way2puneet.github.io/advanced-web-development/practicals/pwa-offline.html#fig-prc-10-002
+**Website Page:** Practical 9: Progressive Web App with a Service Worker and Offline Support — https://way2puneet.github.io/advanced-web-development/practicals/pwa-offline.html#fig-prc-09-002
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-10-002.png`
+**Image Filename:** `prc-09-002.png`
 
 **Figure Caption:** Same Page Reloaded While Offline – Data from the Service Worker Cache
 
@@ -3621,7 +3621,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 - source line from the service worker cache
 - four notices
 
-**Placement:** Output section, after Figure PRC-10-001.
+**Placement:** Output section, after Figure PRC-09-001.
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
@@ -3629,15 +3629,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 
 ---
 
-### Figure PRC-10-003
+### Figure PRC-09-003
 
-**Laboratory Exercise:** Practical 10: Progressive Web App with a Service Worker and Offline Support
+**Laboratory Exercise:** Practical 9: Progressive Web App with a Service Worker and Offline Support
 
-**Website Page:** Practical 10: Progressive Web App with a Service Worker and Offline Support — https://way2puneet.github.io/advanced-web-development/practicals/pwa-offline.html#fig-prc-10-003
+**Website Page:** Practical 9: Progressive Web App with a Service Worker and Offline Support — https://way2puneet.github.io/advanced-web-development/practicals/pwa-offline.html#fig-prc-09-003
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-10-003.png`
+**Image Filename:** `prc-09-003.png`
 
 **Figure Caption:** Offline Fallback for a Page That Was Never Visited
 
@@ -3649,7 +3649,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 - explanatory paragraph
 - Go to Notices link
 
-**Placement:** Output section, after Figure PRC-10-002.
+**Placement:** Output section, after Figure PRC-09-002.
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
@@ -3657,15 +3657,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 
 ---
 
-### Figure PRC-10-004
+### Figure PRC-09-004
 
-**Laboratory Exercise:** Practical 10: Progressive Web App with a Service Worker and Offline Support
+**Laboratory Exercise:** Practical 9: Progressive Web App with a Service Worker and Offline Support
 
-**Website Page:** Practical 10: Progressive Web App with a Service Worker and Offline Support — https://way2puneet.github.io/advanced-web-development/practicals/pwa-offline.html#fig-prc-10-004
+**Website Page:** Practical 9: Progressive Web App with a Service Worker and Offline Support — https://way2puneet.github.io/advanced-web-development/practicals/pwa-offline.html#fig-prc-09-004
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-10-004.png`
+**Image Filename:** `prc-09-004.png`
 
 **Figure Caption:** Application Panel – Manifest and Installability
 
@@ -3686,15 +3686,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 
 ---
 
-### Figure PRC-10-005
+### Figure PRC-09-005
 
-**Laboratory Exercise:** Practical 10: Progressive Web App with a Service Worker and Offline Support
+**Laboratory Exercise:** Practical 9: Progressive Web App with a Service Worker and Offline Support
 
-**Website Page:** Practical 10: Progressive Web App with a Service Worker and Offline Support — https://way2puneet.github.io/advanced-web-development/practicals/pwa-offline.html#fig-prc-10-005
+**Website Page:** Practical 9: Progressive Web App with a Service Worker and Offline Support — https://way2puneet.github.io/advanced-web-development/practicals/pwa-offline.html#fig-prc-09-005
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-10-005.png`
+**Image Filename:** `prc-09-005.png`
 
 **Figure Caption:** Application Panel – Service Worker and Offline Checkbox
 
@@ -3712,7 +3712,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 - Offline checkbox
 - Status line
 
-**Placement:** Output section, after Figure PRC-10-004.
+**Placement:** Output section, after Figure PRC-09-004.
 
 **Additional Instructions:** Capture on Windows in Chrome.
 
@@ -3720,15 +3720,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 
 ---
 
-### Figure PRC-10-006
+### Figure PRC-09-006
 
-**Laboratory Exercise:** Practical 10: Progressive Web App with a Service Worker and Offline Support
+**Laboratory Exercise:** Practical 9: Progressive Web App with a Service Worker and Offline Support
 
-**Website Page:** Practical 10: Progressive Web App with a Service Worker and Offline Support — https://way2puneet.github.io/advanced-web-development/practicals/pwa-offline.html#fig-prc-10-006
+**Website Page:** Practical 9: Progressive Web App with a Service Worker and Offline Support — https://way2puneet.github.io/advanced-web-development/practicals/pwa-offline.html#fig-prc-09-006
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-10-006.png`
+**Image Filename:** `prc-09-006.png`
 
 **Figure Caption:** Cache Storage Contents
 
@@ -3739,7 +3739,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 - Cache storage tree with notices-v1
 - table of cached URLs
 
-**Placement:** Output section, after Figure PRC-10-005.
+**Placement:** Output section, after Figure PRC-09-005.
 
 **Additional Instructions:** Capture on Windows in Chrome.
 
@@ -3747,15 +3747,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 
 ---
 
-### Figure PRC-10-007
+### Figure PRC-09-007
 
-**Laboratory Exercise:** Practical 10: Progressive Web App with a Service Worker and Offline Support
+**Laboratory Exercise:** Practical 9: Progressive Web App with a Service Worker and Offline Support
 
-**Website Page:** Practical 10: Progressive Web App with a Service Worker and Offline Support — https://way2puneet.github.io/advanced-web-development/practicals/pwa-offline.html#fig-prc-10-007
+**Website Page:** Practical 9: Progressive Web App with a Service Worker and Offline Support — https://way2puneet.github.io/advanced-web-development/practicals/pwa-offline.html#fig-prc-09-007
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-10-007.png`
+**Image Filename:** `prc-09-007.png`
 
 **Figure Caption:** The PWA Installed and Running in Its Own Window
 
@@ -3767,7 +3767,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 - app title
 - notices list
 
-**Placement:** Output section, after Figure PRC-10-006.
+**Placement:** Output section, after Figure PRC-09-006.
 
 **Additional Instructions:** Capture on Windows after installing from Chrome or Edge.
 
@@ -3775,19 +3775,19 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 
 ---
 
-## Practical 11: Simple Web Server with Node.js and Express.js
+## Practical 10: Simple Web Server with Node.js and Express.js
 
 Website page: https://way2puneet.github.io/advanced-web-development/practicals/express-server.html
 
-### Figure PRC-11-001
+### Figure PRC-10-001
 
-**Laboratory Exercise:** Practical 11: Simple Web Server with Node.js and Express.js
+**Laboratory Exercise:** Practical 10: Simple Web Server with Node.js and Express.js
 
-**Website Page:** Practical 11: Simple Web Server with Node.js and Express.js — https://way2puneet.github.io/advanced-web-development/practicals/express-server.html#fig-prc-11-001
+**Website Page:** Practical 10: Simple Web Server with Node.js and Express.js — https://way2puneet.github.io/advanced-web-development/practicals/express-server.html#fig-prc-10-001
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-11-001.png`
+**Image Filename:** `prc-10-001.png`
 
 **Figure Caption:** Home Page Served by express.static()
 
@@ -3809,15 +3809,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/e
 
 ---
 
-### Figure PRC-11-002
+### Figure PRC-10-002
 
-**Laboratory Exercise:** Practical 11: Simple Web Server with Node.js and Express.js
+**Laboratory Exercise:** Practical 10: Simple Web Server with Node.js and Express.js
 
-**Website Page:** Practical 11: Simple Web Server with Node.js and Express.js — https://way2puneet.github.io/advanced-web-development/practicals/express-server.html#fig-prc-11-002
+**Website Page:** Practical 10: Simple Web Server with Node.js and Express.js — https://way2puneet.github.io/advanced-web-development/practicals/express-server.html#fig-prc-10-002
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-11-002.png`
+**Image Filename:** `prc-10-002.png`
 
 **Figure Caption:** JSON Response of GET /api/v1/notices in the Browser
 
@@ -3828,7 +3828,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/e
 - Address bar localhost:3000/api/v1/notices
 - JSON array of notices
 
-**Placement:** Output section, after Figure PRC-11-001.
+**Placement:** Output section, after Figure PRC-10-001.
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
@@ -3836,15 +3836,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/e
 
 ---
 
-### Figure PRC-11-003
+### Figure PRC-10-003
 
-**Laboratory Exercise:** Practical 11: Simple Web Server with Node.js and Express.js
+**Laboratory Exercise:** Practical 10: Simple Web Server with Node.js and Express.js
 
-**Website Page:** Practical 11: Simple Web Server with Node.js and Express.js — https://way2puneet.github.io/advanced-web-development/practicals/express-server.html#fig-prc-11-003
+**Website Page:** Practical 10: Simple Web Server with Node.js and Express.js — https://way2puneet.github.io/advanced-web-development/practicals/express-server.html#fig-prc-10-003
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-11-003.png`
+**Image Filename:** `prc-10-003.png`
 
 **Figure Caption:** POST Request in Postman – 201 Created
 
@@ -3862,7 +3862,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/e
 
 - Status 201 Created
 
-**Placement:** Output section, after Figure PRC-11-002.
+**Placement:** Output section, after Figure PRC-10-002.
 
 **Additional Instructions:** Capture on Windows with the server freshly started (so the new id is 3).
 
@@ -3870,15 +3870,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/e
 
 ---
 
-### Figure PRC-11-004
+### Figure PRC-10-004
 
-**Laboratory Exercise:** Practical 11: Simple Web Server with Node.js and Express.js
+**Laboratory Exercise:** Practical 10: Simple Web Server with Node.js and Express.js
 
-**Website Page:** Practical 11: Simple Web Server with Node.js and Express.js — https://way2puneet.github.io/advanced-web-development/practicals/express-server.html#fig-prc-11-004
+**Website Page:** Practical 10: Simple Web Server with Node.js and Express.js — https://way2puneet.github.io/advanced-web-development/practicals/express-server.html#fig-prc-10-004
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-11-004.png`
+**Image Filename:** `prc-10-004.png`
 
 **Figure Caption:** Server Running in the VS Code Terminal
 
@@ -3890,7 +3890,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/e
 - server.js in the editor
 - terminal with the startup line and log lines
 
-**Placement:** Output section, after Figure PRC-11-003.
+**Placement:** Output section, after Figure PRC-10-003.
 
 **Additional Instructions:** Capture on Windows.
 
@@ -3898,19 +3898,19 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/e
 
 ---
 
-## Practical 12: RESTful API with CRUD Operations
+## Practical 11: RESTful API with CRUD Operations
 
 Website page: https://way2puneet.github.io/advanced-web-development/practicals/rest-api-crud.html
 
-### Figure PRC-12-001
+### Figure PRC-11-001
 
-**Laboratory Exercise:** Practical 12: RESTful API with CRUD Operations
+**Laboratory Exercise:** Practical 11: RESTful API with CRUD Operations
 
-**Website Page:** Practical 12: RESTful API with CRUD Operations — https://way2puneet.github.io/advanced-web-development/practicals/rest-api-crud.html#fig-prc-12-001
+**Website Page:** Practical 11: RESTful API with CRUD Operations — https://way2puneet.github.io/advanced-web-development/practicals/rest-api-crud.html#fig-prc-11-001
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-12-001.png`
+**Image Filename:** `prc-11-001.png`
 
 **Figure Caption:** Postman – Creating a Student with POST (201 Created)
 
@@ -3938,15 +3938,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 ---
 
-### Figure PRC-12-002
+### Figure PRC-11-002
 
-**Laboratory Exercise:** Practical 12: RESTful API with CRUD Operations
+**Laboratory Exercise:** Practical 11: RESTful API with CRUD Operations
 
-**Website Page:** Practical 12: RESTful API with CRUD Operations — https://way2puneet.github.io/advanced-web-development/practicals/rest-api-crud.html#fig-prc-12-002
+**Website Page:** Practical 11: RESTful API with CRUD Operations — https://way2puneet.github.io/advanced-web-development/practicals/rest-api-crud.html#fig-prc-11-002
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-12-002.png`
+**Image Filename:** `prc-11-002.png`
 
 **Figure Caption:** Postman – Validation Errors (400 Bad Request)
 
@@ -3958,7 +3958,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 - Status 400 Bad Request
 - details array
 
-**Placement:** Output section, after Figure PRC-12-001.
+**Placement:** Output section, after Figure PRC-11-001.
 
 **Additional Instructions:** Capture on Windows.
 
@@ -3966,15 +3966,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 ---
 
-### Figure PRC-12-003
+### Figure PRC-11-003
 
-**Laboratory Exercise:** Practical 12: RESTful API with CRUD Operations
+**Laboratory Exercise:** Practical 11: RESTful API with CRUD Operations
 
-**Website Page:** Practical 12: RESTful API with CRUD Operations — https://way2puneet.github.io/advanced-web-development/practicals/rest-api-crud.html#fig-prc-12-003
+**Website Page:** Practical 11: RESTful API with CRUD Operations — https://way2puneet.github.io/advanced-web-development/practicals/rest-api-crud.html#fig-prc-11-003
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-12-003.png`
+**Image Filename:** `prc-11-003.png`
 
 **Figure Caption:** Postman Collection Runner – All Tests Passed
 
@@ -3989,7 +3989,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 - Passed count
 
-**Placement:** Output section, after Figure PRC-12-002.
+**Placement:** Output section, after Figure PRC-11-002.
 
 **Additional Instructions:** Capture on Windows with a freshly started server.
 
@@ -3997,15 +3997,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 ---
 
-### Figure PRC-12-004
+### Figure PRC-11-004
 
-**Laboratory Exercise:** Practical 12: RESTful API with CRUD Operations
+**Laboratory Exercise:** Practical 11: RESTful API with CRUD Operations
 
-**Website Page:** Practical 12: RESTful API with CRUD Operations — https://way2puneet.github.io/advanced-web-development/practicals/rest-api-crud.html#fig-prc-12-004
+**Website Page:** Practical 11: RESTful API with CRUD Operations — https://way2puneet.github.io/advanced-web-development/practicals/rest-api-crud.html#fig-prc-11-004
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-12-004.png`
+**Image Filename:** `prc-11-004.png`
 
 **Figure Caption:** Server Terminal of the Student API
 
@@ -4017,7 +4017,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 - node --watch --env-file=.env server.js
 - Student API on port 3000
 
-**Placement:** Output section, after Figure PRC-12-003.
+**Placement:** Output section, after Figure PRC-11-003.
 
 **Additional Instructions:** Capture on Windows.
 
@@ -4025,19 +4025,19 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 ---
 
-## Practical 13: Connecting Node.js to MongoDB and Performing Basic Queries
+## Practical 12: Connecting Node.js to MongoDB and Performing Basic Queries
 
 Website page: https://way2puneet.github.io/advanced-web-development/practicals/mongodb-queries.html
 
-### Figure PRC-13-001
+### Figure PRC-12-001
 
-**Laboratory Exercise:** Practical 13: Connecting Node.js to MongoDB and Performing Basic Queries
+**Laboratory Exercise:** Practical 12: Connecting Node.js to MongoDB and Performing Basic Queries
 
-**Website Page:** Practical 13: Connecting Node.js to MongoDB and Performing Basic Queries — https://way2puneet.github.io/advanced-web-development/practicals/mongodb-queries.html#fig-prc-13-001
+**Website Page:** Practical 12: Connecting Node.js to MongoDB and Performing Basic Queries — https://way2puneet.github.io/advanced-web-development/practicals/mongodb-queries.html#fig-prc-12-001
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-13-001.png`
+**Image Filename:** `prc-12-001.png`
 
 **Figure Caption:** Running the MongoDB Scripts in the VS Code Terminal
 
@@ -4060,15 +4060,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 ---
 
-### Figure PRC-13-002
+### Figure PRC-12-002
 
-**Laboratory Exercise:** Practical 13: Connecting Node.js to MongoDB and Performing Basic Queries
+**Laboratory Exercise:** Practical 12: Connecting Node.js to MongoDB and Performing Basic Queries
 
-**Website Page:** Practical 13: Connecting Node.js to MongoDB and Performing Basic Queries — https://way2puneet.github.io/advanced-web-development/practicals/mongodb-queries.html#fig-prc-13-002
+**Website Page:** Practical 12: Connecting Node.js to MongoDB and Performing Basic Queries — https://way2puneet.github.io/advanced-web-development/practicals/mongodb-queries.html#fig-prc-12-002
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-13-002.png`
+**Image Filename:** `prc-12-002.png`
 
 **Figure Caption:** Documents in MongoDB Compass After npm run insert
 
@@ -4082,7 +4082,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 - createdAt Date
 - ObjectId values
 
-**Placement:** Output section, after Figure PRC-13-001.
+**Placement:** Output section, after Figure PRC-12-001.
 
 **Additional Instructions:** Capture after npm run reset and npm run insert.
 
@@ -4090,15 +4090,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 ---
 
-### Figure PRC-13-003
+### Figure PRC-12-003
 
-**Laboratory Exercise:** Practical 13: Connecting Node.js to MongoDB and Performing Basic Queries
+**Laboratory Exercise:** Practical 12: Connecting Node.js to MongoDB and Performing Basic Queries
 
-**Website Page:** Practical 13: Connecting Node.js to MongoDB and Performing Basic Queries — https://way2puneet.github.io/advanced-web-development/practicals/mongodb-queries.html#fig-prc-13-003
+**Website Page:** Practical 12: Connecting Node.js to MongoDB and Performing Basic Queries — https://way2puneet.github.io/advanced-web-development/practicals/mongodb-queries.html#fig-prc-12-003
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-13-003.png`
+**Image Filename:** `prc-12-003.png`
 
 **Figure Caption:** Indexes Tab Showing the Unique rollNo Index
 
@@ -4110,7 +4110,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 - _id_ index
 - rollNo_1 index with UNIQUE label
 
-**Placement:** Output section, after Figure PRC-13-002.
+**Placement:** Output section, after Figure PRC-12-002.
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
@@ -4118,15 +4118,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 ---
 
-### Figure PRC-13-004
+### Figure PRC-12-004
 
-**Laboratory Exercise:** Practical 13: Connecting Node.js to MongoDB and Performing Basic Queries
+**Laboratory Exercise:** Practical 12: Connecting Node.js to MongoDB and Performing Basic Queries
 
-**Website Page:** Practical 13: Connecting Node.js to MongoDB and Performing Basic Queries — https://way2puneet.github.io/advanced-web-development/practicals/mongodb-queries.html#fig-prc-13-004
+**Website Page:** Practical 12: Connecting Node.js to MongoDB and Performing Basic Queries — https://way2puneet.github.io/advanced-web-development/practicals/mongodb-queries.html#fig-prc-12-004
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-13-004.png`
+**Image Filename:** `prc-12-004.png`
 
 **Figure Caption:** Statistics Route in the Browser
 
@@ -4137,7 +4137,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 - Address bar localhost:3000/api/v1/stats
 - JSON array
 
-**Placement:** Output section, after Figure PRC-13-003.
+**Placement:** Output section, after Figure PRC-12-003.
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
@@ -4145,19 +4145,19 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 ---
 
-## Practical 14: Login System with JWT and bcrypt
+## Practical 13: Login System with JWT and bcrypt
 
 Website page: https://way2puneet.github.io/advanced-web-development/practicals/jwt-login.html
 
-### Figure PRC-14-001
+### Figure PRC-13-001
 
-**Laboratory Exercise:** Practical 14: Login System with JWT and bcrypt
+**Laboratory Exercise:** Practical 13: Login System with JWT and bcrypt
 
-**Website Page:** Practical 14: Login System with JWT and bcrypt — https://way2puneet.github.io/advanced-web-development/practicals/jwt-login.html#fig-prc-14-001
+**Website Page:** Practical 13: Login System with JWT and bcrypt — https://way2puneet.github.io/advanced-web-development/practicals/jwt-login.html#fig-prc-13-001
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-14-001.png`
+**Image Filename:** `prc-13-001.png`
 
 **Figure Caption:** Registration Completed on the Login Page
 
@@ -4177,15 +4177,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/j
 
 ---
 
-### Figure PRC-14-002
+### Figure PRC-13-002
 
-**Laboratory Exercise:** Practical 14: Login System with JWT and bcrypt
+**Laboratory Exercise:** Practical 13: Login System with JWT and bcrypt
 
-**Website Page:** Practical 14: Login System with JWT and bcrypt — https://way2puneet.github.io/advanced-web-development/practicals/jwt-login.html#fig-prc-14-002
+**Website Page:** Practical 13: Login System with JWT and bcrypt — https://way2puneet.github.io/advanced-web-development/practicals/jwt-login.html#fig-prc-13-002
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-14-002.png`
+**Image Filename:** `prc-13-002.png`
 
 **Figure Caption:** Login Rejected with a Wrong Password
 
@@ -4196,7 +4196,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/j
 - Login form
 - message Login failed (401): Invalid email or password
 
-**Placement:** Output section, after Figure PRC-14-001.
+**Placement:** Output section, after Figure PRC-13-001.
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
@@ -4204,15 +4204,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/j
 
 ---
 
-### Figure PRC-14-003
+### Figure PRC-13-003
 
-**Laboratory Exercise:** Practical 14: Login System with JWT and bcrypt
+**Laboratory Exercise:** Practical 13: Login System with JWT and bcrypt
 
-**Website Page:** Practical 14: Login System with JWT and bcrypt — https://way2puneet.github.io/advanced-web-development/practicals/jwt-login.html#fig-prc-14-003
+**Website Page:** Practical 13: Login System with JWT and bcrypt — https://way2puneet.github.io/advanced-web-development/practicals/jwt-login.html#fig-prc-13-003
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-14-003.png`
+**Image Filename:** `prc-13-003.png`
 
 **Figure Caption:** Profile Loaded with the JWT – Staff Notices Refused (403)
 
@@ -4225,7 +4225,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/j
 - two buttons
 - Status 403 message
 
-**Placement:** Output section, after Figure PRC-14-002.
+**Placement:** Output section, after Figure PRC-13-002.
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
@@ -4233,15 +4233,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/j
 
 ---
 
-### Figure PRC-14-004
+### Figure PRC-13-004
 
-**Laboratory Exercise:** Practical 14: Login System with JWT and bcrypt
+**Laboratory Exercise:** Practical 13: Login System with JWT and bcrypt
 
-**Website Page:** Practical 14: Login System with JWT and bcrypt — https://way2puneet.github.io/advanced-web-development/practicals/jwt-login.html#fig-prc-14-004
+**Website Page:** Practical 13: Login System with JWT and bcrypt — https://way2puneet.github.io/advanced-web-development/practicals/jwt-login.html#fig-prc-13-004
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-14-004.png`
+**Image Filename:** `prc-13-004.png`
 
 **Figure Caption:** Bearer Token in Postman
 
@@ -4260,7 +4260,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/j
 
 - Auth Type: Bearer Token
 
-**Placement:** Output section, after Figure PRC-14-003.
+**Placement:** Output section, after Figure PRC-13-003.
 
 **Additional Instructions:** Capture on Windows; use a test account only.
 
@@ -4268,15 +4268,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/j
 
 ---
 
-### Figure PRC-14-005
+### Figure PRC-13-005
 
-**Laboratory Exercise:** Practical 14: Login System with JWT and bcrypt
+**Laboratory Exercise:** Practical 13: Login System with JWT and bcrypt
 
-**Website Page:** Practical 14: Login System with JWT and bcrypt — https://way2puneet.github.io/advanced-web-development/practicals/jwt-login.html#fig-prc-14-005
+**Website Page:** Practical 13: Login System with JWT and bcrypt — https://way2puneet.github.io/advanced-web-development/practicals/jwt-login.html#fig-prc-13-005
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-14-005.png`
+**Image Filename:** `prc-13-005.png`
 
 **Figure Caption:** Decoded JWT – Header and Payload
 
@@ -4288,7 +4288,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/j
 - decoded header
 - decoded payload with sub, role, iat, exp, iss
 
-**Placement:** Output section, after Figure PRC-14-004.
+**Placement:** Output section, after Figure PRC-13-004.
 
 **Additional Instructions:** Use a token from a local test account only, and do not reveal the secret.
 
@@ -4296,19 +4296,19 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/j
 
 ---
 
-## Practical 15: Real-Time Chat Application with WebSockets
+## Practical 14: Real-Time Chat Application with WebSockets
 
 Website page: https://way2puneet.github.io/advanced-web-development/practicals/websocket-chat.html
 
-### Figure PRC-15-001
+### Figure PRC-14-001
 
-**Laboratory Exercise:** Practical 15: Real-Time Chat Application with WebSockets
+**Laboratory Exercise:** Practical 14: Real-Time Chat Application with WebSockets
 
-**Website Page:** Practical 15: Real-Time Chat Application with WebSockets — https://way2puneet.github.io/advanced-web-development/practicals/websocket-chat.html#fig-prc-15-001
+**Website Page:** Practical 14: Real-Time Chat Application with WebSockets — https://way2puneet.github.io/advanced-web-development/practicals/websocket-chat.html#fig-prc-14-001
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-15-001.png`
+**Image Filename:** `prc-14-001.png`
 
 **Figure Caption:** Chat Window of Aman
 
@@ -4331,15 +4331,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/w
 
 ---
 
-### Figure PRC-15-002
+### Figure PRC-14-002
 
-**Laboratory Exercise:** Practical 15: Real-Time Chat Application with WebSockets
+**Laboratory Exercise:** Practical 14: Real-Time Chat Application with WebSockets
 
-**Website Page:** Practical 15: Real-Time Chat Application with WebSockets — https://way2puneet.github.io/advanced-web-development/practicals/websocket-chat.html#fig-prc-15-002
+**Website Page:** Practical 14: Real-Time Chat Application with WebSockets — https://way2puneet.github.io/advanced-web-development/practicals/websocket-chat.html#fig-prc-14-002
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-15-002.png`
+**Image Filename:** `prc-14-002.png`
 
 **Figure Caption:** Chat Window of Simran (Same Conversation)
 
@@ -4351,7 +4351,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/w
 - Simran's messages highlighted
 - Online (2) list
 
-**Placement:** Output section, after Figure PRC-15-001.
+**Placement:** Output section, after Figure PRC-14-001.
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
@@ -4359,15 +4359,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/w
 
 ---
 
-### Figure PRC-15-003
+### Figure PRC-14-003
 
-**Laboratory Exercise:** Practical 15: Real-Time Chat Application with WebSockets
+**Laboratory Exercise:** Practical 14: Real-Time Chat Application with WebSockets
 
-**Website Page:** Practical 15: Real-Time Chat Application with WebSockets — https://way2puneet.github.io/advanced-web-development/practicals/websocket-chat.html#fig-prc-15-003
+**Website Page:** Practical 14: Real-Time Chat Application with WebSockets — https://way2puneet.github.io/advanced-web-development/practicals/websocket-chat.html#fig-prc-14-003
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-15-003.png`
+**Image Filename:** `prc-14-003.png`
 
 **Figure Caption:** WebSocket Frames in the DevTools Network Panel
 
@@ -4385,7 +4385,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/w
 - Status 101
 - the Messages tab
 
-**Placement:** Output section, after Figure PRC-15-002.
+**Placement:** Output section, after Figure PRC-14-002.
 
 **Additional Instructions:** Capture on Windows in Chrome with two users chatting.
 
@@ -4393,15 +4393,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/w
 
 ---
 
-### Figure PRC-15-004
+### Figure PRC-14-004
 
-**Laboratory Exercise:** Practical 15: Real-Time Chat Application with WebSockets
+**Laboratory Exercise:** Practical 14: Real-Time Chat Application with WebSockets
 
-**Website Page:** Practical 15: Real-Time Chat Application with WebSockets — https://way2puneet.github.io/advanced-web-development/practicals/websocket-chat.html#fig-prc-15-004
+**Website Page:** Practical 14: Real-Time Chat Application with WebSockets — https://way2puneet.github.io/advanced-web-development/practicals/websocket-chat.html#fig-prc-14-004
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-15-004.png`
+**Image Filename:** `prc-14-004.png`
 
 **Figure Caption:** Automatic Reconnection After the Server Restarts
 
@@ -4412,7 +4412,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/w
 - Red Disconnected – retrying… badge
 - terminal with npm start
 
-**Placement:** Output section, after Figure PRC-15-003.
+**Placement:** Output section, after Figure PRC-14-003.
 
 **Additional Instructions:** Capture on Windows: stop the server, take the screenshot, then restart it.
 
@@ -4420,19 +4420,19 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/w
 
 ---
 
-## Practical 16: Notification System with Server-Sent Events
+## Practical 15: Notification System with Server-Sent Events
 
 Website page: https://way2puneet.github.io/advanced-web-development/practicals/sse-notifications.html
 
-### Figure PRC-16-001
+### Figure PRC-15-001
 
-**Laboratory Exercise:** Practical 16: Notification System with Server-Sent Events
+**Laboratory Exercise:** Practical 15: Notification System with Server-Sent Events
 
-**Website Page:** Practical 16: Notification System with Server-Sent Events — https://way2puneet.github.io/advanced-web-development/practicals/sse-notifications.html#fig-prc-16-001
+**Website Page:** Practical 15: Notification System with Server-Sent Events — https://way2puneet.github.io/advanced-web-development/practicals/sse-notifications.html#fig-prc-15-001
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-16-001.png`
+**Image Filename:** `prc-15-001.png`
 
 **Figure Caption:** Student Page Receiving Live Notices
 
@@ -4453,15 +4453,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/s
 
 ---
 
-### Figure PRC-16-002
+### Figure PRC-15-002
 
-**Laboratory Exercise:** Practical 16: Notification System with Server-Sent Events
+**Laboratory Exercise:** Practical 15: Notification System with Server-Sent Events
 
-**Website Page:** Practical 16: Notification System with Server-Sent Events — https://way2puneet.github.io/advanced-web-development/practicals/sse-notifications.html#fig-prc-16-002
+**Website Page:** Practical 15: Notification System with Server-Sent Events — https://way2puneet.github.io/advanced-web-development/practicals/sse-notifications.html#fig-prc-15-002
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-16-002.png`
+**Image Filename:** `prc-15-002.png`
 
 **Figure Caption:** Admin Page After Publishing a Notice
 
@@ -4474,7 +4474,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/s
 - Publish button
 - result message
 
-**Placement:** Output section, after Figure PRC-16-001.
+**Placement:** Output section, after Figure PRC-15-001.
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
@@ -4482,15 +4482,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/s
 
 ---
 
-### Figure PRC-16-003
+### Figure PRC-15-003
 
-**Laboratory Exercise:** Practical 16: Notification System with Server-Sent Events
+**Laboratory Exercise:** Practical 15: Notification System with Server-Sent Events
 
-**Website Page:** Practical 16: Notification System with Server-Sent Events — https://way2puneet.github.io/advanced-web-development/practicals/sse-notifications.html#fig-prc-16-003
+**Website Page:** Practical 15: Notification System with Server-Sent Events — https://way2puneet.github.io/advanced-web-development/practicals/sse-notifications.html#fig-prc-15-003
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-16-003.png`
+**Image Filename:** `prc-15-003.png`
 
 **Figure Caption:** EventStream Tab in Chrome DevTools
 
@@ -4507,7 +4507,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/s
 
 - The EventStream tab
 
-**Placement:** Output section, after Figure PRC-16-002.
+**Placement:** Output section, after Figure PRC-15-002.
 
 **Additional Instructions:** Capture on Windows in Chrome after publishing two or three notices.
 
@@ -4515,15 +4515,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/s
 
 ---
 
-### Figure PRC-16-004
+### Figure PRC-15-004
 
-**Laboratory Exercise:** Practical 16: Notification System with Server-Sent Events
+**Laboratory Exercise:** Practical 15: Notification System with Server-Sent Events
 
-**Website Page:** Practical 16: Notification System with Server-Sent Events — https://way2puneet.github.io/advanced-web-development/practicals/sse-notifications.html#fig-prc-16-004
+**Website Page:** Practical 15: Notification System with Server-Sent Events — https://way2puneet.github.io/advanced-web-development/practicals/sse-notifications.html#fig-prc-15-004
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-16-004.png`
+**Image Filename:** `prc-15-004.png`
 
 **Figure Caption:** Unread Count in the Browser Tab Title
 
@@ -4535,7 +4535,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/s
 - student tab with (2) Live Notices
 - active admin tab
 
-**Placement:** Output section, after Figure PRC-16-003.
+**Placement:** Output section, after Figure PRC-15-003.
 
 **Additional Instructions:** Capture on Windows.
 
@@ -4543,19 +4543,19 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/s
 
 ---
 
-## Practical 17: Caching with Redis in a Node.js Application
+## Practical 16: Caching with Redis in a Node.js Application
 
 Website page: https://way2puneet.github.io/advanced-web-development/practicals/redis-caching.html
 
-### Figure PRC-17-001
+### Figure PRC-16-001
 
-**Laboratory Exercise:** Practical 17: Caching with Redis in a Node.js Application
+**Laboratory Exercise:** Practical 16: Caching with Redis in a Node.js Application
 
-**Website Page:** Practical 17: Caching with Redis in a Node.js Application — https://way2puneet.github.io/advanced-web-development/practicals/redis-caching.html#fig-prc-17-001
+**Website Page:** Practical 16: Caching with Redis in a Node.js Application — https://way2puneet.github.io/advanced-web-development/practicals/redis-caching.html#fig-prc-16-001
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-17-001.png`
+**Image Filename:** `prc-16-001.png`
 
 **Figure Caption:** Benchmark Output in the VS Code Terminal
 
@@ -4575,15 +4575,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 ---
 
-### Figure PRC-17-002
+### Figure PRC-16-002
 
-**Laboratory Exercise:** Practical 17: Caching with Redis in a Node.js Application
+**Laboratory Exercise:** Practical 16: Caching with Redis in a Node.js Application
 
-**Website Page:** Practical 17: Caching with Redis in a Node.js Application — https://way2puneet.github.io/advanced-web-development/practicals/redis-caching.html#fig-prc-17-002
+**Website Page:** Practical 16: Caching with Redis in a Node.js Application — https://way2puneet.github.io/advanced-web-development/practicals/redis-caching.html#fig-prc-16-002
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-17-002.png`
+**Image Filename:** `prc-16-002.png`
 
 **Figure Caption:** Cache Hit Headers in Postman
 
@@ -4601,7 +4601,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 - X-Cache: HIT
 
-**Placement:** Output section, after Figure PRC-17-001.
+**Placement:** Output section, after Figure PRC-16-001.
 
 **Additional Instructions:** Capture on Windows.
 
@@ -4609,15 +4609,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 ---
 
-### Figure PRC-17-003
+### Figure PRC-16-003
 
-**Laboratory Exercise:** Practical 17: Caching with Redis in a Node.js Application
+**Laboratory Exercise:** Practical 16: Caching with Redis in a Node.js Application
 
-**Website Page:** Practical 17: Caching with Redis in a Node.js Application — https://way2puneet.github.io/advanced-web-development/practicals/redis-caching.html#fig-prc-17-003
+**Website Page:** Practical 16: Caching with Redis in a Node.js Application — https://way2puneet.github.io/advanced-web-development/practicals/redis-caching.html#fig-prc-16-003
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-17-003.png`
+**Image Filename:** `prc-16-003.png`
 
 **Figure Caption:** Cached Keys and TTL in redis-cli
 
@@ -4629,7 +4629,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 - TTL output
 - GET output with JSON
 
-**Placement:** Output section, after Figure PRC-17-002.
+**Placement:** Output section, after Figure PRC-16-002.
 
 **Additional Instructions:** Capture within 60 seconds of requesting ?course=BCA.
 
@@ -4637,19 +4637,19 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 ---
 
-## Practical 18: Query Optimisation and Indexing in MongoDB
+## Practical 17: Query Optimisation and Indexing in MongoDB
 
 Website page: https://way2puneet.github.io/advanced-web-development/practicals/mongodb-indexing.html
 
-### Figure PRC-18-001
+### Figure PRC-17-001
 
-**Laboratory Exercise:** Practical 18: Query Optimisation and Indexing in MongoDB
+**Laboratory Exercise:** Practical 17: Query Optimisation and Indexing in MongoDB
 
-**Website Page:** Practical 18: Query Optimisation and Indexing in MongoDB — https://way2puneet.github.io/advanced-web-development/practicals/mongodb-indexing.html#fig-prc-18-001
+**Website Page:** Practical 17: Query Optimisation and Indexing in MongoDB — https://way2puneet.github.io/advanced-web-development/practicals/mongodb-indexing.html#fig-prc-17-001
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-18-001.png`
+**Image Filename:** `prc-17-001.png`
 
 **Figure Caption:** explain.js Output in the VS Code Terminal
 
@@ -4669,15 +4669,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 ---
 
-### Figure PRC-18-002
+### Figure PRC-17-002
 
-**Laboratory Exercise:** Practical 18: Query Optimisation and Indexing in MongoDB
+**Laboratory Exercise:** Practical 17: Query Optimisation and Indexing in MongoDB
 
-**Website Page:** Practical 18: Query Optimisation and Indexing in MongoDB — https://way2puneet.github.io/advanced-web-development/practicals/mongodb-indexing.html#fig-prc-18-002
+**Website Page:** Practical 17: Query Optimisation and Indexing in MongoDB — https://way2puneet.github.io/advanced-web-development/practicals/mongodb-indexing.html#fig-prc-17-002
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-18-002.png`
+**Image Filename:** `prc-17-002.png`
 
 **Figure Caption:** Compass Explain Plan Without an Index (COLLSCAN)
 
@@ -4694,7 +4694,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 - COLLSCAN
 
-**Placement:** Output section, after Figure PRC-18-001.
+**Placement:** Output section, after Figure PRC-17-001.
 
 **Additional Instructions:** Run npm run indexes:drop before capturing.
 
@@ -4702,15 +4702,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 ---
 
-### Figure PRC-18-003
+### Figure PRC-17-003
 
-**Laboratory Exercise:** Practical 18: Query Optimisation and Indexing in MongoDB
+**Laboratory Exercise:** Practical 17: Query Optimisation and Indexing in MongoDB
 
-**Website Page:** Practical 18: Query Optimisation and Indexing in MongoDB — https://way2puneet.github.io/advanced-web-development/practicals/mongodb-indexing.html#fig-prc-18-003
+**Website Page:** Practical 17: Query Optimisation and Indexing in MongoDB — https://way2puneet.github.io/advanced-web-development/practicals/mongodb-indexing.html#fig-prc-17-003
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-18-003.png`
+**Image Filename:** `prc-17-003.png`
 
 **Figure Caption:** Compass Explain Plan with the Compound Index (IXSCAN)
 
@@ -4726,7 +4726,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 - IXSCAN and the index name
 
-**Placement:** Output section, after Figure PRC-18-002.
+**Placement:** Output section, after Figure PRC-17-002.
 
 **Additional Instructions:** Enter sort { marks: -1 } and limit 20 in the Compass query options.
 
@@ -4734,15 +4734,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 ---
 
-### Figure PRC-18-004
+### Figure PRC-17-004
 
-**Laboratory Exercise:** Practical 18: Query Optimisation and Indexing in MongoDB
+**Laboratory Exercise:** Practical 17: Query Optimisation and Indexing in MongoDB
 
-**Website Page:** Practical 18: Query Optimisation and Indexing in MongoDB — https://way2puneet.github.io/advanced-web-development/practicals/mongodb-indexing.html#fig-prc-18-004
+**Website Page:** Practical 17: Query Optimisation and Indexing in MongoDB — https://way2puneet.github.io/advanced-web-development/practicals/mongodb-indexing.html#fig-prc-17-004
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-18-004.png`
+**Image Filename:** `prc-17-004.png`
 
 **Figure Caption:** Indexes of the students Collection in Compass
 
@@ -4755,7 +4755,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 - Size
 - Usage count
 
-**Placement:** Output section, after Figure PRC-18-003.
+**Placement:** Output section, after Figure PRC-17-003.
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
@@ -4763,19 +4763,19 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 ---
 
-## Practical 19: File Upload with Front-End Validation and Server-Side Storage
+## Practical 18: File Upload with Front-End Validation and Server-Side Storage
 
 Website page: https://way2puneet.github.io/advanced-web-development/practicals/file-upload.html
 
-### Figure PRC-19-001
+### Figure PRC-18-001
 
-**Laboratory Exercise:** Practical 19: File Upload with Front-End Validation and Server-Side Storage
+**Laboratory Exercise:** Practical 18: File Upload with Front-End Validation and Server-Side Storage
 
-**Website Page:** Practical 19: File Upload with Front-End Validation and Server-Side Storage — https://way2puneet.github.io/advanced-web-development/practicals/file-upload.html#fig-prc-19-001
+**Website Page:** Practical 18: File Upload with Front-End Validation and Server-Side Storage — https://way2puneet.github.io/advanced-web-development/practicals/file-upload.html#fig-prc-18-001
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-19-001.png`
+**Image Filename:** `prc-18-001.png`
 
 **Figure Caption:** Front-End Validation of Wrong Files
 
@@ -4796,15 +4796,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/f
 
 ---
 
-### Figure PRC-19-002
+### Figure PRC-18-002
 
-**Laboratory Exercise:** Practical 19: File Upload with Front-End Validation and Server-Side Storage
+**Laboratory Exercise:** Practical 18: File Upload with Front-End Validation and Server-Side Storage
 
-**Website Page:** Practical 19: File Upload with Front-End Validation and Server-Side Storage — https://way2puneet.github.io/advanced-web-development/practicals/file-upload.html#fig-prc-19-002
+**Website Page:** Practical 18: File Upload with Front-End Validation and Server-Side Storage — https://way2puneet.github.io/advanced-web-development/practicals/file-upload.html#fig-prc-18-002
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-19-002.png`
+**Image Filename:** `prc-18-002.png`
 
 **Figure Caption:** Previews of Three Valid Files
 
@@ -4815,7 +4815,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/f
 - Three preview tiles (two images, one PDF)
 - enabled Upload button
 
-**Placement:** Output section, after Figure PRC-19-001.
+**Placement:** Output section, after Figure PRC-18-001.
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
@@ -4823,15 +4823,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/f
 
 ---
 
-### Figure PRC-19-003
+### Figure PRC-18-003
 
-**Laboratory Exercise:** Practical 19: File Upload with Front-End Validation and Server-Side Storage
+**Laboratory Exercise:** Practical 18: File Upload with Front-End Validation and Server-Side Storage
 
-**Website Page:** Practical 19: File Upload with Front-End Validation and Server-Side Storage — https://way2puneet.github.io/advanced-web-development/practicals/file-upload.html#fig-prc-19-003
+**Website Page:** Practical 18: File Upload with Front-End Validation and Server-Side Storage — https://way2puneet.github.io/advanced-web-development/practicals/file-upload.html#fig-prc-18-003
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-19-003.png`
+**Image Filename:** `prc-18-003.png`
 
 **Figure Caption:** Upload Completed and Files Listed from the Server
 
@@ -4842,7 +4842,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/f
 - Success message
 - Files on the Server list with generated names and sizes
 
-**Placement:** Output section, after Figure PRC-19-002.
+**Placement:** Output section, after Figure PRC-18-002.
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
@@ -4850,15 +4850,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/f
 
 ---
 
-### Figure PRC-19-004
+### Figure PRC-18-004
 
-**Laboratory Exercise:** Practical 19: File Upload with Front-End Validation and Server-Side Storage
+**Laboratory Exercise:** Practical 18: File Upload with Front-End Validation and Server-Side Storage
 
-**Website Page:** Practical 19: File Upload with Front-End Validation and Server-Side Storage — https://way2puneet.github.io/advanced-web-development/practicals/file-upload.html#fig-prc-19-004
+**Website Page:** Practical 18: File Upload with Front-End Validation and Server-Side Storage — https://way2puneet.github.io/advanced-web-development/practicals/file-upload.html#fig-prc-18-004
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-19-004.png`
+**Image Filename:** `prc-18-004.png`
 
 **Figure Caption:** Uploaded Files in the uploads Folder (VS Code Explorer)
 
@@ -4870,7 +4870,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/f
 - generated file names
 - terminal line Saved 3 file(s)
 
-**Placement:** Output section, after Figure PRC-19-003.
+**Placement:** Output section, after Figure PRC-18-003.
 
 **Additional Instructions:** Capture on Windows after uploading from the page.
 
@@ -4878,15 +4878,15 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/f
 
 ---
 
-### Figure PRC-19-005
+### Figure PRC-18-005
 
-**Laboratory Exercise:** Practical 19: File Upload with Front-End Validation and Server-Side Storage
+**Laboratory Exercise:** Practical 18: File Upload with Front-End Validation and Server-Side Storage
 
-**Website Page:** Practical 19: File Upload with Front-End Validation and Server-Side Storage — https://way2puneet.github.io/advanced-web-development/practicals/file-upload.html#fig-prc-19-005
+**Website Page:** Practical 18: File Upload with Front-End Validation and Server-Side Storage — https://way2puneet.github.io/advanced-web-development/practicals/file-upload.html#fig-prc-18-005
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-19-005.png`
+**Image Filename:** `prc-18-005.png`
 
 **Figure Caption:** Uploading with Postman form-data
 
@@ -4906,7 +4906,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/f
 - form-data
 - File type selector
 
-**Placement:** Output section, after Figure PRC-19-004.
+**Placement:** Output section, after Figure PRC-18-004.
 
 **Additional Instructions:** Capture on Windows.
 

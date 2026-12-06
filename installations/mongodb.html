@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MongoDB Community Server and mongosh Installation Guide – Advanced Web Development Companion</title>
-<meta name="description" content="The document database (with mongosh and MongoDB Compass) used in Chapter 6 and Practicals 13 and 18.">
+<meta name="description" content="The document database (with mongosh and MongoDB Compass) used in Chapter 6 and Practicals 12 and 17.">
 <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/site.css?v=3">
 
@@ -96,7 +96,7 @@
 <p>Keep all the default values and click <strong>Next</strong>.</p>
 <figure class="fig placeholder" id="fig-ins-mdb-005"><div class="ph" role="img" aria-label="Screenshot placeholder: Service Configuration Screen"><span class="ph-id">INS-MDB-005</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Service Configuration screen with Install MongoD as a Service selected, Run service as Network Service user selected, Service Name MongoDB, and the default Data Directory and Log Directory.</span></div><figcaption><strong>Figure INS-MDB-005:</strong> Service Configuration Screen</figcaption></figure>
 <h3 id="7-choose-whether-to-install-mongodb-compass">7. Choose Whether to Install MongoDB Compass</h3>
-<p>The next screen offers to install <strong>MongoDB Compass</strong>, the official graphical tool for viewing and managing MongoDB data. The checkbox <strong>Install MongoDB Compass</strong> is selected by default. Keep it selected – Compass is used in Practical 18 to see query plans – and click <strong>Next</strong>. (If the Compass installation fails or is skipped, download Compass from <a href="https://www.mongodb.com/try/download/compass">https://www.mongodb.com/try/download/compass</a> – Platform <em>Windows 64-bit (10+)</em>, Package <em>exe</em> – and double-click the file; it installs itself without questions.)</p>
+<p>The next screen offers to install <strong>MongoDB Compass</strong>, the official graphical tool for viewing and managing MongoDB data. The checkbox <strong>Install MongoDB Compass</strong> is selected by default. Keep it selected – Compass is used in Practical 17 to see query plans – and click <strong>Next</strong>. (If the Compass installation fails or is skipped, download Compass from <a href="https://www.mongodb.com/try/download/compass">https://www.mongodb.com/try/download/compass</a> – Platform <em>Windows 64-bit (10+)</em>, Package <em>exe</em> – and double-click the file; it installs itself without questions.)</p>
 <figure class="fig placeholder" id="fig-ins-mdb-006"><div class="ph" role="img" aria-label="Screenshot placeholder: Install MongoDB Compass Screen"><span class="ph-id">INS-MDB-006</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The setup screen with the Install MongoDB Compass checkbox selected.</span></div><figcaption><strong>Figure INS-MDB-006:</strong> Install MongoDB Compass Screen</figcaption></figure>
 <h3 id="8-install-mongodb">8. Install MongoDB</h3>
 <p>The <strong>Ready to install</strong> screen confirms that all choices have been made. Click <strong>Install</strong>. Windows displays a <strong>User Account Control</strong> prompt; click <strong>Yes</strong>. A progress bar shows the files being copied and the service being created. The installation usually takes a few minutes, and longer when Compass is also being installed.</p>
@@ -182,7 +182,7 @@ Client closed.
 <figure class="fig placeholder" id="fig-ins-mdb-014"><div class="ph" role="img" aria-label="Screenshot placeholder: Program 6.13 Connected to the Local MongoDB Server"><span class="ph-id">INS-MDB-014</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The VS Code terminal showing node --env-file=.env mongo-test.js with the output Connected to MongoDB. Ping reply ok = 1 and Client closed.</span></div><figcaption><strong>Figure INS-MDB-014:</strong> Program 6.13 Connected to the Local MongoDB Server</figcaption></figure>
 <aside class="callout tip"><p class="callout-title">localhost or 127.0.0.1?</p><p>The book's <code>.env</code> uses <code>mongodb://localhost:27017</code>. On some Windows computers <code>localhost</code> is resolved to the IPv6 address <code>::1</code>, while MongoDB listens only on the IPv4 address <code>127.0.0.1</code>, giving <em>ECONNREFUSED ::1:27017</em>. Writing <code>127.0.0.1</code> avoids this, which is why the practicals use it.</p></aside>
 <h2 id="using-mongodb-compass">Using MongoDB Compass</h2>
-<p><strong>MongoDB Compass</strong>, installed in Step 7, shows databases, collections and documents in a window, lets you filter documents, and displays the indexes and the query plan (<em>Explain Plan</em>) of a query. It is used in Practicals 13 and 18.</p>
+<p><strong>MongoDB Compass</strong>, installed in Step 7, shows databases, collections and documents in a window, lets you filter documents, and displays the indexes and the query plan (<em>Explain Plan</em>) of a query. It is used in Practicals 12 and 17.</p>
 <h3 id="17-connect-compass-to-the-local-server">17. Connect Compass to the Local Server</h3>
 <p>Start <strong>MongoDB Compass</strong> from the Start menu. On the first start it may ask about automatic updates and usage statistics; choose as you prefer and click <strong>Start</strong>. Click <strong>Add new connection</strong> (<strong>+</strong>), change the URI to <code>mongodb://127.0.0.1:27017</code>, type the name <code>Local MongoDB</code> and click <strong>Save &amp; Connect</strong>. The left panel lists the databases of the server.</p>
 <figure class="fig placeholder" id="fig-ins-mdb-015"><div class="ph" role="img" aria-label="Screenshot placeholder: New Connection Dialog of MongoDB Compass"><span class="ph-id">INS-MDB-015</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Compass New Connection dialog with the URI mongodb://127.0.0.1:27017, the Name box containing Local MongoDB, and the Save &amp; Connect button.</span></div><figcaption><strong>Figure INS-MDB-015:</strong> New Connection Dialog of MongoDB Compass</figcaption></figure>
@@ -230,7 +230,7 @@ Client closed.
 <td>Finish the server installation and install Compass separately from its download page (see Step 7).</td>
 </tr>
 <tr>
-<td><em>E11000 duplicate key error</em> when re-running Practical 13</td>
+<td><em>E11000 duplicate key error</em> when re-running Practical 12</td>
 <td>The documents were inserted earlier</td>
 <td>Run <code>npm run reset</code> in the practical folder, then insert again.</td>
 </tr>

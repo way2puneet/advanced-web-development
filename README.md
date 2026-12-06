@@ -7,7 +7,7 @@ Companion website for the textbook *Advanced Web Development* by Dr. Puneet Kuma
 The site contains:
 
 - `installations/` – 6 step-by-step software installation guides for Windows 11: Visual Studio Code (with the Live Server extension), XAMPP, Node.js with npm, Postman, MongoDB Community Server (with mongosh and Compass) and Redis Server.
-- `practicals/` – complete solutions to the 18 prescribed laboratory exercises (numbered 1–4 and 6–19 as in the syllabus).
+- `practicals/` – complete solutions to the 18 prescribed laboratory exercises (numbered 1–18).
 - `demos/` – live, runnable versions of the front-end practicals (1–4, 6–10).
 - `downloads/` – one ZIP per practical and `all-laboratory-exercises.zip`.
 - `code/` – every source file of every practical, for the per-file *Download* buttons.

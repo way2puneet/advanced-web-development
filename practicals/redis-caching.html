@@ -19,10 +19,10 @@
     <a href="../index.html#search" class="search-link">Search</a>
   </nav>
 </header>
-<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 17</span></nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 16</span></nav>
 <div class="layout">
   <main id="content" tabindex="-1">
-    <p class="kicker">Practical 17 · 16 of 18 prescribed exercises</p><h1>Caching with Redis in a Node.js Application</h1>
+    <p class="kicker">Practical 16 of 18</p><h1>Caching with Redis in a Node.js Application</h1>
     <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
     <div class="statement"><p class="label">Prescribed exercise</p><p>Use Redis for caching in a Node.js application to improve performance.</p><p class="book-ref"><strong>In the book:</strong> Based on Program 6.21 (Chapter 6) and Section 7.8</p><div class="actions"><a class="btn" href="../downloads/redis-caching.zip" download>Download source code (ZIP, 6 KB)</a><span class="chip">Runs on your computer (needs Node.js)</span></div></div><h2 id="aim">Aim</h2>
 <p>To use <strong>Redis</strong> as a cache in a Node.js/Express application so that repeated requests for the same student data are answered from memory instead of from a slow data source, applying the <strong>cache-aside</strong> pattern with a time-to-live (TTL), invalidating the cache when data changes, and measuring the improvement in response time.</p>
@@ -347,9 +347,9 @@ GET /api/v1/cache/stats  0.5 ms
 Server stopped and Redis connection closed.
 </code></pre></div></div>
 <p>The benchmark times (measured by the client) include the HTTP round trip; the times in the server log measure only the work inside the server, which is why a hit shows 0.4–0.7 ms there and about 2 ms in the benchmark.</p>
-<figure class="fig placeholder" id="fig-prc-17-001"><div class="ph" role="img" aria-label="Screenshot placeholder: Benchmark Output in the VS Code Terminal"><span class="ph-id">PRC-17-001</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">A second VS Code terminal showing npm run benchmark with Request 1 as MISS (about 800+ ms) and Requests 2–5 as HIT (a few ms), and the summary lines; the first terminal with the server log is visible in the terminal tabs.</span></div><figcaption><strong>Figure PRC-17-001:</strong> Benchmark Output in the VS Code Terminal</figcaption></figure>
-<figure class="fig placeholder" id="fig-prc-17-002"><div class="ph" role="img" aria-label="Screenshot placeholder: Cache Hit Headers in Postman"><span class="ph-id">PRC-17-002</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Postman with GET http://localhost:3000/api/v1/students/BCA2302 sent for the second time, the response Headers tab showing X-Cache: HIT and X-Response-Time below 1 ms, and the response time in the status bar.</span></div><figcaption><strong>Figure PRC-17-002:</strong> Cache Hit Headers in Postman</figcaption></figure>
-<figure class="fig placeholder" id="fig-prc-17-003"><div class="ph" role="img" aria-label="Screenshot placeholder: Cached Keys and TTL in redis-cli"><span class="ph-id">PRC-17-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Ubuntu (WSL) window showing redis-cli KEYS &quot;portal:*&quot; with the four keys, redis-cli TTL portal:students:BCA with a number below 60, and redis-cli GET portal:students:BCA with the cached JSON text.</span></div><figcaption><strong>Figure PRC-17-003:</strong> Cached Keys and TTL in redis-cli</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-16-001"><div class="ph" role="img" aria-label="Screenshot placeholder: Benchmark Output in the VS Code Terminal"><span class="ph-id">PRC-16-001</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">A second VS Code terminal showing npm run benchmark with Request 1 as MISS (about 800+ ms) and Requests 2–5 as HIT (a few ms), and the summary lines; the first terminal with the server log is visible in the terminal tabs.</span></div><figcaption><strong>Figure PRC-16-001:</strong> Benchmark Output in the VS Code Terminal</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-16-002"><div class="ph" role="img" aria-label="Screenshot placeholder: Cache Hit Headers in Postman"><span class="ph-id">PRC-16-002</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Postman with GET http://localhost:3000/api/v1/students/BCA2302 sent for the second time, the response Headers tab showing X-Cache: HIT and X-Response-Time below 1 ms, and the response time in the status bar.</span></div><figcaption><strong>Figure PRC-16-002:</strong> Cache Hit Headers in Postman</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-16-003"><div class="ph" role="img" aria-label="Screenshot placeholder: Cached Keys and TTL in redis-cli"><span class="ph-id">PRC-16-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Ubuntu (WSL) window showing redis-cli KEYS &quot;portal:*&quot; with the four keys, redis-cli TTL portal:students:BCA with a number below 60, and redis-cli GET portal:students:BCA with the cached JSON text.</span></div><figcaption><strong>Figure PRC-16-003:</strong> Cached Keys and TTL in redis-cli</figcaption></figure>
 <h2 id="testing-and-verification">Testing and Verification</h2>
 <table>
 <thead>
@@ -450,14 +450,14 @@ Server stopped and Redis connection closed.
 <details class="qa"><summary>10. What is negative caching?</summary><div class="qa-body"><p>Caching the fact that something does not exist (here <code>null</code> for an unknown roll number), so repeated requests for missing data do not reach the database.</p></div></details>
 <h2 id="additional-practice-tasks">Additional Practice Tasks</h2>
 <ol>
-<li>Replace the slow data source with the MongoDB collection of Practical 13 and measure the speed-up again.</li>
+<li>Replace the slow data source with the MongoDB collection of Practical 12 and measure the speed-up again.</li>
 <li>Add <code>PUT /api/v1/students/:rollNo</code> that updates a student and deletes both <code>student:&lt;rollNo&gt;</code> and the lists.</li>
 <li>Store each student in a Redis <strong>hash</strong> (<code>HSET portal:student:BCA2301 name … course …</code>) instead of a JSON string.</li>
 <li>Add a query parameter <code>?fresh=1</code> that bypasses the cache and refreshes it.</li>
 </ol>
 <h2 id="downloadable-source-code">Downloadable Source Code</h2>
 <p>Download <code>redis-caching.zip</code> with the button at the top of the page. Create <code>.env</code> from <code>.env.example</code>, start Redis, then run <code>npm install</code> and <code>npm start</code>.</p>
-    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="sse-notifications.html"><span>Previous</span>Practical 16</a><a class="next" href="mongodb-indexing.html"><span>Next</span>Practical 18</a></nav>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="sse-notifications.html"><span>Previous</span>Practical 15</a><a class="next" href="mongodb-indexing.html"><span>Next</span>Practical 17</a></nav>
   </main>
 </div>
 <footer class="foot">

@@ -19,10 +19,10 @@
     <a href="../index.html#search" class="search-link">Search</a>
   </nav>
 </header>
-<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 12</span></nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> <span aria-hidden="true">›</span> <a href="../practicals/index.html">Laboratory Exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Practical 11</span></nav>
 <div class="layout">
   <main id="content" tabindex="-1">
-    <p class="kicker">Practical 12 · 11 of 18 prescribed exercises</p><h1>RESTful API with CRUD Operations</h1>
+    <p class="kicker">Practical 11 of 18</p><h1>RESTful API with CRUD Operations</h1>
     <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
     <div class="statement"><p class="label">Prescribed exercise</p><p>Build a RESTful API with CRUD operations using Express.js.</p><p class="book-ref"><strong>In the book:</strong> Programs 5.12–5.18 (Chapter 5)</p><div class="actions"><a class="btn" href="../downloads/rest-api-crud.zip" download>Download source code (ZIP, 7 KB)</a><span class="chip">Runs on your computer (needs Node.js)</span></div></div><h2 id="aim">Aim</h2>
 <p>To build the <strong>Student API</strong> – a RESTful API with full <strong>CRUD operations</strong> (Create, Read, Update, Delete) using Express.js – with resource-based endpoints, validation of incoming data, meaningful HTTP status codes and a consistent error format, and to test every endpoint with Postman.</p>
@@ -255,7 +255,7 @@ code .
 <div class="code code"><div class="code-head"><span class="code-name">student-api.postman_collection.json (Postman collection)</span><span class="code-actions"><a class="btn-sm" href="../code/rest-api-crud/student-api.postman_collection.json" download>Download</a><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>{
   "info": {
     "name": "Student API",
-    "description": "Practical 12 \u2013 RESTful API with CRUD operations. Start the server (npm run dev) and run the requests in order, or use the Collection Runner.",
+    "description": "Practical 11 \u2013 RESTful API with CRUD operations. Start the server (npm run dev) and run the requests in order, or use the Collection Runner.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -691,7 +691,7 @@ code .
 <p><strong>PUT/PATCH.</strong> One function serves both, differing only in <code>partial</code>. A PATCH with an empty body is rejected with <em>at least one field must be supplied</em>. The duplicate check excludes the student being updated (<code>isRollNoTaken(rollNo, student.id)</code>), so a student can keep their own roll number.</p>
 <p><strong>DELETE</strong> answers <strong>204 No Content</strong> with <code>res.status(204).end()</code> – there is nothing to return.</p>
 <p><strong>Error handler.</strong> <code>express.json()</code> raises errors with <code>type</code> <code>'entity.parse.failed'</code> (invalid JSON) and <code>'entity.too.large'</code> (over 10 KB); they become 400 and 413 with clear messages. Anything else is logged and answered with a general 500, never with the internal error text.</p>
-<p><strong>In-memory store.</strong> Data lives in an array, so it returns to the four original students whenever the server restarts. Practical 13 and Chapter 6 replace this module with database versions without changing the router.</p>
+<p><strong>In-memory store.</strong> Data lives in an array, so it returns to the four original students whenever the server restarts. Practical 12 and Chapter 6 replace this module with database versions without changing the router.</p>
 <h2 id="steps-to-execute-the-program">Steps to Execute the Program</h2>
 <ol>
 <li>Start the API:</li>
@@ -786,10 +786,10 @@ HTTP/1.1 400 Bad Request
 
 requests: 12 executed, 0 failed     assertions: 18 executed, 0 failed
 </code></pre></div></div>
-<figure class="fig placeholder" id="fig-prc-12-001"><div class="ph" role="img" aria-label="Screenshot placeholder: Postman – Creating a Student with POST (201 Created)"><span class="ph-id">PRC-12-001</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Postman with the request 6. Create a student (201) open: method POST, URL {{baseUrl}}/students, Body raw JSON with the new student; the response pane shows 201 Created, the JSON of the student with id 5, and the Headers tab shows Location: /api/v1/students/5.</span></div><figcaption><strong>Figure PRC-12-001:</strong> Postman – Creating a Student with POST (201 Created)</figcaption></figure>
-<figure class="fig placeholder" id="fig-prc-12-002"><div class="ph" role="img" aria-label="Screenshot placeholder: Postman – Validation Errors (400 Bad Request)"><span class="ph-id">PRC-12-002</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The request 7. Create with invalid data (400) with the response 400 Bad Request and the JSON body containing error &quot;Validation failed&quot; and the details array of five messages.</span></div><figcaption><strong>Figure PRC-12-002:</strong> Postman – Validation Errors (400 Bad Request)</figcaption></figure>
-<figure class="fig placeholder" id="fig-prc-12-003"><div class="ph" role="img" aria-label="Screenshot placeholder: Postman Collection Runner – All Tests Passed"><span class="ph-id">PRC-12-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Postman Collection Runner results for the Student API collection: 12 requests, all tests passed (18 assertions), each request listed with its status code.</span></div><figcaption><strong>Figure PRC-12-003:</strong> Postman Collection Runner – All Tests Passed</figcaption></figure>
-<figure class="fig placeholder" id="fig-prc-12-004"><div class="ph" role="img" aria-label="Screenshot placeholder: Server Terminal of the Student API"><span class="ph-id">PRC-12-004</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The VS Code terminal showing npm run dev, the Node.js --watch command line, and Student API on port 3000.</span></div><figcaption><strong>Figure PRC-12-004:</strong> Server Terminal of the Student API</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-11-001"><div class="ph" role="img" aria-label="Screenshot placeholder: Postman – Creating a Student with POST (201 Created)"><span class="ph-id">PRC-11-001</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">Postman with the request 6. Create a student (201) open: method POST, URL {{baseUrl}}/students, Body raw JSON with the new student; the response pane shows 201 Created, the JSON of the student with id 5, and the Headers tab shows Location: /api/v1/students/5.</span></div><figcaption><strong>Figure PRC-11-001:</strong> Postman – Creating a Student with POST (201 Created)</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-11-002"><div class="ph" role="img" aria-label="Screenshot placeholder: Postman – Validation Errors (400 Bad Request)"><span class="ph-id">PRC-11-002</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The request 7. Create with invalid data (400) with the response 400 Bad Request and the JSON body containing error &quot;Validation failed&quot; and the details array of five messages.</span></div><figcaption><strong>Figure PRC-11-002:</strong> Postman – Validation Errors (400 Bad Request)</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-11-003"><div class="ph" role="img" aria-label="Screenshot placeholder: Postman Collection Runner – All Tests Passed"><span class="ph-id">PRC-11-003</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The Postman Collection Runner results for the Student API collection: 12 requests, all tests passed (18 assertions), each request listed with its status code.</span></div><figcaption><strong>Figure PRC-11-003:</strong> Postman Collection Runner – All Tests Passed</figcaption></figure>
+<figure class="fig placeholder" id="fig-prc-11-004"><div class="ph" role="img" aria-label="Screenshot placeholder: Server Terminal of the Student API"><span class="ph-id">PRC-11-004</span><span class="ph-title">Screenshot to be added</span><span class="ph-desc">The VS Code terminal showing npm run dev, the Node.js --watch command line, and Student API on port 3000.</span></div><figcaption><strong>Figure PRC-11-004:</strong> Server Terminal of the Student API</figcaption></figure>
 <h2 id="testing-and-verification">Testing and Verification</h2>
 <p>Testing covered the success case and the main failure cases of every endpoint – the approach of Section 5.9.7 – as shown in the two verified outputs and the Newman run: 12 requests, 18 assertions, 0 failures.</p>
 <h2 id="common-errors-and-troubleshooting">Common Errors and Troubleshooting</h2>
@@ -856,12 +856,12 @@ requests: 12 executed, 0 failed     assertions: 18 executed, 0 failed
 <ol>
 <li>Add pagination: <code>GET /api/v1/students?page=1&amp;limit=2</code> returning the page, the total count and the data.</li>
 <li>Add <code>GET /api/v1/students?search=kaur</code> that searches names case-insensitively.</li>
-<li>Replace the in-memory store with the MongoDB data module of Program 6.19 (see Practical 13).</li>
+<li>Replace the in-memory store with the MongoDB data module of Program 6.19 (see Practical 12).</li>
 <li>Add Postman tests that check the response time is below 200 ms and that every error response has an <code>error</code> property.</li>
 </ol>
 <h2 id="downloadable-source-code">Downloadable Source Code</h2>
 <p>Download <code>rest-api-crud.zip</code> (including the Postman collection) with the button at the top of the page.</p>
-    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="express-server.html"><span>Previous</span>Practical 11</a><a class="next" href="mongodb-queries.html"><span>Next</span>Practical 13</a></nav>
+    <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="express-server.html"><span>Previous</span>Practical 10</a><a class="next" href="mongodb-queries.html"><span>Next</span>Practical 12</a></nav>
   </main>
 </div>
 <footer class="foot">

@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Student API",
-    "description": "Practical 12 \u2013 RESTful API with CRUD operations. Start the server (npm run dev) and run the requests in order, or use the Collection Runner.",
+    "description": "Practical 11 \u2013 RESTful API with CRUD operations. Start the server (npm run dev) and run the requests in order, or use the Collection Runner.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
