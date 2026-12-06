@@ -23,48 +23,10 @@
 <div class="layout">
   <main id="content" tabindex="-1">
     <p class="kicker">Installation Guide 5 of 6 · Windows 11 · QR code in Chapter 6</p><h1>MongoDB Community Server and mongosh Installation Guide</h1>
-    <details class="toc" open><summary>On this page</summary><ol><li><a href="#introduction-to-mongodb-community-server">Introduction to MongoDB Community Server</a></li><li><a href="#purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</a></li><li><a href="#hardware-and-software-requirements">Hardware and Software Requirements</a></li><li><a href="#prerequisites-and-dependencies">Prerequisites and Dependencies</a></li><li><a href="#official-website-and-download-link">Official Website and Download Link</a></li><li><a href="#selecting-the-appropriate-version">Selecting the Appropriate Version</a></li><li><a href="#downloading-mongodb-community-server">Downloading MongoDB Community Server</a></li><li><a href="#installing-mongodb-community-server">Installing MongoDB Community Server</a></li><li><a href="#initial-configuration-and-setup">Initial Configuration and Setup</a></li><li><a href="#configuration-of-environment-variables">Configuration of Environment Variables</a></li><li><a href="#installation-of-the-mongodb-shell-mongosh">Installation of the MongoDB Shell (mongosh)</a></li><li><a href="#launching-mongosh-and-understanding-the-basic-interface">Launching mongosh and Understanding the Basic Interface</a></li><li><a href="#verification-of-successful-installation">Verification of Successful Installation</a></li><li><a href="#creating-and-running-a-simple-test-program">Creating and Running a Simple Test Program</a></li><li><a href="#using-mongodb-compass">Using MongoDB Compass</a></li><li><a href="#common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</a></li><li><a href="#important-precautions-and-useful-tips">Important Precautions and Useful Tips</a></li><li><a href="#final-installation-verification-checklist">Final Installation Verification Checklist</a></li></ol></details>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#introduction-to-mongodb-community-server">Introduction to MongoDB Community Server</a></li><li><a href="#official-website-and-download-link">Official Website and Download Link</a></li><li><a href="#selecting-the-appropriate-version">Selecting the Appropriate Version</a></li><li><a href="#downloading-mongodb-community-server">Downloading MongoDB Community Server</a></li><li><a href="#installing-mongodb-community-server">Installing MongoDB Community Server</a></li><li><a href="#initial-configuration-and-setup">Initial Configuration and Setup</a></li><li><a href="#configuration-of-environment-variables">Configuration of Environment Variables</a></li><li><a href="#installation-of-the-mongodb-shell-mongosh">Installation of the MongoDB Shell (mongosh)</a></li><li><a href="#launching-mongosh-and-understanding-the-basic-interface">Launching mongosh and Understanding the Basic Interface</a></li><li><a href="#verification-of-successful-installation">Verification of Successful Installation</a></li><li><a href="#creating-and-running-a-simple-test-program">Creating and Running a Simple Test Program</a></li><li><a href="#using-mongodb-compass">Using MongoDB Compass</a></li><li><a href="#common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</a></li></ol></details>
     <h2 id="introduction-to-mongodb-community-server">Introduction to MongoDB Community Server</h2>
 <p><strong>MongoDB</strong> is a NoSQL <em>document database</em>. Instead of tables with fixed columns, it stores <strong>documents</strong> – records written in a JSON-like form, such as <code>{ "rollNo": "BCA2301", "name": "Aman Sharma", "course": "BCA" }</code> – inside <strong>collections</strong>. Documents in the same collection may have different fields, and a field may itself hold an object or an array. Inside the database, documents are stored in a binary form called <strong>BSON</strong>.</p>
 <p>The free edition of the database server is called <strong>MongoDB Community Server</strong>. On Windows it is distributed as an <strong>MSI</strong> (Microsoft Installer) package, which installs the server through a series of setup screens and can set it up as a <strong>Windows service</strong> – a program that Windows runs in the background and starts automatically whenever the computer is switched on. The command-line client, the <strong>MongoDB Shell (mongosh)</strong>, is installed separately at the end of this guide.</p>
-<h2 id="purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</h2>
-<table>
-<thead>
-<tr>
-<th>Where</th>
-<th>Use</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Chapter 6, Section 6.6 (QR code)</td>
-<td>Programs 6.13–6.19: connecting with the official <code>mongodb</code> driver, inserting, finding, updating and deleting documents, the MongoDB data module for the Student API</td>
-</tr>
-<tr>
-<td>Practical 13</td>
-<td>Connecting a Node.js application to MongoDB and performing basic queries</td>
-</tr>
-<tr>
-<td>Practical 18</td>
-<td>Query optimisation and indexing, measured with <code>explain()</code></td>
-</tr>
-</tbody>
-</table>
-<h2 id="hardware-and-software-requirements">Hardware and Software Requirements</h2>
-<p>Before downloading MongoDB, confirm that the computer meets the following requirements:</p>
-<ul>
-<li><strong>Operating system:</strong> 64-bit Windows 11 (or Windows 10) on an x86_64 (Intel or AMD) processor.</li>
-<li><strong>User rights:</strong> An account with administrator rights, because the installer creates a Windows service and writes to the Program Files folder.</li>
-<li><strong>Internet connection:</strong> A working internet connection and a web browser to download the installer files.</li>
-<li><strong>Disk space:</strong> About 1 GB free on drive C: for the program files, and more for the databases created later (Practical 18 creates about 60 MB of data).</li>
-<li><strong>Memory:</strong> 4 GB minimum; 8 GB recommended.</li>
-</ul>
-<h2 id="prerequisites-and-dependencies">Prerequisites and Dependencies</h2>
-<ul>
-<li>No other software is required by the server itself.</li>
-<li><strong>Node.js</strong> (<a href="nodejs.html">guide</a>) is needed to run the programs of Chapter 6 and the practicals.</li>
-<li><strong>MongoDB Compass</strong>, the graphical tool, is offered by the server installer (Step 7); its use is explained in <em>Using MongoDB Compass</em> below.</li>
-</ul>
 <h2 id="official-website-and-download-link">Official Website and Download Link</h2>
 <ul>
 <li><strong>MongoDB Download Center (Community Server):</strong> <a href="https://www.mongodb.com/try/download/community">https://www.mongodb.com/try/download/community</a></li>
@@ -274,16 +236,6 @@ Client closed.
 </tr>
 </tbody>
 </table>
-<h2 id="important-precautions-and-useful-tips">Important Precautions and Useful Tips</h2>
-<ul>
-<li>Keep connection strings in <code>.env</code> (variable <code>MONGODB_URI</code>) and never commit <code>.env</code>; for MongoDB Atlas the string contains a password.</li>
-<li>A locally installed server accepts connections only from the same computer (<code>bindIp 127.0.0.1</code>). Do not change this in a laboratory or on public Wi-Fi.</li>
-<li>MongoDB creates a database and a collection the first time a document is inserted, so a misspelt name silently creates a new, empty database. Check with <code>show dbs</code>.</li>
-<li>For a cloud database instead of a local one, MongoDB Atlas offers a free cluster; only the connection string in <code>.env</code> changes.</li>
-</ul>
-<h2 id="final-installation-verification-checklist">Final Installation Verification Checklist</h2>
-<ul class="checklist" data-key="mongodb"><li><label><input type="checkbox"> The <strong>MongoDB Server (MongoDB)</strong> service is <em>Running</em> with startup type <em>Automatic</em>.</label></li><li><label><input type="checkbox"> <code>mongosh</code> connects and shows the <code>test&gt;</code> prompt.</label></li><li><label><input type="checkbox"> <code>mongosh --version</code> prints a version number (and <code>mongod --version</code> if the Path was set).</label></li><li><label><input type="checkbox"> A document can be inserted and found in the <code>student_portal</code> database with mongosh.</label></li><li><label><input type="checkbox"> MongoDB Compass connects to <code>mongodb://127.0.0.1:27017</code> and shows the documents.</label></li><li><label><input type="checkbox"> Program 6.13 prints <em>Connected to MongoDB. Ping reply ok = 1</em>.</label></li></ul>
-<p><strong>Next:</strong> <a href="redis.html">Redis Server</a>.</p>
     <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="postman.html"><span>Previous</span>Postman</a><a class="next" href="redis.html"><span>Next</span>Redis Server</a></nav>
   </main>
 </div>

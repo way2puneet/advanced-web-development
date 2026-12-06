@@ -23,132 +23,9 @@
 <div class="layout">
   <main id="content" tabindex="-1">
     <p class="kicker">Practical 9 · 8 of 18 prescribed exercises</p><h1>Single-Page Application with React Router</h1>
-    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
     <div class="statement"><p class="label">Prescribed exercise</p><p>Create a single-page application with routing using React Router</p><p class="book-ref"><strong>In the book:</strong> Programs 4.1–4.6 (Chapter 4)</p><div class="actions"><a class="btn" href="../downloads/react-router.zip" download>Download source code (ZIP, 8 KB)</a><a class="btn ghost" href="../demos/react-router/" target="_blank" rel="noopener">Open live demo</a></div></div><h2 id="aim">Aim</h2>
 <p>To create a <strong>single-page application (SPA)</strong> for the Student Portal with <strong>React Router</strong>, having several views – Home, Students, Student Profile, Find Student, About and Page Not Found – each with its own address, a shared layout with an active navigation bar, a route parameter, a query-string filter and navigation after a form is submitted.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<ol>
-<li>Explain how an SPA differs from a multi-page website.</li>
-<li>Enable routing with <code>BrowserRouter</code> and define routes with <code>Routes</code> and <code>Route</code>.</li>
-<li>Build a shared layout with nested routes and <code>&lt;Outlet /&gt;</code>, and links with <code>Link</code> and <code>NavLink</code>.</li>
-<li>Read route parameters with <code>useParams</code> and query parameters with <code>useSearchParams</code>.</li>
-<li>Navigate from code with <code>useNavigate</code>, and handle unknown addresses with a catch-all route.</li>
-<li>Build and publish an SPA in a sub-folder with Vite's <code>base</code> option.</li>
-</ol>
-<h2 id="software-and-tools-required">Software and Tools Required</h2>
-<table>
-<thead>
-<tr>
-<th>Tool</th>
-<th>Purpose</th>
-<th>Guide</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Node.js 26 LTS with npm</td>
-<td>Packages and the Vite dev server</td>
-<td><a href="../installations/nodejs.html">Install</a></td>
-</tr>
-<tr>
-<td>VS Code</td>
-<td>Editing</td>
-<td><a href="../installations/vscode.html">Install</a></td>
-</tr>
-<tr>
-<td>Chrome DevTools</td>
-<td>Network panel – confirming that no page is reloaded</td>
-<td>Built into the browser</td>
-</tr>
-</tbody>
-</table>
-<h2 id="prerequisites">Prerequisites</h2>
-<ul>
-<li>Practical 7.</li>
-<li>Sections 4.1 and 4.2 of the book (SPAs and routing), Programs 4.1–4.6.</li>
-</ul>
-<h2 id="conceptual-background">Conceptual Background</h2>
-<p>In a <strong>multi-page application</strong>, every click on a link asks the server for a new HTML page, and the browser discards and redraws the whole screen. A <strong>single-page application</strong> loads one HTML page once; afterwards JavaScript changes the content when the user moves between views. The address bar still changes – through the browser's <strong>History API</strong> (<code>history.pushState</code>) – so that each view can be bookmarked, shared and reached with the Back button.</p>
-<p><strong>React Router</strong> connects addresses to components:</p>
-<table>
-<thead>
-<tr>
-<th>Element / hook</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>&lt;BrowserRouter&gt;</code></td>
-<td>Enables routing using normal-looking addresses (<code>/students/2</code>)</td>
-</tr>
-<tr>
-<td><code>&lt;Routes&gt;</code>, <code>&lt;Route path element&gt;</code></td>
-<td>Lists the routes; the best match is rendered</td>
-</tr>
-<tr>
-<td>Nested <code>&lt;Route&gt;</code> + <code>&lt;Outlet /&gt;</code></td>
-<td>A parent route (layout) renders its matching child where <code>&lt;Outlet /&gt;</code> is placed</td>
-</tr>
-<tr>
-<td><code>index</code> route</td>
-<td>The child shown at the parent's own address (<code>/</code>)</td>
-</tr>
-<tr>
-<td><code>path="*"</code></td>
-<td>Catch-all for addresses that match nothing (404 page)</td>
-</tr>
-<tr>
-<td><code>&lt;Link to&gt;</code></td>
-<td>A link that changes the view without reloading the page</td>
-</tr>
-<tr>
-<td><code>&lt;NavLink&gt;</code></td>
-<td>A <code>Link</code> that knows whether it is active, for highlighting the current menu item</td>
-</tr>
-<tr>
-<td><code>useParams()</code></td>
-<td>Reads dynamic segments such as <code>:id</code> in <code>students/:id</code></td>
-</tr>
-<tr>
-<td><code>useSearchParams()</code></td>
-<td>Reads and writes the query string, such as <code>?course=BCA</code></td>
-</tr>
-<tr>
-<td><code>useNavigate()</code></td>
-<td>Changes the address from code, e.g. after a form is submitted, or <code>navigate(-1)</code> to go back</td>
-</tr>
-<tr>
-<td><code>useLocation()</code></td>
-<td>Information about the current address</td>
-</tr>
-</tbody>
-</table>
-<p>In version 7 and later, everything is imported from the single package <strong><code>react-router</code></strong> (earlier versions used <code>react-router-dom</code>).</p>
-<p><strong>Server configuration.</strong> With <code>BrowserRouter</code>, the address <code>/students/2</code> exists only inside the app. If the user reloads that address, the <em>server</em> is asked for <code>/students/2</code>, and must answer with <code>index.html</code> so that the app can start and show the right view. Vite's development and preview servers do this automatically; static hosts such as GitHub Pages need a work-around (a <code>404.html</code> that redirects to the app, as used for the live demo of this practical).</p>
-<h2 id="problem-statement">Problem Statement</h2>
-<p>Build a Student Portal SPA with the routes <code>/</code> (Home), <code>/students</code> (list with a course filter kept in the query string), <code>/students/:id</code> (profile with a <strong>Go back</strong> button and a "not found" message for unknown IDs), <code>/find</code> (a roll-number form that navigates to the matching profile or shows an error), <code>/about</code>, and a catch-all <strong>Page Not Found</strong> that shows the requested address. A header with active-link highlighting and a footer must appear on every view.</p>
-<h2 id="project-folder-structure">Project Folder Structure</h2>
-<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-09-react-router/
-├── index.html
-├── package.json
-├── vite.config.js              base path for publishing in a sub-folder
-└── src/
-    ├── main.jsx                &lt;BrowserRouter&gt; around &lt;App&gt;
-    ├── App.jsx                 all route definitions
-    ├── App.css
-    ├── data/
-    │   └── students.js
-    ├── components/
-    │   └── Layout.jsx          header with NavLinks, &lt;Outlet /&gt;, footer
-    └── pages/
-        ├── Home.jsx
-        ├── Students.jsx        useSearchParams
-        ├── StudentProfile.jsx  useParams, useNavigate(-1)
-        ├── FindStudent.jsx     useNavigate after submit
-        ├── About.jsx
-        └── NotFound.jsx        useLocation
-</code></pre></div>
 <h2 id="project-setup">Project Setup</h2>
 <div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">cd</span> C:\awd
 npm create vite@latest practical-09-react-router -- --template react
@@ -158,33 +35,6 @@ npm install react-router
 code .
 </code></pre></div>
 <p>Or extract <code>react-router.zip</code> and run <code>npm install</code>.</p>
-<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
-<table>
-<thead>
-<tr>
-<th>Package</th>
-<th>Version range</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>react</code>, <code>react-dom</code></td>
-<td>^19.3</td>
-<td>React</td>
-</tr>
-<tr>
-<td><code>react-router</code></td>
-<td>^8.5</td>
-<td>Routing components and hooks</td>
-</tr>
-<tr>
-<td><code>vite</code>, <code>@vitejs/plugin-react</code> (dev)</td>
-<td>^8.4, ^6.3</td>
-<td>Build tool</td>
-</tr>
-</tbody>
-</table>
 <h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
 <ol>
 <li><strong>Enable routing.</strong> In <code>main.jsx</code>, wrap <code>&lt;App /&gt;</code> in <code>&lt;BrowserRouter basename={import.meta.env.BASE_URL}&gt;</code>. <code>BASE_URL</code> is <code>/</code> during development.</li>

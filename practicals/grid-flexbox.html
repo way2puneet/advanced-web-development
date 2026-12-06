@@ -23,106 +23,15 @@
 <div class="layout">
   <main id="content" tabindex="-1">
     <p class="kicker">Practical 1 · 1 of 18 prescribed exercises</p><h1>Responsive Webpage Using CSS Grid and Flexbox</h1>
-    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
     <div class="statement"><p class="label">Prescribed exercise</p><p>Create a responsive webpage using CSS Grid and Flexbox.</p><p class="book-ref"><strong>In the book:</strong> Programs 2.4 and 2.7 (Chapter 2)</p><div class="actions"><a class="btn" href="../downloads/grid-flexbox.zip" download>Download source code (ZIP, 4 KB)</a><a class="btn ghost" href="../demos/grid-flexbox/" target="_blank" rel="noopener">Open live demo</a></div></div><h2 id="aim">Aim</h2>
 <p>To create a responsive dashboard page for the Student Portal in which <strong>CSS Grid</strong> arranges the main areas of the page and <strong>Flexbox</strong> arranges the items inside those areas, so that the same HTML displays as a single column on a phone and as three columns on a desktop.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<p>After completing this practical, you will be able to:</p>
-<ol>
-<li>Define a page layout with <code>display: grid</code>, <code>grid-template-columns</code> and named <code>grid-template-areas</code>.</li>
-<li>Change the layout at a breakpoint with a media query, without changing the HTML.</li>
-<li>Build a self-adjusting card grid with <code>repeat(auto-fit, minmax(200px, 1fr))</code>.</li>
-<li>Use Flexbox (<code>justify-content</code>, <code>align-items</code>, <code>flex-direction</code>, <code>flex-wrap</code>, <code>gap</code>) for one-dimensional arrangements.</li>
-<li>Decide when to use Grid and when to use Flexbox.</li>
-</ol>
-<h2 id="software-and-tools-required">Software and Tools Required</h2>
-<table>
-<thead>
-<tr>
-<th>Tool</th>
-<th>Purpose</th>
-<th>Guide</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Visual Studio Code</td>
-<td>Writing the HTML and CSS files</td>
-<td><a href="../installations/vscode.html">Install</a></td>
-</tr>
-<tr>
-<td>Live Server extension</td>
-<td>Opening the page at <code>http://127.0.0.1:5500</code> with auto-reload</td>
-<td><a href="../installations/vscode.html#installation-of-extensions">Install</a></td>
-</tr>
-<tr>
-<td>Google Chrome (or Edge) with DevTools</td>
-<td>Viewing the page at different widths; Grid overlay</td>
-<td>Built into Chrome and Edge</td>
-</tr>
-</tbody>
-</table>
-<h2 id="prerequisites">Prerequisites</h2>
-<ul>
-<li>Basic HTML elements and CSS selectors.</li>
-<li>Sections 2.1–2.3 of the book (responsive design, Flexbox, Grid); Programs 2.4 and 2.7.</li>
-</ul>
-<h2 id="conceptual-background">Conceptual Background</h2>
-<p><strong>Responsive web design</strong> means that one page adapts its layout to the width of the screen. It rests on three things: the viewport <code>&lt;meta&gt;</code> tag, flexible units such as <code>fr</code> and <code>%</code>, and <strong>media queries</strong> that apply extra CSS above a chosen width (a <em>breakpoint</em>). This practical is written <em>mobile first</em>: the base CSS is for phones, and a media query adds the desktop layout.</p>
-<p><strong>CSS Grid</strong> is a two-dimensional layout system: it places items in rows <em>and</em> columns at the same time. The container gets <code>display: grid</code>; <code>grid-template-columns</code> defines the columns, and <code>grid-template-areas</code> lets you draw the layout with names:</p>
-<div class="code code"><div class="code-head"><span class="code-name">css</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="nt">grid-template-areas</span><span class="o">:</span>
-<span class="w">  </span><span class="s2">"header  header  header"</span>
-<span class="w">  </span><span class="s2">"nav     main    notices"</span>
-<span class="w">  </span><span class="s2">"footer  footer  footer"</span><span class="o">;</span>
-</code></pre></div>
-<p>Each child then takes a named area with <code>grid-area: header;</code> and so on. The unit <code>fr</code> (fraction) shares the remaining free space; <code>minmax(200px, 1fr)</code> means "at least 200 px, at most one share".</p>
-<p><strong>Flexbox</strong> is a one-dimensional system: it arranges items in a single row or a single column. <code>justify-content</code> distributes items along the main axis (for example <code>space-between</code> pushes the logo to the left and the links to the right), <code>align-items</code> aligns them on the cross axis, and <code>flex-wrap: wrap</code> lets them move to a new line when space runs out.</p>
-<table>
-<thead>
-<tr>
-<th>Basis</th>
-<th>CSS Grid</th>
-<th>Flexbox</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Dimensions</td>
-<td>Rows and columns together</td>
-<td>One row or one column</td>
-</tr>
-<tr>
-<td>Best for</td>
-<td>The overall page layout; card grids</td>
-<td>Items inside a header, toolbar, menu or card</td>
-</tr>
-<tr>
-<td>Sizing</td>
-<td>The container defines the tracks</td>
-<td>The items' content and <code>flex</code> values decide the sizes</td>
-</tr>
-<tr>
-<td>In this practical</td>
-<td><code>.page</code> and <code>.cards</code></td>
-<td><code>.site-header</code>, <code>.top-links</code>, <code>.side-nav</code>, <code>.card</code>, timetable rows</td>
-</tr>
-</tbody>
-</table>
-<h2 id="problem-statement">Problem Statement</h2>
-<p>Create the dashboard page of the Student Portal for the student <em>Simran Kaur</em> with five areas – header, side navigation, main content, notices sidebar and footer. On screens narrower than 900 px the areas must be stacked in one column; from 900 px they must form the layout <em>header across the top, navigation | main | notices in the middle, footer across the bottom</em>. The main content must show summary cards that arrange themselves in as many columns as fit, and a timetable card spanning the full width. Use Grid for the page and the card grid, and Flexbox inside the header, navigation and cards. No JavaScript is to be used.</p>
-<h2 id="project-folder-structure">Project Folder Structure</h2>
-<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-01-grid-flexbox/
-├── index.html     the page structure (five areas and the cards)
-└── style.css      all layout rules: Grid for the page, Flexbox inside the areas
-</code></pre></div>
 <h2 id="project-setup">Project Setup</h2>
 <ol>
 <li>Create the folder <code>C:\awd\practical-01-grid-flexbox</code>.</li>
 <li>Open it in VS Code (<strong>File &gt; Open Folder</strong>), and trust it when asked.</li>
 <li>Create the two files <code>index.html</code> and <code>style.css</code> with the <strong>New File</strong> icon in the Explorer.</li>
 </ol>
-<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
-<p>None. The practical uses only HTML and CSS, which every browser understands.</p>
 <h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
 <ol>
 <li><strong>Write the page skeleton.</strong> In <code>index.html</code>, add the viewport meta tag (without it, phones pretend to be 980 px wide and the media query never takes effect) and link <code>style.css</code>.</li>

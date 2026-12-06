@@ -23,102 +23,9 @@
 <div class="layout">
   <main id="content" tabindex="-1">
     <p class="kicker">Practical 17 · 16 of 18 prescribed exercises</p><h1>Caching with Redis in a Node.js Application</h1>
-    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
     <div class="statement"><p class="label">Prescribed exercise</p><p>Use Redis for caching in a Node.js application to improve performance.</p><p class="book-ref"><strong>In the book:</strong> Based on Program 6.21 (Chapter 6) and Section 7.8</p><div class="actions"><a class="btn" href="../downloads/redis-caching.zip" download>Download source code (ZIP, 6 KB)</a><span class="chip">Runs on your computer (needs Node.js)</span></div></div><h2 id="aim">Aim</h2>
 <p>To use <strong>Redis</strong> as a cache in a Node.js/Express application so that repeated requests for the same student data are answered from memory instead of from a slow data source, applying the <strong>cache-aside</strong> pattern with a time-to-live (TTL), invalidating the cache when data changes, and measuring the improvement in response time.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<ol>
-<li>Explain caching, cache hits and misses, TTL and cache invalidation.</li>
-<li>Connect to Redis from Node.js with the official <code>redis</code> client.</li>
-<li>Implement the cache-aside pattern with <code>GET</code> and <code>SET … EX</code>.</li>
-<li>Design cache keys and remove related keys after a change with <code>SCAN</code> and <code>DEL</code>.</li>
-<li>Add <code>X-Cache</code> and <code>X-Response-Time</code> headers and measure response times.</li>
-<li>Close the Redis connection cleanly when the server stops.</li>
-</ol>
-<h2 id="software-and-tools-required">Software and Tools Required</h2>
-<table>
-<thead>
-<tr>
-<th>Tool</th>
-<th>Purpose</th>
-<th>Guide</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Node.js 26 LTS with npm</td>
-<td>Running the API and the benchmark</td>
-<td><a href="../installations/nodejs.html">Install</a></td>
-</tr>
-<tr>
-<td>Redis Server (WSL) or Memurai, on port 6379</td>
-<td>The cache</td>
-<td><a href="../installations/redis.html">Install</a></td>
-</tr>
-<tr>
-<td>VS Code, Postman or <code>curl</code></td>
-<td>Editing and testing</td>
-<td><a href="../installations/vscode.html">VS Code</a>, <a href="../installations/postman.html">Postman</a></td>
-</tr>
-</tbody>
-</table>
-<h2 id="prerequisites">Prerequisites</h2>
-<ul>
-<li>Practicals 11 and 12.</li>
-<li>Section 6.8 of the book (sessions with a Redis store, Program 6.21 – the same <code>redis</code> client is used here) and Section 7.8 (caching concepts).</li>
-</ul>
-<h2 id="conceptual-background">Conceptual Background</h2>
-<p>A <strong>cache</strong> is a fast storage layer that keeps copies of data that are expensive to produce, so that later requests can be answered quickly. In a web application, the expensive step is often a database query that searches or joins large tables, or a call to another service. If many students open the same list of BCA students, the server need not run the same query hundreds of times.</p>
-<p><strong>Redis</strong> is well suited for caching: it keeps data in RAM (answers in well under a millisecond), is shared by all instances of the application, and can expire keys automatically.</p>
-<p><strong>Cache-aside (lazy loading).</strong> The application, not the database, manages the cache:</p>
-<ol>
-<li>Look for the key in Redis (<code>GET portal:students:BCA</code>).</li>
-<li><strong>Cache hit</strong> – the key exists: return the cached value.</li>
-<li><strong>Cache miss</strong> – the key does not exist: read from the data source, store the result in Redis with a TTL (<code>SET … EX 60</code>), and return it.</li>
-</ol>
-<table>
-<thead>
-<tr>
-<th>Term</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>TTL (time to live)</strong></td>
-<td>Seconds after which Redis deletes the key; the next request becomes a miss and fetches fresh data</td>
-</tr>
-<tr>
-<td><strong>Hit ratio</strong></td>
-<td>hits ÷ (hits + misses); higher is better</td>
-</tr>
-<tr>
-<td><strong>Cache invalidation</strong></td>
-<td>Removing cached copies when the underlying data changes, so users do not see stale data</td>
-</tr>
-<tr>
-<td><strong>Stale data</strong></td>
-<td>A cached copy that no longer matches the database</td>
-</tr>
-</tbody>
-</table>
-<p>Choosing the TTL is a trade-off: longer TTLs give more hits but data may be out of date for longer. Invalidation on writes reduces this problem.</p>
-<p><strong>Keys.</strong> A clear naming scheme such as <code>portal:students:BCA</code>, <code>portal:students:all</code> and <code>portal:student:BCA2301</code> (application prefix, type, identifier) makes keys readable and lets related keys be found with a pattern (<code>portal:students:*</code>). <code>SCAN</code> walks through the keys in small batches without blocking Redis; the command <code>KEYS</code> is convenient in <code>redis-cli</code> but should not be used in application code on large databases.</p>
-<p><strong>The slow data source.</strong> To make the effect easy to see, this practical uses a small module that imitates a slow database: every function waits <strong>800 ms</strong> before answering. In a real application this would be a MongoDB, MySQL or PostgreSQL query (Practical 13 and Chapter 6); the caching code would not change.</p>
-<h2 id="problem-statement">Problem Statement</h2>
-<p>Build a cached Student API: <code>GET /api/v1/students?course=…</code> and <code>GET /api/v1/students/:rollNo</code> must use cache-aside with a TTL from <code>.env</code> (60 s by default) and report <code>X-Cache: HIT</code> or <code>MISS</code>; <code>POST /api/v1/students</code> must add a student and remove all cached student lists; <code>GET /api/v1/cache/stats</code> must report hits, misses and the TTL. Every response must carry <code>X-Response-Time</code>. Write a benchmark that sends the same request five times and compares the first (uncached) and the cached response times.</p>
-<h2 id="project-folder-structure">Project Folder Structure</h2>
-<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-17-redis-caching/
-├── package.json
-├── .env.example          PORT, REDIS_URL, CACHE_TTL_SECONDS (copy to .env)
-├── .gitignore
-├── server.js             routes, timing middleware, graceful shutdown
-├── cache.js              getOrSetCache(), clearStudentCache(), getStats()
-├── redisClient.js        one shared Redis connection
-├── benchmark.js          measures five consecutive requests
-└── data/
-    └── studentData.js    stand-in for a slow database (800 ms per call)
-</code></pre></div>
 <h2 id="project-setup">Project Setup</h2>
 <ol>
 <li>Start Redis and check it: in the Ubuntu (WSL) window, <code>redis-cli ping</code> must answer <code>PONG</code> (with Memurai: <code>memurai-cli ping</code>).</li>
@@ -132,28 +39,6 @@ npm install express redis
 code .
 <span class="k">copy</span> .env.example .env
 </code></pre></div>
-<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
-<table>
-<thead>
-<tr>
-<th>Package</th>
-<th>Version range</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>express</code></td>
-<td>^5.3</td>
-<td>Web framework</td>
-</tr>
-<tr>
-<td><code>redis</code></td>
-<td>^6.4</td>
-<td>Official Redis client for Node.js (promise-based)</td>
-</tr>
-</tbody>
-</table>
 <h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
 <ol>
 <li><strong>Slow data source</strong> (<code>data/studentData.js</code>): an array of students and three async functions that wait 800 ms.</li>

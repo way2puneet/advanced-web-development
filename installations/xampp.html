@@ -23,70 +23,10 @@
 <div class="layout">
   <main id="content" tabindex="-1">
     <p class="kicker">Installation Guide 2 of 6 · Windows 11 · QR code in Chapter 6</p><h1>XAMPP (MySQL/MariaDB Server) Installation Guide</h1>
-    <details class="toc" open><summary>On this page</summary><ol><li><a href="#introduction-to-xampp">Introduction to XAMPP</a></li><li><a href="#purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</a></li><li><a href="#hardware-and-software-requirements">Hardware and Software Requirements</a></li><li><a href="#prerequisites-and-dependencies">Prerequisites and Dependencies</a></li><li><a href="#official-website-and-download-link">Official Website and Download Link</a></li><li><a href="#selecting-the-appropriate-version">Selecting the Appropriate Version</a></li><li><a href="#downloading-xampp">Downloading XAMPP</a></li><li><a href="#installing-xampp">Installing XAMPP</a></li><li><a href="#launching-xampp-and-understanding-the-control-panel">Launching XAMPP and Understanding the Control Panel</a></li><li><a href="#initial-configuration-and-setup">Initial Configuration and Setup</a></li><li><a href="#configuration-of-environment-variables">Configuration of Environment Variables</a></li><li><a href="#installation-of-necessary-packages">Installation of Necessary Packages</a></li><li><a href="#verification-of-successful-installation">Verification of Successful Installation</a></li><li><a href="#creating-and-running-a-simple-test-program">Creating and Running a Simple Test Program</a></li><li><a href="#common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</a></li><li><a href="#important-precautions-and-useful-tips">Important Precautions and Useful Tips</a></li><li><a href="#final-installation-verification-checklist">Final Installation Verification Checklist</a></li></ol></details>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#introduction-to-xampp">Introduction to XAMPP</a></li><li><a href="#official-website-and-download-link">Official Website and Download Link</a></li><li><a href="#selecting-the-appropriate-version">Selecting the Appropriate Version</a></li><li><a href="#downloading-xampp">Downloading XAMPP</a></li><li><a href="#installing-xampp">Installing XAMPP</a></li><li><a href="#launching-xampp-and-understanding-the-control-panel">Launching XAMPP and Understanding the Control Panel</a></li><li><a href="#initial-configuration-and-setup">Initial Configuration and Setup</a></li><li><a href="#configuration-of-environment-variables">Configuration of Environment Variables</a></li><li><a href="#installation-of-necessary-packages">Installation of Necessary Packages</a></li><li><a href="#verification-of-successful-installation">Verification of Successful Installation</a></li><li><a href="#creating-and-running-a-simple-test-program">Creating and Running a Simple Test Program</a></li><li><a href="#common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</a></li></ol></details>
     <h2 id="introduction-to-xampp">Introduction to XAMPP</h2>
 <p><strong>XAMPP</strong> is a free package that installs a complete local web-server environment in one step. Its name lists the main programs it contains: <strong>X</strong> (cross-platform), <strong>A</strong>pache web server, <strong>M</strong>ariaDB database server (a compatible replacement for MySQL), <strong>P</strong>HP and <strong>P</strong>erl. It also contains <strong>phpMyAdmin</strong>, a web page for managing MariaDB databases, and the <strong>XAMPP Control Panel</strong>, a window with buttons for starting and stopping each server.</p>
 <p>In this book XAMPP is used only for its <strong>MySQL-compatible database server</strong>. The Node.js programs of Chapter 6 connect to it through the <code>mysql2</code> driver, exactly as they would connect to MySQL.</p>
-<h2 id="purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</h2>
-<table>
-<thead>
-<tr>
-<th>Where</th>
-<th>Use</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Chapter 6, Section 6.3 (QR code)</td>
-<td>Programs 6.1–6.8: creating the <code>student_portal</code> database, connection pools, CRUD queries, error codes, the MySQL data module for the Student API</td>
-</tr>
-<tr>
-<td>Chapter 8, Section 8.2</td>
-<td>Programs 8.1–8.4: SQL injection and safe parameterised queries, least-privilege accounts</td>
-</tr>
-</tbody>
-</table>
-<p>XAMPP is <strong>not</strong> needed for the laboratory exercises; the practicals use MongoDB and Redis.</p>
-<h2 id="hardware-and-software-requirements">Hardware and Software Requirements</h2>
-<table>
-<thead>
-<tr>
-<th>Item</th>
-<th>Requirement</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Operating system</td>
-<td>Windows 11 or Windows 10, 64-bit</td>
-</tr>
-<tr>
-<td>Disk space</td>
-<td>About 1 GB in <code>C:\xampp</code></td>
-</tr>
-<tr>
-<td>Memory</td>
-<td>2 GB free</td>
-</tr>
-<tr>
-<td>Account rights</td>
-<td>Administrator rights for installation</td>
-</tr>
-<tr>
-<td>Ports</td>
-<td>3306 for MariaDB; 80 and 443 for Apache (needed only for phpMyAdmin)</td>
-</tr>
-<tr>
-<td>Other</td>
-<td>Microsoft Visual C++ Redistributable (already present on most computers; see <em>Common Errors</em>)</td>
-</tr>
-</tbody>
-</table>
-<h2 id="prerequisites-and-dependencies">Prerequisites and Dependencies</h2>
-<ul>
-<li><strong>Node.js</strong> (<a href="nodejs.html">guide</a>) and <strong>VS Code</strong> for running the Chapter 6 programs.</li>
-<li>If <strong>MySQL Server</strong> or another MariaDB is already installed and running as a Windows service, it already uses port 3306. Either use that server instead of XAMPP, or stop it before starting XAMPP's MariaDB.</li>
-</ul>
 <h2 id="official-website-and-download-link">Official Website and Download Link</h2>
 <ul>
 <li><strong>Official download page:</strong> <a href="https://www.apachefriends.org/download.html">https://www.apachefriends.org/download.html</a></li>
@@ -239,16 +179,6 @@ Connection closed.
 </tr>
 </tbody>
 </table>
-<h2 id="important-precautions-and-useful-tips">Important Precautions and Useful Tips</h2>
-<ul>
-<li>The <code>root</code> account of XAMPP has <strong>no password</strong>. This is acceptable only on your own computer, which is not reachable from the internet. Never use XAMPP as a public server.</li>
-<li>Always click <strong>Stop</strong> for MySQL before shutting down the computer, to avoid damaged data files.</li>
-<li>Keep database passwords in <code>.env</code> and add <code>.env</code> to <code>.gitignore</code> (Chapter 8, Section 8.5).</li>
-<li>Export important databases with phpMyAdmin (<strong>Export</strong> tab) before reinstalling XAMPP.</li>
-</ul>
-<h2 id="final-installation-verification-checklist">Final Installation Verification Checklist</h2>
-<ul class="checklist" data-key="xampp"><li><label><input type="checkbox"> XAMPP is installed in <code>C:\xampp</code> and the Control Panel opens.</label></li><li><label><input type="checkbox"> MySQL starts and shows port 3306; Apache starts and shows ports 80, 443 (or 8080).</label></li><li><label><input type="checkbox"> phpMyAdmin opens at <code>http://localhost/phpmyadmin</code> and shows <em>Server type: MariaDB</em>.</label></li><li><label><input type="checkbox"> The <code>student_portal</code> database with <code>students</code> and <code>fees</code> tables exists (Program 6.1).</label></li><li><label><input type="checkbox"> The <code>portal_app</code> account can log in with <code>mysql.exe -u portal_app -p</code>.</label></li><li><label><input type="checkbox"> <code>node --env-file=.env connect-test.js</code> prints <em>Connected. Test result: 5</em>.</label></li></ul>
-<p><strong>Next:</strong> <a href="mongodb.html">MongoDB Community Server</a>.</p>
     <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="vscode.html"><span>Previous</span>Visual Studio Code</a><a class="next" href="nodejs.html"><span>Next</span>Node.js with npm</a></nav>
   </main>
 </div>

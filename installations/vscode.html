@@ -23,76 +23,10 @@
 <div class="layout">
   <main id="content" tabindex="-1">
     <p class="kicker">Installation Guide 1 of 6 · Windows 11 · QR code in Chapter 1</p><h1>Visual Studio Code Installation Guide</h1>
-    <details class="toc" open><summary>On this page</summary><ol><li><a href="#introduction-to-visual-studio-code">Introduction to Visual Studio Code</a></li><li><a href="#purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</a></li><li><a href="#hardware-and-software-requirements">Hardware and Software Requirements</a></li><li><a href="#prerequisites-and-dependencies">Prerequisites and Dependencies</a></li><li><a href="#official-website-and-download-link">Official Website and Download Link</a></li><li><a href="#selecting-the-appropriate-version">Selecting the Appropriate Version</a></li><li><a href="#downloading-visual-studio-code">Downloading Visual Studio Code</a></li><li><a href="#installing-visual-studio-code">Installing Visual Studio Code</a></li><li><a href="#launching-vs-code-for-the-first-time">Launching VS Code for the First Time</a></li><li><a href="#understanding-the-basic-interface">Understanding the Basic Interface</a></li><li><a href="#initial-configuration-and-setup">Initial Configuration and Setup</a></li><li><a href="#configuration-of-environment-variables">Configuration of Environment Variables</a></li><li><a href="#installation-of-extensions">Installation of Extensions</a></li><li><a href="#verification-of-successful-installation">Verification of Successful Installation</a></li><li><a href="#creating-and-running-a-simple-test-project">Creating and Running a Simple Test Project</a></li><li><a href="#common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</a></li><li><a href="#important-precautions-and-useful-tips">Important Precautions and Useful Tips</a></li><li><a href="#final-installation-verification-checklist">Final Installation Verification Checklist</a></li></ol></details>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#introduction-to-visual-studio-code">Introduction to Visual Studio Code</a></li><li><a href="#official-website-and-download-link">Official Website and Download Link</a></li><li><a href="#selecting-the-appropriate-version">Selecting the Appropriate Version</a></li><li><a href="#downloading-visual-studio-code">Downloading Visual Studio Code</a></li><li><a href="#installing-visual-studio-code">Installing Visual Studio Code</a></li><li><a href="#launching-vs-code-for-the-first-time">Launching VS Code for the First Time</a></li><li><a href="#understanding-the-basic-interface">Understanding the Basic Interface</a></li><li><a href="#initial-configuration-and-setup">Initial Configuration and Setup</a></li><li><a href="#configuration-of-environment-variables">Configuration of Environment Variables</a></li><li><a href="#installation-of-extensions">Installation of Extensions</a></li><li><a href="#verification-of-successful-installation">Verification of Successful Installation</a></li><li><a href="#creating-and-running-a-simple-test-project">Creating and Running a Simple Test Project</a></li><li><a href="#common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</a></li></ol></details>
     <h2 id="introduction-to-visual-studio-code">Introduction to Visual Studio Code</h2>
 <p><strong>Visual Studio Code (VS Code)</strong> is a free source-code editor made by Microsoft. A source-code editor is a program for writing and changing the text files that make up a program, such as <code>index.html</code>, <code>style.css</code> and <code>server.js</code>. VS Code colours the different parts of the code (syntax highlighting), suggests names while you type (IntelliSense), shows mistakes as you type, and contains a built-in terminal in which commands such as <code>node server.js</code> and <code>npm install</code> are run. Its features can be extended with small add-on programs called <strong>extensions</strong>.</p>
 <p>VS Code is not the same program as <em>Visual Studio</em>. Visual Studio is a large development environment used mainly for C# and .NET; VS Code is a lighter editor used for web development in almost every language.</p>
-<h2 id="purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</h2>
-<p>Every program in the book is typed and run in VS Code:</p>
-<table>
-<thead>
-<tr>
-<th>Chapters</th>
-<th>How VS Code is used</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1 and 2</td>
-<td>Writing HTML, CSS and JavaScript files and opening them in the browser with the Live Server extension</td>
-</tr>
-<tr>
-<td>3 and 4</td>
-<td>Opening React projects created with Vite and running <code>npm run dev</code> in the integrated terminal</td>
-</tr>
-<tr>
-<td>5 to 8</td>
-<td>Writing Node.js and Express servers and running them with <code>node</code> and <code>npm</code> in the integrated terminal</td>
-</tr>
-<tr>
-<td>Laboratory exercises</td>
-<td>All 18 practicals are opened as folders in VS Code</td>
-</tr>
-</tbody>
-</table>
-<p>The QR code at the beginning of Chapter 1 opens this page.</p>
-<h2 id="hardware-and-software-requirements">Hardware and Software Requirements</h2>
-<table>
-<thead>
-<tr>
-<th>Item</th>
-<th>Requirement</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Operating system</td>
-<td>64-bit Windows 11 (Windows 10 also works)</td>
-</tr>
-<tr>
-<td>Processor</td>
-<td>1.6 GHz or faster; x64 (Intel or AMD) or Arm64</td>
-</tr>
-<tr>
-<td>Memory (RAM)</td>
-<td>At least 4 GB; 8 GB is comfortable when a browser and a Node.js server run at the same time</td>
-</tr>
-<tr>
-<td>Free disk space</td>
-<td>About 500 MB for VS Code, plus space for your projects</td>
-</tr>
-<tr>
-<td>Internet</td>
-<td>Needed to download the installer and the extensions</td>
-</tr>
-<tr>
-<td>Account rights</td>
-<td>A normal user account is enough for the <em>User Installer</em> recommended below</td>
-</tr>
-</tbody>
-</table>
-<h2 id="prerequisites-and-dependencies">Prerequisites and Dependencies</h2>
-<p>VS Code has no other software that must be installed first. You only need a web browser to download it. Node.js (needed from Chapter 3 onwards) is installed separately with its own guide; it is easier to install VS Code first, so that the Node.js commands can then be tested in the VS Code terminal.</p>
 <h2 id="official-website-and-download-link">Official Website and Download Link</h2>
 <p>Download VS Code only from its official website:</p>
 <ul>
@@ -374,18 +308,6 @@ code .
 </tr>
 </tbody>
 </table>
-<h2 id="important-precautions-and-useful-tips">Important Precautions and Useful Tips</h2>
-<ul>
-<li>Always open the <strong>project folder</strong> (<strong>File &gt; Open Folder</strong>), not a single file. Extensions, the terminal and Git all work relative to the open folder.</li>
-<li>Keep project folders in a short path without spaces, such as <code>C:\awd\practical-11</code>. Very long paths inside OneDrive-synchronised folders can slow down <code>npm install</code>.</li>
-<li>Learn these shortcuts: <kbd>Ctrl</kbd>+<kbd>P</kbd> (open a file by name), <kbd>Ctrl</kbd>+<kbd>/</kbd> (comment or uncomment a line), <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> (move a line), <kbd>Shift</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd> (format the document).</li>
-<li>VS Code updates itself. When a small blue dot appears on the gear icon at the bottom left, click it and choose <strong>Restart to Update</strong>.</li>
-<li>Install extensions only from well-known publishers; an extension can read every file in the open folder.</li>
-</ul>
-<h2 id="final-installation-verification-checklist">Final Installation Verification Checklist</h2>
-<p>Tick each item when it works on your computer. The ticks are remembered by this browser.</p>
-<ul class="checklist" data-key="vscode"><li><label><input type="checkbox"> VS Code opens from the Start menu and from the desktop icon.</label></li><li><label><input type="checkbox"> <code>code --version</code> prints a version number in a new Command Prompt window.</label></li><li><label><input type="checkbox"> Right-clicking a folder shows <strong>Open with Code</strong> (possibly under <em>Show more options</em>).</label></li><li><label><input type="checkbox"> Auto Save is set to <strong>afterDelay</strong>.</label></li><li><label><input type="checkbox"> The default terminal profile is <strong>Command Prompt</strong>.</label></li><li><label><input type="checkbox"> Live Server by Ritwick Dey is installed and <strong>Go Live</strong> appears in the Status Bar.</label></li><li><label><input type="checkbox"> The folder <code>C:\awd\test-vscode</code> opens in VS Code and is trusted.</label></li><li><label><input type="checkbox"> <code>index.html</code> created with Emmet opens at <code>http://127.0.0.1:5500/index.html</code> with Live Server and reloads after saving.</label></li><li><label><input type="checkbox"> The integrated terminal opens with <kbd>Ctrl</kbd>+<kbd>`</kbd> inside the project folder.</label></li></ul>
-<p><strong>Next:</strong> install <a href="nodejs.html">Node.js and npm</a> (needed from Chapter 3), or <a href="xampp.html">XAMPP</a> when you reach Chapter 6.</p>
     <nav class="prevnext" aria-label="Previous and next"><span></span><a class="next" href="xampp.html"><span>Next</span>XAMPP (MySQL/MariaDB Server)</a></nav>
   </main>
 </div>

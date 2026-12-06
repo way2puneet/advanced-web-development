@@ -23,120 +23,9 @@
 <div class="layout">
   <main id="content" tabindex="-1">
     <p class="kicker">Practical 14 · 13 of 18 prescribed exercises</p><h1>Login System with JWT and bcrypt</h1>
-    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
     <div class="statement"><p class="label">Prescribed exercise</p><p>Implement a login system with user authentication using JWT and bcrypt.</p><p class="book-ref"><strong>In the book:</strong> Programs 6.20, 6.23 and 6.27–6.30 (Chapter 6)</p><div class="actions"><a class="btn" href="../downloads/jwt-login.zip" download>Download source code (ZIP, 9 KB)</a><span class="chip">Runs on your computer (needs Node.js)</span></div></div><h2 id="aim">Aim</h2>
 <p>To implement a login system for the Student Portal in which passwords are stored only as <strong>bcrypt hashes</strong> and successful logins receive a signed <strong>JSON Web Token (JWT)</strong>; protected routes accept requests only with a valid, unexpired token, and a role check allows teachers – but not students – to open staff notices. A small web page provides registration, login, profile display and logout.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<ol>
-<li>Distinguish authentication from authorisation.</li>
-<li>Hash passwords with bcrypt (salt, cost factor) and verify them with <code>bcrypt.compare()</code>.</li>
-<li>Describe the three parts of a JWT and the claims <code>sub</code>, <code>role</code>, <code>iss</code>, <code>iat</code> and <code>exp</code>.</li>
-<li>Create tokens with <code>jwt.sign()</code> and verify them with <code>jwt.verify()</code>, fixing the algorithm and issuer.</li>
-<li>Protect routes with middleware that reads the <code>Authorization: Bearer</code> header, and add role-based authorisation.</li>
-<li>Keep secrets in <code>.env</code> and answer login failures without revealing which part was wrong.</li>
-</ol>
-<h2 id="software-and-tools-required">Software and Tools Required</h2>
-<table>
-<thead>
-<tr>
-<th>Tool</th>
-<th>Purpose</th>
-<th>Guide</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Node.js 26 LTS with npm</td>
-<td>Running the server</td>
-<td><a href="../installations/nodejs.html">Install</a></td>
-</tr>
-<tr>
-<td>VS Code</td>
-<td>Editing</td>
-<td><a href="../installations/vscode.html">Install</a></td>
-</tr>
-<tr>
-<td>Browser and/or Postman</td>
-<td>Using the login page; sending requests with a Bearer token</td>
-<td><a href="../installations/postman.html">Postman</a></td>
-</tr>
-</tbody>
-</table>
-<h2 id="prerequisites">Prerequisites</h2>
-<ul>
-<li>Practicals 11 and 12.</li>
-<li>Sections 6.7 (authentication), 6.8.1–6.8.3, and 6.10 (JSON Web Tokens) of the book, Programs 6.20, 6.23 and 6.27–6.30; Section 8.8 (secure cookies) for the discussion of token storage.</li>
-</ul>
-<h2 id="conceptual-background">Conceptual Background</h2>
-<p><strong>Authentication</strong> answers <em>who are you?</em> (checking a password); <strong>authorisation</strong> answers <em>what may you do?</em> (checking a role or ownership). A login system needs both.</p>
-<p><strong>Password hashing.</strong> Passwords must never be stored as plain text or with reversible encryption. A <strong>hash function</strong> turns the password into a fixed-length value that cannot be turned back. <strong>bcrypt</strong> is designed for passwords: it adds a random <strong>salt</strong> (so the same password gives a different hash each time, defeating pre-computed tables) and is deliberately slow, controlled by a <strong>cost factor</strong> (12 here, meaning 2¹² rounds), which makes guessing millions of passwords impractical. A bcrypt hash is 60 characters long and begins with the algorithm and cost, e.g. <code>$2b$12$…</code>. To check a login, <code>bcrypt.compare(password, hash)</code> repeats the calculation with the salt stored in the hash.</p>
-<p><strong>JSON Web Token.</strong> A JWT is a compact, signed string with three Base64URL-encoded parts separated by dots:</p>
-<div class="code output"><div class="code-head"><span class="code-name">Text</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9 . eyJzdWIiOiIxIiwicm9sZSI6InN0dWRlbnQiLC4uLn0 . &lt;signature&gt;
-        header                                 payload (claims)                              signature
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Part</th>
-<th>Contents</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Header</td>
-<td>Algorithm and type: <code>{"alg":"HS256","typ":"JWT"}</code></td>
-</tr>
-<tr>
-<td>Payload</td>
-<td>Claims: <code>sub</code> (subject – the user id), <code>role</code>, <code>iss</code> (issuer), <code>iat</code> (issued at), <code>exp</code> (expiry)</td>
-</tr>
-<tr>
-<td>Signature</td>
-<td>HMAC-SHA256 of header and payload with the server's secret</td>
-</tr>
-</tbody>
-</table>
-<p>The payload is only <em>encoded</em>, not encrypted – anyone can read it – so it must contain no secrets. The <strong>signature</strong> guarantees that it has not been changed: altering one character of the payload makes verification fail. Because the token itself carries the user's identity, the server needs no session store; it only verifies the signature and expiry on each request (<em>stateless authentication</em>). The disadvantage is that a token cannot easily be withdrawn before it expires, so access tokens are kept short-lived (15 minutes here).</p>
-<p><strong>Bearer tokens.</strong> The client sends the token in a header: <code>Authorization: Bearer &lt;token&gt;</code>. Middleware verifies it and stores the user in <code>req.user</code>; a second middleware checks the role.</p>
-<table>
-<thead>
-<tr>
-<th>Status</th>
-<th>Meaning in this practical</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>401 Unauthorized</td>
-<td>No token, an altered token, an expired token, or wrong login details</td>
-</tr>
-<tr>
-<td>403 Forbidden</td>
-<td>A valid token, but the role is not allowed</td>
-</tr>
-</tbody>
-</table>
-<h2 id="problem-statement">Problem Statement</h2>
-<p>Build an authentication API at <code>/api/v1/auth</code> with: <code>POST /register</code> (name 2–60 characters, valid e-mail, password 8–64 characters; 409 for an e-mail already registered, compared case-insensitively); <code>POST /login</code> returning a 15-minute HS256 token with issuer <code>student-portal</code>; <code>GET /profile</code> (any valid token); and <code>GET /staff-notices</code> (role <code>teacher</code> only). Store users with hashed passwords in <code>data/users.json</code>. Refuse to start if <code>JWT_SECRET</code> is shorter than 32 characters. Provide a script that creates a teacher account and a web page for registering, logging in, viewing the profile and logging out.</p>
-<h2 id="project-folder-structure">Project Folder Structure</h2>
-<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-14-jwt-login/
-├── package.json
-├── .env.example           PORT, JWT_SECRET, TEACHER_PASSWORD (copy to .env; never commit .env)
-├── .gitignore             also ignores data/users.json
-├── server.js              app setup, secret check, error handler
-├── errors.js              ConflictError
-├── create-teacher.js      creates a teacher account for testing roles
-├── data/
-│   └── userStore.js       users.json with bcrypt hashes (based on Program 6.23)
-├── middleware/
-│   └── auth-jwt.js        requireToken and requireRole (Program 6.29)
-├── routes/
-│   └── auth.js            register, login, profile, staff-notices (Programs 6.24 and 6.30)
-└── public/
-    ├── index.html         register/login forms, profile panel
-    ├── app.js             browser code: stores the token, calls the API
-    └── style.css
-</code></pre></div>
 <h2 id="project-setup">Project Setup</h2>
 <div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">md</span> C:\awd\practical-14-jwt-login
 <span class="k">cd</span> C:\awd\practical-14-jwt-login
@@ -149,33 +38,6 @@ code .
 node -e <span class="s2">"console.log(require('crypto').randomBytes(48).toString('hex'))"</span>
 </code></pre></div>
 <p>Paste the printed 96-character string as the value of <code>JWT_SECRET</code> in <code>.env</code>, and choose a teacher password for <code>TEACHER_PASSWORD</code>.</p>
-<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
-<table>
-<thead>
-<tr>
-<th>Package</th>
-<th>Version range</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>express</code></td>
-<td>^5.3</td>
-<td>Web framework</td>
-</tr>
-<tr>
-<td><code>bcrypt</code></td>
-<td>^6.0</td>
-<td>Password hashing (ships ready-built for Windows x64)</td>
-</tr>
-<tr>
-<td><code>jsonwebtoken</code></td>
-<td>^9.0</td>
-<td>Creating and verifying JWTs</td>
-</tr>
-</tbody>
-</table>
 <h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
 <ol>
 <li><strong><code>.env</code>:</strong> <code>JWT_SECRET</code> (at least 32 random characters) and <code>TEACHER_PASSWORD</code>. The file is listed in <code>.gitignore</code>.</li>

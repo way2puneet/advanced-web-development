@@ -23,7 +23,7 @@
 <div class="layout">
   <main id="content" tabindex="-1">
     <p class="kicker">Installation Guide 6 of 6 · Windows 11 · QR code in Chapter 6</p><h1>Redis Server Installation Guide</h1>
-    <details class="toc" open><summary>On this page</summary><ol><li><a href="#introduction-to-redis">Introduction to Redis</a></li><li><a href="#purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</a></li><li><a href="#hardware-and-software-requirements">Hardware and Software Requirements</a></li><li><a href="#prerequisites-and-dependencies">Prerequisites and Dependencies</a></li><li><a href="#official-website-and-download-link">Official Website and Download Link</a></li><li><a href="#selecting-the-appropriate-version">Selecting the Appropriate Version</a></li><li><a href="#method-a-installing-redis-in-wsl-2">Method A – Installing Redis in WSL 2</a></li><li><a href="#method-b-installing-memurai-windows-native-alternative">Method B – Installing Memurai (Windows-Native Alternative)</a></li><li><a href="#initial-configuration-and-setup">Initial Configuration and Setup</a></li><li><a href="#configuration-of-environment-variables">Configuration of Environment Variables</a></li><li><a href="#installation-of-necessary-packages">Installation of Necessary Packages</a></li><li><a href="#launching-redis-and-understanding-the-basic-interface">Launching Redis and Understanding the Basic Interface</a></li><li><a href="#verification-of-successful-installation">Verification of Successful Installation</a></li><li><a href="#creating-and-running-a-simple-test-program">Creating and Running a Simple Test Program</a></li><li><a href="#common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</a></li><li><a href="#important-precautions-and-useful-tips">Important Precautions and Useful Tips</a></li><li><a href="#final-installation-verification-checklist">Final Installation Verification Checklist</a></li></ol></details>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#introduction-to-redis">Introduction to Redis</a></li><li><a href="#official-website-and-download-link">Official Website and Download Link</a></li><li><a href="#selecting-the-appropriate-version">Selecting the Appropriate Version</a></li><li><a href="#method-a-installing-redis-in-wsl-2">Method A – Installing Redis in WSL 2</a></li><li><a href="#method-b-installing-memurai-windows-native-alternative">Method B – Installing Memurai (Windows-Native Alternative)</a></li><li><a href="#initial-configuration-and-setup">Initial Configuration and Setup</a></li><li><a href="#configuration-of-environment-variables">Configuration of Environment Variables</a></li><li><a href="#installation-of-necessary-packages">Installation of Necessary Packages</a></li><li><a href="#launching-redis-and-understanding-the-basic-interface">Launching Redis and Understanding the Basic Interface</a></li><li><a href="#verification-of-successful-installation">Verification of Successful Installation</a></li><li><a href="#creating-and-running-a-simple-test-program">Creating and Running a Simple Test Program</a></li><li><a href="#common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</a></li></ol></details>
     <h2 id="introduction-to-redis">Introduction to Redis</h2>
 <p><strong>Redis</strong> is an <em>in-memory data store</em>: a server that keeps data in the computer's RAM instead of on disk, so that reading and writing take well under a millisecond. Data is stored as <strong>keys</strong> with <strong>values</strong>, for example the key <code>portal:students:BCA</code> with a JSON text as its value. A key can be given a <strong>time to live (TTL)</strong>, after which Redis deletes it automatically. These features make Redis ideal for <strong>caching</strong> (keeping copies of slow results), <strong>session storage</strong> and counters.</p>
 <p>Redis is developed mainly for Linux. Current versions of Redis are not built natively for Windows. On Windows, Redis is therefore run in one of two ways:</p>
@@ -49,69 +49,6 @@
 </tbody>
 </table>
 <p>In both cases Redis listens on <strong>port 6379</strong> and Node.js programs on Windows connect to <code>redis://localhost:6379</code> in exactly the same way.</p>
-<h2 id="purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</h2>
-<table>
-<thead>
-<tr>
-<th>Where</th>
-<th>Use</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Chapter 6, Section 6.8 (QR code before 6.8.4)</td>
-<td>Programs 6.21–6.25: session store with <code>express-session</code>, <code>connect-redis</code> and the <code>redis</code> client</td>
-</tr>
-<tr>
-<td>Chapter 7</td>
-<td>Server-side caching concepts</td>
-</tr>
-<tr>
-<td>Practical 17</td>
-<td>Caching API responses in Redis to improve performance</td>
-</tr>
-</tbody>
-</table>
-<h2 id="hardware-and-software-requirements">Hardware and Software Requirements</h2>
-<table>
-<thead>
-<tr>
-<th>Item</th>
-<th>Requirement</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Operating system</td>
-<td>Windows 11 (or Windows 10 version 2004 or later), 64-bit</td>
-</tr>
-<tr>
-<td>Virtualization</td>
-<td>Enabled in the BIOS/UEFI (needed for WSL 2; usually already on)</td>
-</tr>
-<tr>
-<td>Disk space</td>
-<td>About 2 GB for WSL and Ubuntu; a few MB for Redis</td>
-</tr>
-<tr>
-<td>Memory</td>
-<td>8 GB recommended</td>
-</tr>
-<tr>
-<td>Account rights</td>
-<td>Administrator rights to enable WSL</td>
-</tr>
-<tr>
-<td>Internet</td>
-<td>Needed to download Ubuntu and Redis</td>
-</tr>
-</tbody>
-</table>
-<h2 id="prerequisites-and-dependencies">Prerequisites and Dependencies</h2>
-<ul>
-<li><strong>Node.js</strong> (<a href="nodejs.html">guide</a>) for the programs.</li>
-<li>For Method A: Windows Subsystem for Linux (installed in Step 1).</li>
-</ul>
 <h2 id="official-website-and-download-link">Official Website and Download Link</h2>
 <ul>
 <li><strong>Redis on Windows (official documentation):</strong> <a href="https://redis.io/docs/latest/operate/oss_and_stack/install/archive/install-redis/install-redis-on-windows/">https://redis.io/docs/latest/operate/oss_and_stack/install/archive/install-redis/install-redis-on-windows/</a></li>
@@ -282,16 +219,6 @@ TTL  -&gt; 30 seconds
 </tr>
 </tbody>
 </table>
-<h2 id="important-precautions-and-useful-tips">Important Precautions and Useful Tips</h2>
-<ul>
-<li><code>FLUSHALL</code> deletes <strong>every</strong> key in Redis. Use it only on your own development Redis.</li>
-<li>Redis keeps data in memory; by default it also saves snapshots to disk, but treat it as a cache, not as the main database. Important data belongs in MongoDB, MySQL or PostgreSQL.</li>
-<li>Prefix keys with the application name (for example <code>portal:</code>), so that keys of different programs do not mix.</li>
-<li>Never expose port 6379 to the internet.</li>
-</ul>
-<h2 id="final-installation-verification-checklist">Final Installation Verification Checklist</h2>
-<ul class="checklist" data-key="redis"><li><label><input type="checkbox"> WSL 2 and Ubuntu are installed and an Ubuntu window opens (or Memurai is installed as a service).</label></li><li><label><input type="checkbox"> <code>redis-cli ping</code> (or <code>memurai-cli ping</code>) replies <strong>PONG</strong>.</label></li><li><label><input type="checkbox"> <code>SET</code>, <code>GET</code> and <code>TTL</code> work in the command-line client.</label></li><li><label><input type="checkbox"> <code>node redis-test.js</code> on Windows prints <code>PING -&gt; PONG</code>.</label></li><li><label><input type="checkbox"> You know to keep an Ubuntu window open while using Redis (Method A).</label></li></ul>
-<p><strong>Next:</strong> start the laboratory exercises – <a href="../practicals/redis-caching.html">Practical 17</a> uses Redis.</p>
     <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="mongodb.html"><span>Previous</span>MongoDB Community Server and mongosh</a><span></span></nav>
   </main>
 </div>

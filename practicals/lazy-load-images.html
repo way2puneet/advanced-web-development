@@ -23,73 +23,11 @@
 <div class="layout">
   <main id="content" tabindex="-1">
     <p class="kicker">Practical 6 · 5 of 18 prescribed exercises</p><h1>Lazy-Loading Images with the Intersection Observer API</h1>
-    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
     <div class="statement"><p class="label">Prescribed exercise</p><p>Use the Intersection Observer API to lazy-load images.</p><p class="book-ref"><strong>In the book:</strong> Program 7.6 (Chapter 7) and Section 1.11</p><div class="actions"><a class="btn" href="../downloads/lazy-load-images.zip" download>Download source code (ZIP, 86 KB)</a><a class="btn ghost" href="../demos/lazy-load-images/" target="_blank" rel="noopener">Open live demo</a></div></div><h2 id="aim">Aim</h2>
 <p>To lazy-load the photographs of an <em>Annual Function</em> gallery with the <strong>Intersection Observer API</strong>, so that each image is downloaded only when it is about to scroll into view, and to verify in the browser's Network panel that images below the visible area are not downloaded when the page first loads.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<ol>
-<li>Explain lazy loading and why it improves page speed and saves data.</li>
-<li>Create an <code>IntersectionObserver</code> with a callback and the options <code>root</code>, <code>rootMargin</code> and <code>threshold</code>.</li>
-<li>Use <code>entry.isIntersecting</code>, <code>observe()</code> and <code>unobserve()</code>.</li>
-<li>Store the real image address in a <code>data-src</code> attribute and move it to <code>src</code> when needed.</li>
-<li>Prevent layout shift with <code>width</code>/<code>height</code> attributes and provide a fallback for old browsers.</li>
-</ol>
-<h2 id="software-and-tools-required">Software and Tools Required</h2>
-<table>
-<thead>
-<tr>
-<th>Tool</th>
-<th>Purpose</th>
-<th>Guide</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VS Code + Live Server</td>
-<td>Editing and serving the page</td>
-<td><a href="../installations/vscode.html">VS Code</a></td>
-</tr>
-<tr>
-<td>Chrome DevTools (Network panel, device toolbar)</td>
-<td>Watching which images are downloaded, and when</td>
-<td>Built into the browser</td>
-</tr>
-</tbody>
-</table>
-<h2 id="prerequisites">Prerequisites</h2>
-<ul>
-<li>Section 1.11 of the book (Intersection Observer) and Program 1.32/1.33.</li>
-<li>Section 7.5 (lazy loading) and Program 7.6.</li>
-</ul>
-<h2 id="conceptual-background">Conceptual Background</h2>
-<p><strong>Lazy loading</strong> means delaying the download of a resource until it is actually needed. A gallery page may contain dozens of photographs, but the visitor first sees only one or two. Downloading all of them at once wastes mobile data and delays the images that are visible. With lazy loading, the initial page loads faster and photographs that the visitor never scrolls to are never downloaded.</p>
-<p>The <strong>Intersection Observer API</strong> tells a program when an element enters or leaves the visible area (the <em>viewport</em>) or another element. It replaces the old method of listening to every <code>scroll</code> event and calculating positions, which ran hundreds of times per second on the main thread. The browser does the calculation efficiently and calls the callback only when visibility changes.</p>
-<div class="code code"><div class="code-head"><span class="code-name">js</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="kd">const</span><span class="w"> </span><span class="nx">observer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">IntersectionObserver</span><span class="p">(</span><span class="nx">callback</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="nx">root</span><span class="o">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w">              </span><span class="c1">// null = the browser viewport</span>
-<span class="w">  </span><span class="nx">rootMargin</span><span class="o">:</span><span class="w"> </span><span class="s1">'200px 0px'</span><span class="p">,</span><span class="w"> </span><span class="c1">// enlarge the viewport by 200 px above and below</span>
-<span class="w">  </span><span class="nx">threshold</span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="w">             </span><span class="c1">// call back as soon as 1 pixel is inside</span>
-<span class="p">});</span>
-<span class="nx">observer</span><span class="p">.</span><span class="nx">observe</span><span class="p">(</span><span class="nx">element</span><span class="p">);</span>
-</code></pre></div>
-<p>The callback receives an array of <strong>entries</strong>. Each entry has <code>target</code> (the element), <code>isIntersecting</code> (true when it is inside the enlarged viewport) and <code>intersectionRatio</code> (how much of it is visible).</p>
-<p><strong>Native lazy loading.</strong> Browsers also support <code>&lt;img loading="lazy"&gt;</code>, which needs no JavaScript. The Intersection Observer approach remains useful when you need control: a custom distance, a fade-in effect, a counter, or lazy loading of things other than images (background images, components, infinite lists).</p>
-<p><strong>Layout shift.</strong> An image without known dimensions has zero height until it arrives; when it loads, everything below jumps down. The <code>width</code> and <code>height</code> attributes let the browser reserve the right space in advance. <em>Cumulative Layout Shift</em> is one of the Core Web Vitals discussed in Chapter 7.</p>
-<h2 id="problem-statement">Problem Statement</h2>
-<p>Create a gallery page with twelve photographs of the college annual function. Each <code>&lt;img&gt;</code> must initially have no <code>src</code>; its address is stored in <code>data-src</code>. Using an Intersection Observer with a margin of 200 px, set <code>src</code> when an image approaches the viewport, fade it in after loading, stop observing it, and update an <code>aria-live</code> counter "<em>n</em> of 12 photographs loaded" and an on-page log. Browsers without Intersection Observer must load all images directly.</p>
-<h2 id="project-folder-structure">Project Folder Structure</h2>
-<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-06-lazy-load-images/
-├── index.html            twelve &lt;img data-src&gt; elements, counter, log
-├── style.css             reserved space, fade-in, sticky status bar
-├── lazy.js               the Intersection Observer code
-└── images/
-    ├── function-01.webp
-    ├── …
-    └── function-12.webp  600 × 400 WebP photographs (sample images)
-</code></pre></div>
 <h2 id="project-setup">Project Setup</h2>
 <p>Create the folder <code>C:\awd\practical-06-lazy-load-images</code> with an <code>images</code> sub-folder. The ZIP file of this practical contains twelve sample images (generated placeholder pictures, about 7–10 KB each). You may use your own photographs instead; keep the names <code>function-01.webp</code> … <code>function-12.webp</code> or change the <code>data-src</code> values.</p>
-<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
-<p>None.</p>
 <h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
 <ol>
 <li><strong>HTML.</strong> For each photograph write <code>&lt;img class="lazy" data-src="images/function-01.webp" width="600" height="400" alt="…"&gt;</code> with a meaningful <code>alt</code> text. Add <code>&lt;p id="loaded" aria-live="polite"&gt;</code> in a sticky header and an empty <code>&lt;ol id="log"&gt;</code>.</li>

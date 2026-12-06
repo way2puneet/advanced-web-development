@@ -23,113 +23,11 @@
 <div class="layout">
   <main id="content" tabindex="-1">
     <p class="kicker">Practical 2 · 2 of 18 prescribed exercises</p><h1>Web Animation Using CSS Keyframes</h1>
-    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
     <div class="statement"><p class="label">Prescribed exercise</p><p>Implement a web animation using CSS keyframes.</p><p class="book-ref"><strong>In the book:</strong> Program 2.8 (Chapter 2)</p><div class="actions"><a class="btn" href="../downloads/css-animation.zip" download>Download source code (ZIP, 4 KB)</a><a class="btn ghost" href="../demos/css-animation/" target="_blank" rel="noopener">Open live demo</a></div></div><h2 id="aim">Aim</h2>
 <p>To implement web animations on a Student Portal results page using only <strong>CSS <code>@keyframes</code></strong> and the <code>animation</code> properties: a notification badge that drops in and pulses, a loading spinner, result cards that slide in one after another, and a progress bar that fills to the attendance value – while respecting users who prefer reduced motion.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<ol>
-<li>Define multi-step animations with <code>@keyframes</code> and percentage keyframes.</li>
-<li>Use the animation sub-properties: name, duration, timing function, delay, iteration count, direction and fill mode.</li>
-<li>Run two animations on one element and start the second after the first with a delay.</li>
-<li>Stagger animations with a CSS variable and <code>calc()</code>.</li>
-<li>Animate only <code>transform</code> and <code>opacity</code> for smooth performance, and honour <code>prefers-reduced-motion</code>.</li>
-</ol>
-<h2 id="software-and-tools-required">Software and Tools Required</h2>
-<table>
-<thead>
-<tr>
-<th>Tool</th>
-<th>Purpose</th>
-<th>Guide</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Visual Studio Code + Live Server</td>
-<td>Editing and serving the page</td>
-<td><a href="../installations/vscode.html">VS Code</a></td>
-</tr>
-<tr>
-<td>Google Chrome DevTools</td>
-<td>The <strong>Animations</strong> drawer to slow down and inspect animations</td>
-<td>Built into the browser</td>
-</tr>
-</tbody>
-</table>
-<h2 id="prerequisites">Prerequisites</h2>
-<ul>
-<li>CSS selectors and the box model.</li>
-<li>Section 2.4 of the book (CSS animations, transforms and transitions) and Program 2.8.</li>
-</ul>
-<h2 id="conceptual-background">Conceptual Background</h2>
-<p>A <strong>CSS animation</strong> is a gradual change of CSS property values over time, defined by a set of <strong>keyframes</strong>. The browser calculates the in-between values.</p>
-<div class="code code"><div class="code-head"><span class="code-name">css</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="p">@</span><span class="k">keyframes</span><span class="w"> </span><span class="nt">slide-in</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="nt">from</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">opacity</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="k">transform</span><span class="p">:</span><span class="w"> </span><span class="nb">translateX</span><span class="p">(</span><span class="mi">-30</span><span class="kt">px</span><span class="p">);</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c">/* same as 0%   */</span>
-<span class="w">  </span><span class="nt">to</span><span class="w">   </span><span class="p">{</span><span class="w"> </span><span class="k">opacity</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="k">transform</span><span class="p">:</span><span class="w"> </span><span class="nb">translateX</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span><span class="w"> </span><span class="p">}</span><span class="w">       </span><span class="c">/* same as 100% */</span>
-<span class="p">}</span>
-</code></pre></div>
-<p>The animation is attached to an element with the <code>animation</code> shorthand, whose parts are:</p>
-<table>
-<thead>
-<tr>
-<th>Sub-property</th>
-<th>Meaning</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>animation-name</code></td>
-<td>Which <code>@keyframes</code> to use</td>
-<td><code>slide-in</code></td>
-</tr>
-<tr>
-<td><code>animation-duration</code></td>
-<td>Length of one cycle</td>
-<td><code>0.5s</code></td>
-</tr>
-<tr>
-<td><code>animation-timing-function</code></td>
-<td>Speed curve</td>
-<td><code>ease-out</code>, <code>linear</code>, <code>ease-in-out</code></td>
-</tr>
-<tr>
-<td><code>animation-delay</code></td>
-<td>Wait before starting</td>
-<td><code>0.8s</code></td>
-</tr>
-<tr>
-<td><code>animation-iteration-count</code></td>
-<td>Number of cycles</td>
-<td><code>3</code>, <code>infinite</code></td>
-</tr>
-<tr>
-<td><code>animation-direction</code></td>
-<td>Order of each cycle</td>
-<td><code>normal</code>, <code>alternate</code></td>
-</tr>
-<tr>
-<td><code>animation-fill-mode</code></td>
-<td>Styles before the start and after the end</td>
-<td><code>both</code> keeps the first keyframe during the delay and the last one afterwards</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Transitions versus animations.</strong> A <em>transition</em> runs only when a property changes (for example on hover) and goes from one value to another. An <em>animation</em> can start by itself, can have many steps, and can repeat.</p>
-<p><strong>Performance.</strong> Changing <code>width</code>, <code>top</code> or <code>margin</code> forces the browser to recalculate the layout of the page on every frame. Changing <code>transform</code> and <code>opacity</code> can be done by the graphics hardware without new layout, so these two properties give smooth 60-frames-per-second motion (Chapter 7). The progress bar in this practical animates <code>width</code> deliberately, to show the difference in the DevTools <em>Performance</em> panel; for production, <code>transform: scaleX()</code> would be preferable.</p>
-<p><strong>Accessibility.</strong> Large or endless motion can distract readers and can make some users feel unwell. The media query <code>prefers-reduced-motion: reduce</code> is true when the user has turned on <em>Settings &gt; Accessibility &gt; Visual effects &gt; Animation effects: Off</em> in Windows. Inside it the practical shortens all animations to almost zero (Section 2.9 of the book).</p>
-<h2 id="problem-statement">Problem Statement</h2>
-<p>Create a results page for <em>Aman Sharma</em> with: (1) a red <strong>New Result</strong> badge beside the heading that drops in from above, overshoots, settles and then pulses three times; (2) a spinner that rotates continuously beside the text <em>Fetching Semester 5 marks…</em>; (3) four result cards that slide in from the left one after another, 0.15 s apart; (4) an attendance bar that fills from 0 to 88 %. Add a <strong>Replay animations</strong> button and make all motion stop for users who prefer reduced motion.</p>
-<h2 id="project-folder-structure">Project Folder Structure</h2>
-<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-02-css-animation/
-├── index.html    the results page
-├── style.css     the four @keyframes animations and the reduced-motion rule
-└── replay.js     three lines that restart the animations (optional)
-</code></pre></div>
 <h2 id="project-setup">Project Setup</h2>
 <p>Create the folder <code>C:\awd\practical-02-css-animation</code>, open it in VS Code, and create the three files.</p>
-<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
-<p>None.</p>
 <h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
 <ol>
 <li><strong>Write the HTML.</strong> Add the badge <code>&lt;span class="badge"&gt;</code> inside the <code>&lt;h1&gt;</code>, the spinner <code>&lt;span class="spinner" aria-hidden="true"&gt;</code> (hidden from screen readers because it is decorative) next to a <code>role="status"</code> paragraph, four <code>&lt;li class="result-card"&gt;</code> elements with the inline custom property <code>style="--i: 0"</code> … <code>--i: 3</code>, and the progress bar with <code>role="progressbar"</code> and <code>aria-valuenow="88"</code>.</li>

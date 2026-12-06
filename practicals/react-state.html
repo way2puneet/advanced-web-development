@@ -23,122 +23,9 @@
 <div class="layout">
   <main id="content" tabindex="-1">
     <p class="kicker">Practical 8 · 7 of 18 prescribed exercises</p><h1>State Management with Context API and Redux</h1>
-    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
     <div class="statement"><p class="label">Prescribed exercise</p><p>Implement state management in a React.js app using Context API or Redux.</p><p class="book-ref"><strong>In the book:</strong> Programs 3.22 and 3.25 (Chapter 3)</p><div class="actions"><a class="btn" href="../downloads/react-state.zip" download>Download source code (ZIP, 8 KB)</a><a class="btn ghost" href="../demos/react-state/" target="_blank" rel="noopener">Open live demo</a></div></div><h2 id="aim">Aim</h2>
 <p>To implement global state management in a React.js <em>Elective Selection</em> application using <strong>both</strong> approaches named in the syllabus: the <strong>Context API</strong> for the logged-in student, and <strong>Redux Toolkit</strong> for the list of selected electives – and to compare when each approach is appropriate.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<ol>
-<li>Explain <em>prop drilling</em> and why global state is needed.</li>
-<li>Share state with <code>createContext</code>, a provider component and a custom hook built on <code>useContext</code>.</li>
-<li>Create a Redux store with <code>configureStore</code> and a slice with <code>createSlice</code> (state, reducers, actions).</li>
-<li>Read Redux state with <code>useSelector</code> and selector functions, and change it with <code>useDispatch</code>.</li>
-<li>Keep business rules (maximum two electives, no duplicates) inside reducers.</li>
-<li>Choose between local state, Context and Redux.</li>
-</ol>
-<h2 id="software-and-tools-required">Software and Tools Required</h2>
-<table>
-<thead>
-<tr>
-<th>Tool</th>
-<th>Purpose</th>
-<th>Guide</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Node.js 26 LTS with npm</td>
-<td>Packages and the Vite dev server</td>
-<td><a href="../installations/nodejs.html">Install</a></td>
-</tr>
-<tr>
-<td>VS Code</td>
-<td>Editing</td>
-<td><a href="../installations/vscode.html">Install</a></td>
-</tr>
-<tr>
-<td>React Developer Tools</td>
-<td>Inspecting the context value</td>
-<td>Chrome Web Store – <em>React Developer Tools</em> by Meta</td>
-</tr>
-<tr>
-<td>Redux DevTools (browser extension, optional)</td>
-<td>Watching dispatched actions and state changes</td>
-<td>Chrome Web Store – <em>Redux DevTools</em></td>
-</tr>
-</tbody>
-</table>
-<h2 id="prerequisites">Prerequisites</h2>
-<ul>
-<li>Practical 7 (components, props, <code>useState</code>).</li>
-<li>Sections 3.7–3.9 of the book (state management, Context API, Redux), Programs 3.21–3.25.</li>
-</ul>
-<h2 id="conceptual-background">Conceptual Background</h2>
-<p><strong>Local state</strong> (<code>useState</code>) belongs to one component. When distant components need the same data, passing it through every intermediate component as props – <strong>prop drilling</strong> – becomes tedious and error-prone. React offers two common solutions.</p>
-<p><strong>Context API.</strong> <code>createContext()</code> creates a context object. A <em>provider</em> component near the top of the tree supplies a value; any descendant reads it with <code>useContext()</code> without receiving props. In React 19 the context object itself can be rendered as the provider: <code>&lt;AuthContext value={…}&gt;</code>. When the value changes, all components that read the context re-render. Context is built into React and suits data that changes rarely and is needed widely: the logged-in user, the theme, the language.</p>
-<p><strong>Redux.</strong> Redux keeps the global state of the application in a single <strong>store</strong>. The state is changed only by <strong>dispatching actions</strong> – plain objects such as <code>{ type: 'electives/electiveAdded', payload: 'Data Mining' }</code> – which are processed by <strong>reducers</strong>, pure functions that calculate the next state from the current state and the action. <strong>Redux Toolkit</strong> (the official way to write Redux) reduces the code: <code>createSlice()</code> generates the reducer and the action creators from one description, and its <em>Immer</em> library lets reducers be written as if they change the state directly while actually producing a new, immutable state. React components connect with <code>useSelector()</code> (read) and <code>useDispatch()</code> (send actions).</p>
-<table>
-<thead>
-<tr>
-<th>Basis</th>
-<th>Context API</th>
-<th>Redux Toolkit</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Installation</td>
-<td>Built into React</td>
-<td>Packages <code>@reduxjs/toolkit</code>, <code>react-redux</code></td>
-</tr>
-<tr>
-<td>Where the logic lives</td>
-<td>In the provider component</td>
-<td>In reducers of slices, outside components</td>
-</tr>
-<tr>
-<td>Re-rendering</td>
-<td>Every consumer re-renders when the value changes</td>
-<td>Only components whose selected value changed</td>
-</tr>
-<tr>
-<td>Debugging</td>
-<td>React DevTools</td>
-<td>Redux DevTools with action history and time travel</td>
-</tr>
-<tr>
-<td>Best for</td>
-<td>Rarely changing, widely needed values (user, theme)</td>
-<td>Larger, frequently changing state with many update rules</td>
-</tr>
-<tr>
-<td>In this practical</td>
-<td>Logged-in student</td>
-<td>Selected electives and submission status</td>
-</tr>
-</tbody>
-</table>
-<h2 id="problem-statement">Problem Statement</h2>
-<p>Create an elective-selection screen. A student logs in with name and roll number (default <em>Neha Verma</em>, <em>BCA2306</em>); the name and a badge with the number of chosen electives appear in the header, with a <strong>Log out</strong> button. From four electives, exactly two can be chosen: <strong>Add</strong> buttons are disabled when two are chosen, chosen electives show <strong>Remove</strong>, a summary shows the selection with <strong>Submit</strong> (enabled only at two) and <strong>Clear</strong>, and after submission the choice is locked with a thank-you message. Store the user with the Context API and the elective state with Redux Toolkit.</p>
-<h2 id="project-folder-structure">Project Folder Structure</h2>
-<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-08-react-state/
-├── index.html
-├── package.json
-├── vite.config.js
-└── src/
-    ├── main.jsx                     wraps &lt;App&gt; in &lt;Provider&gt; (Redux) and &lt;AuthProvider&gt; (Context)
-    ├── App.jsx                      shows the login form or the elective screen
-    ├── App.css
-    ├── context/
-    │   └── AuthContext.jsx          PART A – Context API
-    ├── store/
-    │   ├── electivesSlice.js        PART B – Redux slice: state, reducers, actions, selectors
-    │   └── store.js                 PART B – Redux store
-    └── components/
-        ├── Header.jsx               reads Context and Redux
-        ├── LoginPanel.jsx           calls login() from Context
-        ├── ElectiveList.jsx         dispatches add/remove
-        └── ElectiveSummary.jsx      dispatches submit/clear
-</code></pre></div>
 <h2 id="project-setup">Project Setup</h2>
 <div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">cd</span> C:\awd
 npm create vite@latest practical-08-react-state -- --template react
@@ -148,38 +35,6 @@ npm install @reduxjs/toolkit react-redux
 code .
 </code></pre></div>
 <p>Or extract <code>react-state.zip</code> and run <code>npm install</code>.</p>
-<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
-<table>
-<thead>
-<tr>
-<th>Package</th>
-<th>Version range</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>react</code>, <code>react-dom</code></td>
-<td>^19.3</td>
-<td>React</td>
-</tr>
-<tr>
-<td><code>@reduxjs/toolkit</code></td>
-<td>^2.16</td>
-<td><code>configureStore</code>, <code>createSlice</code> (includes Immer and Redux)</td>
-</tr>
-<tr>
-<td><code>react-redux</code></td>
-<td>^9.3</td>
-<td><code>Provider</code>, <code>useSelector</code>, <code>useDispatch</code></td>
-</tr>
-<tr>
-<td><code>vite</code>, <code>@vitejs/plugin-react</code> (dev)</td>
-<td>^8.4, ^6.3</td>
-<td>Build tool</td>
-</tr>
-</tbody>
-</table>
 <h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
 <ol>
 <li><strong>Context (Part A).</strong> In <code>AuthContext.jsx</code>, create the context, write <code>AuthProvider</code> holding <code>user</code> in <code>useState</code> with <code>login()</code> and <code>logout()</code>, render <code>&lt;AuthContext value={{ user, login, logout }}&gt;</code>, and export a <code>useAuth()</code> hook that throws a clear error when used outside the provider.</li>

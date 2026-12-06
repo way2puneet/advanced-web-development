@@ -23,128 +23,9 @@
 <div class="layout">
   <main id="content" tabindex="-1">
     <p class="kicker">Practical 19 · 18 of 18 prescribed exercises</p><h1>File Upload with Front-End Validation and Server-Side Storage</h1>
-    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
     <div class="statement"><p class="label">Prescribed exercise</p><p>Implement a file upload feature with front-end validation and server-side storage.</p><p class="book-ref"><strong>In the book:</strong> Website only (not covered as a program in the book)</p><div class="actions"><a class="btn" href="../downloads/file-upload.zip" download>Download source code (ZIP, 7 KB)</a><span class="chip">Runs on your computer (needs Node.js)</span></div></div><h2 id="aim">Aim</h2>
 <p>To implement a file-upload feature for admission documents in which the browser <strong>validates</strong> the chosen files (type, size, number) and shows previews and an upload progress bar, and an Express server using <strong>Multer</strong> validates the files again and <strong>stores</strong> them on disk with safe, unique names – rejecting wrong types, oversized files and disguised files.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<ol>
-<li>Explain how files are sent in HTTP with <code>multipart/form-data</code> and <code>FormData</code>.</li>
-<li>Validate files in the browser with the <code>File</code> API (<code>name</code>, <code>type</code>, <code>size</code>) and preview images with <code>URL.createObjectURL()</code>.</li>
-<li>Show upload progress with <code>XMLHttpRequest.upload</code> events.</li>
-<li>Receive files in Express with Multer: <code>diskStorage</code>, <code>fileFilter</code>, <code>limits</code>, <code>upload.array()</code>.</li>
-<li>Handle Multer errors and return clear messages with correct status codes.</li>
-<li>Apply upload security: never trust the original name or the declared type, check file signatures, limit size and count.</li>
-</ol>
-<h2 id="software-and-tools-required">Software and Tools Required</h2>
-<table>
-<thead>
-<tr>
-<th>Tool</th>
-<th>Purpose</th>
-<th>Guide</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Node.js 26 LTS with npm</td>
-<td>Running the server</td>
-<td><a href="../installations/nodejs.html">Install</a></td>
-</tr>
-<tr>
-<td>VS Code</td>
-<td>Editing</td>
-<td><a href="../installations/vscode.html">Install</a></td>
-</tr>
-<tr>
-<td>Browser; optionally Postman or <code>curl</code></td>
-<td>Uploading through the page; testing the server directly</td>
-<td>Built into the browser, <a href="../installations/postman.html">Postman</a></td>
-</tr>
-</tbody>
-</table>
-<h2 id="prerequisites">Prerequisites</h2>
-<ul>
-<li>Practical 4 (front-end validation), Practical 11 (Express).</li>
-<li>Section 8.5–8.6 of the book (secure coding practices, input validation).</li>
-<li>This practical is <strong>website-only</strong>: file uploads are not covered by a program in the book.</li>
-</ul>
-<h2 id="conceptual-background">Conceptual Background</h2>
-<p><strong>How a file travels.</strong> An ordinary form sends its fields as <code>application/x-www-form-urlencoded</code> text, which cannot carry files. A form that uploads files uses <strong><code>multipart/form-data</code></strong>: the body is divided into <em>parts</em> separated by a boundary string, each part with its own headers (field name, original file name, declared content type) followed by the raw bytes. In JavaScript, a <code>FormData</code> object builds such a body: <code>formData.append('documents', file)</code>.</p>
-<p><strong>On the server</strong>, <code>express.json()</code> cannot read multipart bodies. <strong>Multer</strong> is the standard Express middleware for them. It parses the parts, saves each file (to disk or memory), and places information about the files in <code>req.files</code> (or <code>req.file</code> for one file) and the text fields in <code>req.body</code>.</p>
-<table>
-<thead>
-<tr>
-<th>Multer option</th>
-<th>Purpose in this practical</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>storage: multer.diskStorage({ destination, filename })</code></td>
-<td>Saves files in <code>uploads/</code> with a name created by the server</td>
-</tr>
-<tr>
-<td><code>fileFilter(req, file, cb)</code></td>
-<td>Accepts only JPG, PNG and PDF (MIME type <em>and</em> extension must match)</td>
-</tr>
-<tr>
-<td><code>limits: { fileSize, files }</code></td>
-<td>At most 2 MB per file and 3 files per request</td>
-</tr>
-<tr>
-<td><code>upload.array('documents', 3)</code></td>
-<td>Expects up to 3 files in the field named <code>documents</code></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Two layers of validation.</strong></p>
-<table>
-<thead>
-<tr>
-<th>Basis</th>
-<th>Front-end validation</th>
-<th>Server-side validation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Purpose</td>
-<td>Fast feedback before uploading; saves time and data</td>
-<td>Security – the final decision</td>
-</tr>
-<tr>
-<td>Can be bypassed?</td>
-<td>Yes (DevTools, Postman, curl)</td>
-<td>No</td>
-</tr>
-<tr>
-<td>In this practical</td>
-<td><code>accept</code>, type/extension/size/count checks, previews</td>
-<td><code>fileFilter</code>, <code>limits</code>, magic-number check, safe names</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Upload security.</strong> An uploaded file is untrusted input:</p>
-<ol>
-<li><strong>The original name can be dangerous</strong> – <code>../../server.js</code>, very long names, or names with special characters. The server therefore creates its own name (<code>&lt;time&gt;-&lt;random&gt;.&lt;ext&gt;</code>).</li>
-<li><strong>The declared type can lie</strong> – the browser (or an attacker) sets <code>Content-Type</code>. A text file renamed to <code>photo.png</code> and declared as <code>image/png</code> passes a simple type check. Real files begin with characteristic bytes, the <strong>magic number</strong>: JPG <code>FF D8 FF</code>, PNG <code>89 50 4E 47</code>, PDF <code>25 50 44 46</code> (<code>%PDF</code>). Checking these bytes catches disguised files.</li>
-<li><strong>Size and count limits</strong> prevent visitors from filling the disk or exhausting memory.</li>
-<li><strong>Never execute or render</strong> uploaded files as code; serve them with their real type and <code>X-Content-Type-Options: nosniff</code>.</li>
-</ol>
-<h2 id="problem-statement">Problem Statement</h2>
-<p>Create an <em>Upload Admission Documents</em> page and server. A student may choose up to 3 files, each a JPG, PNG or PDF of at most 2 MB. The page must list problems immediately after the files are chosen, show image previews and sizes, keep the <strong>Upload</strong> button disabled while there are errors, and show a progress bar during upload. The server must enforce the same rules, check the magic number of every saved file, store accepted files in <code>uploads/</code> with unique names, delete all files of a request if any file is rejected, answer clear JSON messages with status 400 for every error case, and list the stored files.</p>
-<h2 id="project-folder-structure">Project Folder Structure</h2>
-<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-19-file-upload/
-├── package.json
-├── .gitignore            ignores uploaded files but keeps the folder
-├── server.js             Multer configuration, signature check, routes, errors
-├── uploads/
-│   └── .gitkeep          keeps the empty folder in Git and in the ZIP
-└── public/
-    ├── index.html        file input, error list, previews, progress bar
-    ├── upload.js         front-end validation, preview, XMLHttpRequest upload
-    └── style.css
-</code></pre></div>
 <h2 id="project-setup">Project Setup</h2>
 <div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">md</span> C:\awd\practical-19-file-upload
 <span class="k">cd</span> C:\awd\practical-19-file-upload
@@ -154,29 +35,6 @@ npm install express multer
 code .
 </code></pre></div>
 <p>Add <code>"type": "module"</code> and the scripts to <code>package.json</code> and create the files. Keep a few test files ready: a small JPG photo, a PNG image, a PDF, a file larger than 2 MB, and a <code>.txt</code> file.</p>
-<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
-<table>
-<thead>
-<tr>
-<th>Package</th>
-<th>Version range</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>express</code></td>
-<td>^5.3</td>
-<td>Web server</td>
-</tr>
-<tr>
-<td><code>multer</code></td>
-<td>^2.5</td>
-<td>Parsing <code>multipart/form-data</code> and storing files</td>
-</tr>
-</tbody>
-</table>
-<p>Use Multer <strong>2.x</strong>; older 1.x versions have known security problems.</p>
 <h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
 <ol>
 <li><strong>HTML.</strong> <code>&lt;input type="file" name="documents" multiple accept=".jpg,.jpeg,.png,.pdf,…"&gt;</code> (the <code>accept</code> attribute only filters the file dialog), an <code>aria-live</code> error list, a preview list, a hidden <code>&lt;progress&gt;</code> and a disabled <strong>Upload</strong> button.</li>

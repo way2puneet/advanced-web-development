@@ -23,93 +23,11 @@
 <div class="layout">
   <main id="content" tabindex="-1">
     <p class="kicker">Practical 3 · 3 of 18 prescribed exercises</p><h1>Accessible Webpage with ARIA Roles and Semantic HTML</h1>
-    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
     <div class="statement"><p class="label">Prescribed exercise</p><p>Build an accessible webpage with ARIA roles and semantic HTML.</p><p class="book-ref"><strong>In the book:</strong> Programs 2.12 and 2.13 (Chapter 2)</p><div class="actions"><a class="btn" href="../downloads/accessible-page.zip" download>Download source code (ZIP, 5 KB)</a><a class="btn ghost" href="../demos/accessible-page/" target="_blank" rel="noopener">Open live demo</a></div></div><h2 id="aim">Aim</h2>
 <p>To build an accessible <em>Notices</em> page for the Student Portal using <strong>semantic HTML</strong> for its structure and <strong>ARIA roles, states and properties</strong> for the interactive parts that HTML does not provide – a tab widget, an expandable FAQ, a toggle button and a live status message – and to verify the result with the browser's accessibility tree and a Lighthouse audit.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<ol>
-<li>Structure a page with landmark elements (<code>header</code>, <code>nav</code>, <code>main</code>, <code>aside</code>, <code>footer</code>) and a logical heading order.</li>
-<li>Add a skip link and a visible keyboard focus indicator.</li>
-<li>Mark up a data table with <code>caption</code>, <code>th</code> and <code>scope</code>.</li>
-<li>Build a tabs widget with <code>role="tablist"</code>, <code>role="tab"</code>, <code>role="tabpanel"</code>, <code>aria-selected</code>, <code>aria-controls</code> and arrow-key support.</li>
-<li>Build a disclosure (accordion) with <code>aria-expanded</code> and <code>aria-controls</code>, a toggle with <code>aria-pressed</code>, and a live region with <code>role="status"</code>.</li>
-<li>Apply the first rule of ARIA: use native HTML elements first.</li>
-</ol>
-<h2 id="software-and-tools-required">Software and Tools Required</h2>
-<table>
-<thead>
-<tr>
-<th>Tool</th>
-<th>Purpose</th>
-<th>Guide</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VS Code + Live Server</td>
-<td>Editing and serving the page</td>
-<td><a href="../installations/vscode.html">VS Code</a></td>
-</tr>
-<tr>
-<td>Chrome DevTools</td>
-<td>Accessibility pane, Lighthouse audit</td>
-<td>Built into the browser</td>
-</tr>
-<tr>
-<td>Windows Narrator (built in)</td>
-<td>Hearing how a screen reader announces the page (<kbd>Ctrl</kbd>+<kbd>Windows</kbd>+<kbd>Enter</kbd>)</td>
-<td>–</td>
-</tr>
-</tbody>
-</table>
-<h2 id="prerequisites">Prerequisites</h2>
-<ul>
-<li>Sections 2.6–2.9 of the book (web accessibility, semantic HTML, ARIA, inclusive design); Programs 2.11–2.14.</li>
-</ul>
-<h2 id="conceptual-background">Conceptual Background</h2>
-<p><strong>Web accessibility</strong> means that people with disabilities – for example blind users with screen readers, users who cannot use a mouse, users with low vision or colour blindness – can perceive, understand, navigate and operate a website. The W3C guidelines (WCAG) group the requirements under four principles: <em>perceivable, operable, understandable</em> and <em>robust</em>.</p>
-<p><strong>Semantic HTML</strong> uses elements according to their meaning. Browsers convert the DOM into an <strong>accessibility tree</strong>, which assistive technologies read. Semantic elements automatically give the tree the right <strong>roles</strong>: <code>&lt;header&gt;</code> at the top level becomes the <em>banner</em> landmark, <code>&lt;nav&gt;</code> <em>navigation</em>, <code>&lt;main&gt;</code> <em>main</em>, <code>&lt;aside&gt;</code> <em>complementary</em>, <code>&lt;footer&gt;</code> <em>contentinfo</em>. Screen-reader users jump between these landmarks and between headings.</p>
-<p><strong>ARIA</strong> (Accessible Rich Internet Applications) is a set of attributes that add or change information in the accessibility tree:</p>
-<table>
-<thead>
-<tr>
-<th>Kind</th>
-<th>Meaning</th>
-<th>Examples in this practical</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Role</strong></td>
-<td>What the element is</td>
-<td><code>tablist</code>, <code>tab</code>, <code>tabpanel</code>, <code>status</code></td>
-</tr>
-<tr>
-<td><strong>State</strong></td>
-<td>A value that changes as the user interacts</td>
-<td><code>aria-selected</code>, <code>aria-expanded</code>, <code>aria-pressed</code></td>
-</tr>
-<tr>
-<td><strong>Property</strong></td>
-<td>A more lasting characteristic or relationship</td>
-<td><code>aria-controls</code>, <code>aria-labelledby</code>, <code>aria-label</code>, <code>aria-live</code></td>
-</tr>
-</tbody>
-</table>
-<p>ARIA changes only what assistive technologies are told – never behaviour. A <code>&lt;div role="button"&gt;</code> is not focusable and does not respond to <kbd>Enter</kbd> unless JavaScript adds that. Hence the <strong>first rule of ARIA</strong>: if a native element such as <code>&lt;button&gt;</code> exists, use it. In this practical, every interactive element is a real <code>&lt;button&gt;</code>; ARIA is added only to describe the widgets that HTML lacks (tabs) and to report states.</p>
-<p><strong>Keyboard patterns.</strong> For tabs, the W3C ARIA Authoring Practices recommend a <em>roving tabindex</em>: only the selected tab is in the <kbd>Tab</kbd> order (<code>tabindex="0"</code>), the others have <code>tabindex="-1"</code>, and the arrow keys move between tabs.</p>
-<h2 id="problem-statement">Problem Statement</h2>
-<p>Create the <em>Notices</em> page of the Student Portal with: a skip link; a header with the main navigation; two notices as articles; an <em>Examination Timetable</em> tab widget with <strong>Theory</strong> and <strong>Practical</strong> tabs, each showing a properly marked-up table; an FAQ whose answers open and close; an <strong>E-mail alerts</strong> toggle button whose result is announced by a status message; an <em>Important Dates</em> sidebar; and a footer with its own navigation. The page must work fully with the keyboard and pass a Lighthouse accessibility audit.</p>
-<h2 id="project-folder-structure">Project Folder Structure</h2>
-<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-03-accessible-page/
-├── index.html    semantic structure, ARIA attributes
-├── style.css     skip link, focus indicator, styles chosen by ARIA states
-└── script.js     tabs (click + arrow keys), FAQ, toggle button
-</code></pre></div>
 <h2 id="project-setup">Project Setup</h2>
 <p>Create the folder <code>C:\awd\practical-03-accessible-page</code>, open it in VS Code and create the three files.</p>
-<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
-<p>None.</p>
 <h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
 <ol>
 <li><strong>Document basics.</strong> <code>&lt;html lang="en"&gt;</code> (tells screen readers which pronunciation to use), a descriptive <code>&lt;title&gt;</code> and the viewport tag.</li>

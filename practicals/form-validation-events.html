@@ -23,98 +23,11 @@
 <div class="layout">
   <main id="content" tabindex="-1">
     <p class="kicker">Practical 4 · 4 of 18 prescribed exercises</p><h1>Custom Event Listener for Form Validation</h1>
-    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
     <div class="statement"><p class="label">Prescribed exercise</p><p>Implement a custom event listener for form validation.</p><p class="book-ref"><strong>In the book:</strong> Programs 1.30, 1.31 (Chapter 1) and 2.11 (Chapter 2)</p><div class="actions"><a class="btn" href="../downloads/form-validation-events.zip" download>Download source code (ZIP, 5 KB)</a><a class="btn ghost" href="../demos/form-validation-events/" target="_blank" rel="noopener">Open live demo</a></div></div><h2 id="aim">Aim</h2>
 <p>To validate a scholarship application form with JavaScript in which the form component only checks the fields and <strong>dispatches custom events</strong> (<code>field:validated</code>, <code>form:valid</code>, <code>form:invalid</code>), while separate page components – field messages, a progress indicator, an error summary and an event log – <strong>listen for these events</strong> with custom event listeners and update themselves.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<ol>
-<li>Create custom events with <code>new CustomEvent(type, { detail, bubbles })</code> and dispatch them with <code>dispatchEvent()</code>.</li>
-<li>Listen for custom events with <code>addEventListener()</code> and read the data in <code>event.detail</code>.</li>
-<li>Use the <code>input</code>, <code>change</code> and <code>submit</code> events and <code>event.preventDefault()</code>.</li>
-<li>Decouple page components so that they communicate only through events.</li>
-<li>Report validation results accessibly with <code>aria-invalid</code>, <code>aria-describedby</code>, an error summary and focus management.</li>
-</ol>
-<h2 id="software-and-tools-required">Software and Tools Required</h2>
-<table>
-<thead>
-<tr>
-<th>Tool</th>
-<th>Purpose</th>
-<th>Guide</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VS Code + Live Server</td>
-<td>Editing and serving the page</td>
-<td><a href="../installations/vscode.html">VS Code</a></td>
-</tr>
-<tr>
-<td>Chrome DevTools Console</td>
-<td>Watching events; <code>monitorEvents()</code></td>
-<td>Built into the browser</td>
-</tr>
-</tbody>
-</table>
-<h2 id="prerequisites">Prerequisites</h2>
-<ul>
-<li>Section 1.9 (event handling and delegation) and Section 1.10 (custom events) of the book, Programs 1.30 and 1.31.</li>
-<li>Program 2.11 (accessible form with labels and instructions).</li>
-</ul>
-<h2 id="conceptual-background">Conceptual Background</h2>
-<p>An <strong>event</strong> is a signal that something has happened – a click, a key press, a form submission. The browser creates built-in events; a program can also create its own <strong>custom events</strong>:</p>
-<div class="code code"><div class="code-head"><span class="code-name">js</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="kd">const</span><span class="w"> </span><span class="nx">event</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">CustomEvent</span><span class="p">(</span><span class="s1">'field:validated'</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="nx">detail</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">field</span><span class="o">:</span><span class="w"> </span><span class="s1">'email'</span><span class="p">,</span><span class="w"> </span><span class="nx">valid</span><span class="o">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nx">message</span><span class="o">:</span><span class="w"> </span><span class="s1">'E-mail address is required.'</span><span class="w"> </span><span class="p">},</span>
-<span class="w">  </span><span class="nx">bubbles</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span>
-<span class="p">});</span>
-<span class="nx">input</span><span class="p">.</span><span class="nx">dispatchEvent</span><span class="p">(</span><span class="nx">event</span><span class="p">);</span>
-</code></pre></div>
-<ul>
-<li><code>type</code> is any name; a prefix such as <code>field:</code> keeps custom names apart from built-in ones.</li>
-<li><code>detail</code> carries any data to the listeners.</li>
-<li><code>bubbles: true</code> makes the event travel up from the element to its parents and finally to <code>document</code>, so a listener on <code>document</code> hears events from every field.</li>
-<li><code>dispatchEvent()</code> runs all matching listeners <strong>synchronously</strong>, one after another, before the next statement executes.</li>
-</ul>
-<p><strong>Why use custom events for validation?</strong> Without them, the validation code must call every component directly – show the message, update the counter, refresh the summary – and must be changed whenever a component is added. With custom events, the form only announces <em>what happened</em>. Any number of components can listen, and a new component (for example a "save draft" feature) can be added without touching the form code. This is the <strong>publish–subscribe</strong> pattern.</p>
-<p><strong>Client-side validation and security.</strong> Checking in the browser gives fast feedback, but it can be bypassed (a user can switch off JavaScript or send a request directly). The server must always validate again (Chapter 8, Section 8.6; Practicals 12 and 19).</p>
-<table>
-<thead>
-<tr>
-<th>Built-in event</th>
-<th>When it fires</th>
-<th>Used for</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>input</code></td>
-<td>On every change of the value (each key press)</td>
-<td>Re-checking a field that is already marked invalid</td>
-</tr>
-<tr>
-<td><code>change</code></td>
-<td>When the user leaves a field after changing it</td>
-<td>First check of a field</td>
-</tr>
-<tr>
-<td><code>submit</code></td>
-<td>When the form is submitted (button or <kbd>Enter</kbd>)</td>
-<td>Checking all fields; <code>preventDefault()</code> stops the page reload</td>
-</tr>
-</tbody>
-</table>
-<h2 id="problem-statement">Problem Statement</h2>
-<p>Create a <em>Scholarship Application</em> form with roll number (3–4 capital letters and 4 digits), full name (2–60 letters), e-mail address and annual family income (whole rupees, less than ₹2,50,000). The form must not use the browser's own pop-up messages (<code>novalidate</code>). Validation results must be published as custom events, and the following components must update only by listening: (a) the message under each field and its red/green border, (b) a "<em>n</em> of 4 fields completed" indicator, (c) an error summary with links to the wrong fields, shown on an invalid submission, with focus moved to the first wrong field, (d) a success message replacing the form on a valid submission, and (e) an event log listing every custom event with its <code>detail</code>.</p>
-<h2 id="project-folder-structure">Project Folder Structure</h2>
-<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-04-form-validation-events/
-├── index.html    form, progress line, error summary, event log
-├── style.css     styles chosen by aria-invalid
-└── script.js     rules, dispatching component, four listening components
-</code></pre></div>
 <h2 id="project-setup">Project Setup</h2>
 <p>Create the folder <code>C:\awd\practical-04-form-validation-events</code>, open it in VS Code and create the three files.</p>
-<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
-<p>None.</p>
 <h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
 <ol>
 <li><strong>HTML form.</strong> Give each input a <code>&lt;label for&gt;</code>, a <code>name</code> equal to its <code>id</code>, and <code>aria-describedby</code> listing its hint and its (initially empty) error paragraph <code>id="&lt;field&gt;-error"</code>. Add <code>novalidate</code> to the <code>&lt;form&gt;</code>.</li>

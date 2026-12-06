@@ -23,73 +23,10 @@
 <div class="layout">
   <main id="content" tabindex="-1">
     <p class="kicker">Installation Guide 4 of 6 · Windows 11 · QR code in Chapter 5</p><h1>Postman Installation Guide</h1>
-    <details class="toc" open><summary>On this page</summary><ol><li><a href="#introduction-to-postman">Introduction to Postman</a></li><li><a href="#purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</a></li><li><a href="#hardware-and-software-requirements">Hardware and Software Requirements</a></li><li><a href="#prerequisites-and-dependencies">Prerequisites and Dependencies</a></li><li><a href="#official-website-and-download-link">Official Website and Download Link</a></li><li><a href="#selecting-the-appropriate-version">Selecting the Appropriate Version</a></li><li><a href="#downloading-postman">Downloading Postman</a></li><li><a href="#installing-postman">Installing Postman</a></li><li><a href="#launching-postman-and-understanding-the-interface">Launching Postman and Understanding the Interface</a></li><li><a href="#initial-configuration-and-setup">Initial Configuration and Setup</a></li><li><a href="#configuration-of-environment-variables">Configuration of Environment Variables</a></li><li><a href="#importing-a-ready-made-collection">Importing a Ready-Made Collection</a></li><li><a href="#verification-of-successful-installation">Verification of Successful Installation</a></li><li><a href="#creating-and-running-a-simple-test">Creating and Running a Simple Test</a></li><li><a href="#common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</a></li><li><a href="#important-precautions-and-useful-tips">Important Precautions and Useful Tips</a></li><li><a href="#final-installation-verification-checklist">Final Installation Verification Checklist</a></li></ol></details>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#introduction-to-postman">Introduction to Postman</a></li><li><a href="#official-website-and-download-link">Official Website and Download Link</a></li><li><a href="#selecting-the-appropriate-version">Selecting the Appropriate Version</a></li><li><a href="#downloading-postman">Downloading Postman</a></li><li><a href="#installing-postman">Installing Postman</a></li><li><a href="#launching-postman-and-understanding-the-interface">Launching Postman and Understanding the Interface</a></li><li><a href="#initial-configuration-and-setup">Initial Configuration and Setup</a></li><li><a href="#configuration-of-environment-variables">Configuration of Environment Variables</a></li><li><a href="#importing-a-ready-made-collection">Importing a Ready-Made Collection</a></li><li><a href="#verification-of-successful-installation">Verification of Successful Installation</a></li><li><a href="#creating-and-running-a-simple-test">Creating and Running a Simple Test</a></li><li><a href="#common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</a></li></ol></details>
     <h2 id="introduction-to-postman">Introduction to Postman</h2>
 <p><strong>Postman</strong> is an application for sending requests to web APIs and examining their responses. An API (Application Programming Interface) such as the Student API of Chapter 5 has no pages of its own; it only answers HTTP requests with data, usually in JSON. A browser can send only simple GET requests from its address bar. Postman can send requests with any method (GET, POST, PUT, PATCH, DELETE), with headers, JSON bodies and access tokens, and shows the status code, headers, body and response time of each answer.</p>
 <p>Requests can be saved in <strong>collections</strong>, values such as the server address can be stored in <strong>variables</strong>, and small JavaScript <strong>test scripts</strong> can check every response automatically.</p>
-<h2 id="purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</h2>
-<table>
-<thead>
-<tr>
-<th>Where</th>
-<th>Use</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Chapter 5, Section 5.8 (QR code) and Section 5.9</td>
-<td>Sending the CRUD requests of the Student API; collections, <code>{{baseUrl}}</code>, tests and the Collection Runner</td>
-</tr>
-<tr>
-<td>Chapter 6</td>
-<td>Testing login, sessions and JWT routes (the <em>Authorization</em> tab, Bearer tokens)</td>
-</tr>
-<tr>
-<td>Chapter 8</td>
-<td>Checking security headers, CSRF and input validation</td>
-</tr>
-<tr>
-<td>Practicals 11–14, 16, 17, 19</td>
-<td>Testing every server; Practical 12 includes a ready-made collection to import</td>
-</tr>
-</tbody>
-</table>
-<h2 id="hardware-and-software-requirements">Hardware and Software Requirements</h2>
-<table>
-<thead>
-<tr>
-<th>Item</th>
-<th>Requirement</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Operating system</td>
-<td>Windows 11 or Windows 10, 64-bit</td>
-</tr>
-<tr>
-<td>Memory</td>
-<td>4 GB minimum, 8 GB recommended</td>
-</tr>
-<tr>
-<td>Disk space</td>
-<td>About 600 MB</td>
-</tr>
-<tr>
-<td>Account</td>
-<td>A free Postman account is recommended (needed for saving collections)</td>
-</tr>
-<tr>
-<td>Internet</td>
-<td>Needed to download Postman and to sign in</td>
-</tr>
-</tbody>
-</table>
-<h2 id="prerequisites-and-dependencies">Prerequisites and Dependencies</h2>
-<ul>
-<li><strong>Node.js</strong> (<a href="nodejs.html">guide</a>) so that there is a server to test, for example the test server from the Node.js guide or Practical 11.</li>
-<li>An e-mail address, or a Google account, for the free Postman account.</li>
-</ul>
 <h2 id="official-website-and-download-link">Official Website and Download Link</h2>
 <ul>
 <li><strong>Postman download page:</strong> <a href="https://www.postman.com/downloads/">https://www.postman.com/downloads/</a></li>
@@ -206,15 +143,6 @@
 </tr>
 </tbody>
 </table>
-<h2 id="important-precautions-and-useful-tips">Important Precautions and Useful Tips</h2>
-<ul>
-<li>Do not save real passwords or tokens in shared collections; store them in variables with the type <em>secret</em>.</li>
-<li>Restart the server before re-running a collection that creates and deletes records, so that IDs start from the beginning.</li>
-<li>The <strong>Code</strong> icon (<code>&lt;/&gt;</code>) in the right sidebar shows the same request as a <code>curl</code> or <code>fetch</code> command – useful for writing front-end code.</li>
-</ul>
-<h2 id="final-installation-verification-checklist">Final Installation Verification Checklist</h2>
-<ul class="checklist" data-key="postman"><li><label><input type="checkbox"> Postman opens from the Start menu and you are signed in.</label></li><li><label><input type="checkbox"> A GET request to a running local server returns <strong>200 OK</strong>.</label></li><li><label><input type="checkbox"> A POST request with a raw JSON body returns <strong>201 Created</strong>.</label></li><li><label><input type="checkbox"> A collection with the <code>baseUrl</code> variable has been created or imported.</label></li><li><label><input type="checkbox"> A post-response test shows <em>PASS</em> in Test Results.</label></li></ul>
-<p><strong>Next:</strong> <a href="xampp.html">XAMPP</a> (for the MySQL programs of Chapter 6) or go to <a href="mongodb.html">MongoDB</a>.</p>
     <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="nodejs.html"><span>Previous</span>Node.js with npm</a><a class="next" href="mongodb.html"><span>Next</span>MongoDB Community Server and mongosh</a></nav>
   </main>
 </div>

@@ -23,126 +23,9 @@
 <div class="layout">
   <main id="content" tabindex="-1">
     <p class="kicker">Practical 7 · 6 of 18 prescribed exercises</p><h1>React.js Application with Functional Components and Hooks</h1>
-    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
     <div class="statement"><p class="label">Prescribed exercise</p><p>Build a React.js application with functional components and hooks.</p><p class="book-ref"><strong>In the book:</strong> Programs 3.13–3.16 (Chapter 3)</p><div class="actions"><a class="btn" href="../downloads/react-hooks.zip" download>Download source code (ZIP, 7 KB)</a><a class="btn ghost" href="../demos/react-hooks/" target="_blank" rel="noopener">Open live demo</a></div></div><h2 id="aim">Aim</h2>
 <p>To build a React.js <em>Student Dashboard</em> made entirely of <strong>functional components</strong> that use the hooks <code>useState</code>, <code>useEffect</code> (with and without cleanup), <code>useRef</code> and a <strong>custom hook</strong> <code>useLocalStorage</code>, so that attendance marked by the user is remembered after the page is reloaded.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<ol>
-<li>Create a React project with Vite and organise it into component files.</li>
-<li>Write functional components that receive <strong>props</strong> and return JSX.</li>
-<li>Manage local state with <code>useState</code>, including lazy initial state and functional updates.</li>
-<li>Run side effects with <code>useEffect</code>, control them with the dependency array and clean them up.</li>
-<li>Access a DOM element with <code>useRef</code>.</li>
-<li>Extract reusable logic into a custom hook, and lift state up to a common parent.</li>
-</ol>
-<h2 id="software-and-tools-required">Software and Tools Required</h2>
-<table>
-<thead>
-<tr>
-<th>Tool</th>
-<th>Purpose</th>
-<th>Guide</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Node.js 26 LTS with npm</td>
-<td>Installing packages and running Vite</td>
-<td><a href="../installations/nodejs.html">Install</a></td>
-</tr>
-<tr>
-<td>VS Code + ES7 React snippets</td>
-<td>Editing JSX</td>
-<td><a href="../installations/vscode.html">VS Code</a></td>
-</tr>
-<tr>
-<td>React Developer Tools (browser extension)</td>
-<td>Inspecting components, props and hooks</td>
-<td>Chrome Web Store – <em>React Developer Tools</em> by Meta</td>
-</tr>
-</tbody>
-</table>
-<h2 id="prerequisites">Prerequisites</h2>
-<ul>
-<li>JavaScript modules, destructuring and arrow functions (Chapter 1).</li>
-<li>Sections 3.1–3.5 of the book (React, components, JSX, props, state, hooks), Programs 3.10–3.16.</li>
-<li><a href="../installations/nodejs.html">Node.js and npm</a> installed and tested.</li>
-</ul>
-<h2 id="conceptual-background">Conceptual Background</h2>
-<p>A <strong>functional component</strong> is a JavaScript function whose name begins with a capital letter, which receives an object of <strong>props</strong> and returns JSX describing part of the user interface. React calls the function again – <em>re-renders</em> the component – whenever its state or props change, and updates only the parts of the real DOM that differ.</p>
-<p><strong>Hooks</strong> are special functions, whose names start with <code>use</code>, that let functional components use React features:</p>
-<table>
-<thead>
-<tr>
-<th>Hook</th>
-<th>Purpose in this practical</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>useState(initial)</code></td>
-<td>Returns <code>[value, setValue]</code>; calling <code>setValue</code> stores a new value and re-renders. Used for the search text and, through the custom hook, the list of present students</td>
-</tr>
-<tr>
-<td><code>useEffect(fn, deps)</code></td>
-<td>Runs <code>fn</code> after rendering, when a value in <code>deps</code> has changed; <code>fn</code> may return a cleanup function. Used for the document title, the clock timer and focusing the search box</td>
-</tr>
-<tr>
-<td><code>useRef(initial)</code></td>
-<td>Returns an object <code>{ current }</code> that survives re-renders without causing them; with the <code>ref</code> attribute it points to a DOM element. Used to focus the search input</td>
-</tr>
-<tr>
-<td>Custom hook <code>useLocalStorage</code></td>
-<td>Combines <code>useState</code> and <code>useEffect</code> so that a value is saved in the browser's <code>localStorage</code></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Rules of Hooks:</strong> call hooks only at the top level of a component or custom hook – never inside loops, conditions or nested functions – so that React can match each call with its stored state on every render.</p>
-<p><strong>Dependency array.</strong></p>
-<table>
-<thead>
-<tr>
-<th>Form</th>
-<th>When the effect runs</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>useEffect(fn)</code></td>
-<td>After every render</td>
-</tr>
-<tr>
-<td><code>useEffect(fn, [])</code></td>
-<td>Once, after the first render</td>
-</tr>
-<tr>
-<td><code>useEffect(fn, [a, b])</code></td>
-<td>After the first render and whenever <code>a</code> or <code>b</code> changes</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Lifting state up.</strong> When two components need the same data – here the attendance sheet changes the list of present students and the student cards display it – the state is kept in their closest common parent (<code>App</code>) and passed down as props, with a function prop (<code>onToggle</code>) for changing it.</p>
-<h2 id="problem-statement">Problem Statement</h2>
-<p>Build a <em>Student Dashboard</em> for four BCA Semester 6 students. It must show: a live clock (updated every second, timer cleaned up); an attendance sheet of checkboxes; the line "Present: <em>n</em> of 4" and the same count in the browser tab title; a search box that receives focus automatically, with a <strong>Clear</strong> button that empties it and puts the cursor back; and a card for each student matching the search, coloured green if present. Attendance must survive a page reload.</p>
-<h2 id="project-folder-structure">Project Folder Structure</h2>
-<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-07-react-hooks/
-├── index.html
-├── package.json
-├── vite.config.js
-└── src/
-    ├── main.jsx                    renders &lt;App /&gt; into #root
-    ├── App.jsx                     root component: state, effect, layout
-    ├── App.css
-    ├── data/
-    │   └── students.js             sample data
-    ├── hooks/
-    │   └── useLocalStorage.js      custom hook
-    └── components/
-        ├── Clock.jsx               useState + useEffect with cleanup
-        ├── SearchBox.jsx           useRef + useEffect
-        ├── AttendanceSheet.jsx     controlled checkboxes (props only)
-        └── StudentCard.jsx         presentational component (props only)
-</code></pre></div>
 <h2 id="project-setup">Project Setup</h2>
 <p><strong>Option A – from scratch (recommended for learning):</strong></p>
 <div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">cd</span> C:\awd
@@ -151,36 +34,8 @@ npm create vite@latest practical-07-react-hooks -- --template react
 npm install
 code .
 </code></pre></div>
-<p>Delete <code>src/assets</code>, <code>src/index.css</code> and the contents of <code>src/App.css</code>, then create the folders and files shown above.</p>
+<p>Delete <code>src/assets</code>, <code>src/index.css</code> and the contents of <code>src/App.css</code>, then create the files given under <strong>Complete Source Code</strong>.</p>
 <p><strong>Option B – from the download:</strong> extract <code>react-hooks.zip</code>, open the folder in VS Code and run <code>npm install</code>.</p>
-<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
-<table>
-<thead>
-<tr>
-<th>Package</th>
-<th>Version range</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>react</code>, <code>react-dom</code></td>
-<td>^19.3</td>
-<td>The React library and its DOM renderer</td>
-</tr>
-<tr>
-<td><code>vite</code> (dev)</td>
-<td>^8.4</td>
-<td>Development server and build tool</td>
-</tr>
-<tr>
-<td><code>@vitejs/plugin-react</code> (dev)</td>
-<td>^6.3</td>
-<td>JSX support and Fast Refresh for Vite</td>
-</tr>
-</tbody>
-</table>
-<p>No other packages are needed; all hooks are part of React.</p>
 <h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
 <ol>
 <li><strong>Data.</strong> Create <code>src/data/students.js</code> exporting an array of four students.</li>

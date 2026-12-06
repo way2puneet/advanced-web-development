@@ -23,86 +23,10 @@
 <div class="layout">
   <main id="content" tabindex="-1">
     <p class="kicker">Installation Guide 3 of 6 · Windows 11 · QR code in Chapter 3</p><h1>Node.js with npm Installation Guide</h1>
-    <details class="toc" open><summary>On this page</summary><ol><li><a href="#introduction-to-nodejs-and-npm">Introduction to Node.js and npm</a></li><li><a href="#purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</a></li><li><a href="#hardware-and-software-requirements">Hardware and Software Requirements</a></li><li><a href="#prerequisites-and-dependencies">Prerequisites and Dependencies</a></li><li><a href="#official-website-and-download-link">Official Website and Download Link</a></li><li><a href="#selecting-the-appropriate-version">Selecting the Appropriate Version</a></li><li><a href="#downloading-nodejs">Downloading Node.js</a></li><li><a href="#installing-nodejs">Installing Node.js</a></li><li><a href="#initial-configuration-and-setup">Initial Configuration and Setup</a></li><li><a href="#configuration-of-environment-variables">Configuration of Environment Variables</a></li><li><a href="#installation-of-necessary-packages">Installation of Necessary Packages</a></li><li><a href="#launching-nodejs-for-the-first-time">Launching Node.js for the First Time</a></li><li><a href="#understanding-the-basic-interface">Understanding the Basic Interface</a></li><li><a href="#verification-of-successful-installation">Verification of Successful Installation</a></li><li><a href="#creating-and-running-a-simple-test-program">Creating and Running a Simple Test Program</a></li><li><a href="#common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</a></li><li><a href="#important-precautions-and-useful-tips">Important Precautions and Useful Tips</a></li><li><a href="#final-installation-verification-checklist">Final Installation Verification Checklist</a></li></ol></details>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#introduction-to-nodejs-and-npm">Introduction to Node.js and npm</a></li><li><a href="#official-website-and-download-link">Official Website and Download Link</a></li><li><a href="#selecting-the-appropriate-version">Selecting the Appropriate Version</a></li><li><a href="#downloading-nodejs">Downloading Node.js</a></li><li><a href="#installing-nodejs">Installing Node.js</a></li><li><a href="#initial-configuration-and-setup">Initial Configuration and Setup</a></li><li><a href="#configuration-of-environment-variables">Configuration of Environment Variables</a></li><li><a href="#installation-of-necessary-packages">Installation of Necessary Packages</a></li><li><a href="#launching-nodejs-for-the-first-time">Launching Node.js for the First Time</a></li><li><a href="#understanding-the-basic-interface">Understanding the Basic Interface</a></li><li><a href="#verification-of-successful-installation">Verification of Successful Installation</a></li><li><a href="#creating-and-running-a-simple-test-program">Creating and Running a Simple Test Program</a></li><li><a href="#common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</a></li></ol></details>
     <h2 id="introduction-to-nodejs-and-npm">Introduction to Node.js and npm</h2>
 <p><strong>Node.js</strong> is a program that runs JavaScript outside the web browser. Inside a browser, JavaScript can only work with the page; with Node.js, the same language can read and write files, start web servers, talk to databases and run command-line tools. Node.js is built on <strong>V8</strong>, the JavaScript engine of Google Chrome.</p>
 <p><strong>npm</strong> (Node Package Manager) is installed together with Node.js. It downloads and manages <strong>packages</strong> – ready-made libraries such as Express, React, the MongoDB driver and bcrypt – from the online npm registry, and records them in a project's <code>package.json</code> file. The related command <strong>npx</strong> runs a package's command without installing it permanently, as in <code>npx vite</code>.</p>
-<h2 id="purpose-and-relevance-in-the-textbook">Purpose and Relevance in the Textbook</h2>
-<table>
-<thead>
-<tr>
-<th>Where</th>
-<th>What Node.js and npm are used for</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Chapter 3 (QR code before Section 3.1.6)</td>
-<td>Creating React projects with <code>npm create vite@latest</code> and running <code>npm run dev</code></td>
-</tr>
-<tr>
-<td>Chapter 4</td>
-<td>Running React Router, Vitest and Playwright (<code>npm install -D vitest</code>, <code>npm init playwright@latest</code>)</td>
-</tr>
-<tr>
-<td>Chapter 5</td>
-<td>Event loop, modules, the <code>http</code> module, Express servers and REST APIs</td>
-</tr>
-<tr>
-<td>Chapter 6</td>
-<td>Database drivers (<code>mysql2</code>, <code>pg</code>, <code>mongodb</code>), <code>bcrypt</code>, <code>express-session</code>, <code>jsonwebtoken</code></td>
-</tr>
-<tr>
-<td>Chapters 7 and 8</td>
-<td>Webpack, caching headers, security middleware</td>
-</tr>
-<tr>
-<td>Practicals 7–19</td>
-<td>Every React and server practical</td>
-</tr>
-</tbody>
-</table>
-<p>The same installation is used for all these chapters; Node.js is installed only once.</p>
-<h2 id="hardware-and-software-requirements">Hardware and Software Requirements</h2>
-<table>
-<thead>
-<tr>
-<th>Item</th>
-<th>Requirement</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Operating system</td>
-<td>64-bit Windows 11 (or Windows 10)</td>
-</tr>
-<tr>
-<td>Processor</td>
-<td>x64 (Intel/AMD) or Arm64</td>
-</tr>
-<tr>
-<td>Memory</td>
-<td>4 GB minimum; 8 GB recommended for React development</td>
-</tr>
-<tr>
-<td>Disk space</td>
-<td>About 100 MB for Node.js; each project's <code>node_modules</code> folder takes 20–200 MB more</td>
-</tr>
-<tr>
-<td>Account rights</td>
-<td>Administrator rights (the installer writes to <code>C:\Program Files</code>)</td>
-</tr>
-<tr>
-<td>Internet</td>
-<td>Needed for the installer and for every <code>npm install</code></td>
-</tr>
-</tbody>
-</table>
-<h2 id="prerequisites-and-dependencies">Prerequisites and Dependencies</h2>
-<ul>
-<li><strong>Visual Studio Code</strong> should already be installed (<a href="vscode.html">guide</a>), with <strong>Command Prompt</strong> chosen as its default terminal profile.</li>
-<li>No other software is needed. Packages that contain compiled code, such as <code>bcrypt</code> (Practical 14), are distributed with ready-built Windows files, so the optional <em>Tools for Native Modules</em> (Step 8) are not required for this book.</li>
-</ul>
 <h2 id="official-website-and-download-link">Official Website and Download Link</h2>
 <ul>
 <li><strong>Official download page:</strong> <a href="https://nodejs.org/en/download">https://nodejs.org/en/download</a></li>
@@ -372,17 +296,6 @@ Platform: win32, CPU cores: 8
 </tr>
 </tbody>
 </table>
-<h2 id="important-precautions-and-useful-tips">Important Precautions and Useful Tips</h2>
-<ul>
-<li><strong>Never copy or submit the <code>node_modules</code> folder.</strong> It is large and is recreated with <code>npm install</code>. When you share a project, share <code>package.json</code> and the source files only (the ZIP files on this website already exclude it).</li>
-<li>Keep <code>package-lock.json</code> in your projects; it records the exact package versions so that <code>npm install</code> gives the same result on another computer.</li>
-<li>Run <code>npm install</code> again whenever <code>package.json</code> changes.</li>
-<li>To update Node.js later, download the newer LTS installer and run it; it upgrades the existing installation.</li>
-<li>Students who need several Node.js versions can use a version manager such as <em>nvm for Windows</em>, but it is not needed for this book.</li>
-</ul>
-<h2 id="final-installation-verification-checklist">Final Installation Verification Checklist</h2>
-<ul class="checklist" data-key="nodejs"><li><label><input type="checkbox"> <code>node -v</code> prints <code>v26.…</code> (or <code>v24.…</code>) in a new Command Prompt window.</label></li><li><label><input type="checkbox"> <code>npm -v</code> prints a version number.</label></li><li><label><input type="checkbox"> <code>node -v</code> also works in the VS Code terminal.</label></li><li><label><input type="checkbox"> <code>node hello.js</code> prints the greeting and the Node.js version.</label></li><li><label><input type="checkbox"> <code>npm install express</code> completes without errors.</label></li><li><label><input type="checkbox"> The Express test server shows its message at <code>http://localhost:3000</code> and stops with <kbd>Ctrl</kbd>+<kbd>C</kbd>.</label></li></ul>
-<p><strong>Next:</strong> <a href="postman.html">Postman</a>. To create your first React project, follow <em>Project Setup</em> in <a href="../practicals/react-hooks.html">Practical 7</a>.</p>
     <nav class="prevnext" aria-label="Previous and next"><a class="prev" href="xampp.html"><span>Previous</span>XAMPP (MySQL/MariaDB Server)</a><a class="next" href="postman.html"><span>Next</span>Postman</a></nav>
   </main>
 </div>

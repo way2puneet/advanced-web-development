@@ -23,118 +23,9 @@
 <div class="layout">
   <main id="content" tabindex="-1">
     <p class="kicker">Practical 11 · 10 of 18 prescribed exercises</p><h1>Simple Web Server with Node.js and Express.js</h1>
-    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#learning-objectives">Learning Objectives</a></li><li><a href="#software-and-tools-required">Software and Tools Required</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#conceptual-background">Conceptual Background</a></li><li><a href="#problem-statement">Problem Statement</a></li><li><a href="#project-folder-structure">Project Folder Structure</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#required-packages-and-dependencies">Required Packages and Dependencies</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
+    <details class="toc" open><summary>On this page</summary><ol><li><a href="#aim">Aim</a></li><li><a href="#project-setup">Project Setup</a></li><li><a href="#step-by-step-implementation">Step-by-Step Implementation</a></li><li><a href="#complete-source-code">Complete Source Code</a></li><li><a href="#explanation-of-the-source-code">Explanation of the Source Code</a></li><li><a href="#steps-to-execute-the-program">Steps to Execute the Program</a></li><li><a href="#output">Output</a></li><li><a href="#testing-and-verification">Testing and Verification</a></li><li><a href="#common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#result">Result</a></li><li><a href="#viva-voce-questions-with-answers">Viva-Voce Questions with Answers</a></li><li><a href="#additional-practice-tasks">Additional Practice Tasks</a></li><li><a href="#downloadable-source-code">Downloadable Source Code</a></li></ol></details>
     <div class="statement"><p class="label">Prescribed exercise</p><p>Set up a simple web server using Node.js and Express.js.</p><p class="book-ref"><strong>In the book:</strong> Program 5.11 (Chapter 5)</p><div class="actions"><a class="btn" href="../downloads/express-server.zip" download>Download source code (ZIP, 5 KB)</a><span class="chip">Runs on your computer (needs Node.js)</span></div></div><h2 id="aim">Aim</h2>
 <p>To set up a simple web server with <strong>Node.js</strong> and <strong>Express.js</strong> that serves static files from a <code>public</code> folder, answers JSON API routes for notices (GET all, GET one, POST), uses its own logging middleware and built-in middleware, and handles unknown routes and errors with proper status codes.</p>
-<h2 id="learning-objectives">Learning Objectives</h2>
-<ol>
-<li>Create a Node.js project with <code>package.json</code>, ECMAScript modules and npm scripts.</li>
-<li>Create an Express application, define routes with <code>app.get()</code>/<code>app.post()</code> and start it with <code>app.listen()</code>.</li>
-<li>Read route parameters (<code>req.params</code>) and JSON bodies (<code>req.body</code>).</li>
-<li>Write custom middleware and use the built-in middleware <code>express.static()</code> and <code>express.json()</code>.</li>
-<li>Group routes with <code>express.Router()</code>.</li>
-<li>Return correct status codes and handle 404s and errors centrally.</li>
-</ol>
-<h2 id="software-and-tools-required">Software and Tools Required</h2>
-<table>
-<thead>
-<tr>
-<th>Tool</th>
-<th>Purpose</th>
-<th>Guide</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Node.js 26 LTS with npm</td>
-<td>Running the server</td>
-<td><a href="../installations/nodejs.html">Install</a></td>
-</tr>
-<tr>
-<td>VS Code</td>
-<td>Editing; integrated terminal</td>
-<td><a href="../installations/vscode.html">Install</a></td>
-</tr>
-<tr>
-<td>Browser</td>
-<td>Opening the page and GET routes</td>
-<td>Built into the browser</td>
-</tr>
-<tr>
-<td>Postman (or <code>curl</code>)</td>
-<td>Sending the POST request</td>
-<td><a href="../installations/postman.html">Install</a></td>
-</tr>
-</tbody>
-</table>
-<h2 id="prerequisites">Prerequisites</h2>
-<ul>
-<li>Sections 5.1–5.5 of the book (Node.js, event-driven and asynchronous I/O, modules, server-side development with Express), Programs 5.8–5.11.</li>
-</ul>
-<h2 id="conceptual-background">Conceptual Background</h2>
-<p><strong>Node.js</strong> runs JavaScript on the server. Its built-in <code>http</code> module can create a web server (Program 5.8), but every route, header and body must then be handled by hand. <strong>Express</strong> is a small framework on top of <code>http</code> that provides:</p>
-<ul>
-<li><strong>Routing</strong> – <code>app.get('/path', handler)</code>, <code>app.post(...)</code>, with parameters such as <code>/:id</code>;</li>
-<li><strong>Request and response helpers</strong> – <code>req.params</code>, <code>req.query</code>, <code>req.body</code>, <code>res.json()</code>, <code>res.status()</code>, <code>res.send()</code>;</li>
-<li><strong>Middleware</strong> – functions <code>(req, res, next)</code> that run in order for each request and can read or change <code>req</code>/<code>res</code>, end the response, or call <code>next()</code> to pass control on.</li>
-</ul>
-<table>
-<thead>
-<tr>
-<th>Middleware in this practical</th>
-<th>Kind</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Logger <code>(req, res, next) =&gt; { console.log(...); next(); }</code></td>
-<td>Custom (application-level)</td>
-<td>Prints the time, method and URL of every request</td>
-</tr>
-<tr>
-<td><code>express.static('public')</code></td>
-<td>Built-in</td>
-<td>Sends files such as <code>index.html</code>, <code>style.css</code>, <code>app.js</code> from the <code>public</code> folder</td>
-</tr>
-<tr>
-<td><code>express.json({ limit: '10kb' })</code></td>
-<td>Built-in</td>
-<td>Parses JSON request bodies into <code>req.body</code>; rejects bodies larger than 10 KB</td>
-</tr>
-<tr>
-<td><code>Router</code> mounted at <code>/api/v1/notices</code></td>
-<td>Router-level</td>
-<td>Groups the notice routes in their own file</td>
-</tr>
-<tr>
-<td>404 handler <code>(req, res) =&gt; …</code> (last)</td>
-<td>Custom</td>
-<td>Runs when no route matched</td>
-</tr>
-<tr>
-<td>Error handler <code>(err, req, res, next) =&gt; …</code></td>
-<td>Error-handling</td>
-<td>Recognised by Express because it has <strong>four</strong> parameters</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Status codes</strong> tell the client what happened: <code>200 OK</code>, <code>201 Created</code> (a new resource was made), <code>400 Bad Request</code> (invalid input), <code>404 Not Found</code>, <code>500 Internal Server Error</code>.</p>
-<p><strong>Express 5</strong>, used by the book and this practical, passes errors from <code>async</code> route handlers to the error handler automatically and requires Node.js 18 or later.</p>
-<h2 id="problem-statement">Problem Statement</h2>
-<p>Create a Student Portal server on port 3000 (or the port in the environment variable <code>PORT</code>) that: logs every request; serves a home page from <code>public/</code> which lists the notices and has a form to add one; offers <code>GET /api/v1/notices</code>, <code>GET /api/v1/notices/:id</code> (404 if missing), <code>POST /api/v1/notices</code> (201 with the new notice; 400 if the title is missing, blank or longer than 100 characters), <code>GET /api/v1/time</code> and <code>GET /hello/:name</code>; answers 400 for invalid JSON and 404 JSON for any other route.</p>
-<h2 id="project-folder-structure">Project Folder Structure</h2>
-<div class="code output"><div class="code-head"><span class="code-name">Folder structure</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>practical-11-express-server/
-├── package.json          "type": "module", scripts, dependency on express
-├── .gitignore            node_modules/ and .env
-├── server.js             the Express application
-├── routes/
-│   └── notices.js        Router for /api/v1/notices
-└── public/               static files sent by express.static()
-    ├── index.html
-    ├── style.css
-    └── app.js            browser code that calls the API
-</code></pre></div>
 <h2 id="project-setup">Project Setup</h2>
 <div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="k">md</span> C:\awd\practical-11-express-server
 <span class="k">cd</span> C:\awd\practical-11-express-server
@@ -143,24 +34,6 @@ npm install express
 code .
 </code></pre></div>
 <p><code>npm init -y</code> creates <code>package.json</code>. Open it and add <code>"type": "module"</code> (so that <code>import</code> works) and the two scripts shown in the complete code. Then create the folders <code>routes</code> and <code>public</code> and the files.</p>
-<h2 id="required-packages-and-dependencies">Required Packages and Dependencies</h2>
-<table>
-<thead>
-<tr>
-<th>Package</th>
-<th>Version range</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>express</code></td>
-<td>^5.3</td>
-<td>Web framework</td>
-</tr>
-</tbody>
-</table>
-<p>The <code>node:http</code>, <code>node:fs</code> and other core modules need no installation. The script <code>dev</code> uses Node's built-in <code>--watch</code> option, which restarts the server when a file is saved, so no extra tool such as nodemon is needed.</p>
 <h2 id="step-by-step-implementation">Step-by-Step Implementation</h2>
 <ol>
 <li><strong><code>package.json</code>:</strong> <code>"type": "module"</code>, <code>"start": "node server.js"</code>, <code>"dev": "node --watch server.js"</code>.</li>
