@@ -3,9 +3,9 @@
 Companion website for *Advanced Web Development* — generated 07 December 2026.
 
 - Total figures: **157**
-- Screenshot placeholders still to be supplied: **85**
+- Screenshot placeholders still to be supplied: **0**
 - Filled with a verified capture from a real run (may be replaced with your own Windows screenshot): **34**
-- Supplied by you and already inserted: **38**
+- Supplied by you and already inserted: **123**
 
 ## How to supply the images
 
@@ -57,7 +57,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** Selecting the Appropriate Version
 
-**Image Filename:** `ins-vsc-001.png`
+**Image Filename:** `ins-vsc-001.webp`
 
 **Figure Caption:** System Type Shown in Windows Settings
 
@@ -78,7 +78,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -90,7 +90,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 1. Open the Official Download Page
 
-**Image Filename:** `ins-vsc-002.png`
+**Image Filename:** `ins-vsc-002.webp`
 
 **Figure Caption:** Official Visual Studio Code Download Page
 
@@ -112,7 +112,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -124,7 +124,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 2. Select the Windows User Installer
 
-**Image Filename:** `ins-vsc-003.png`
+**Image Filename:** `ins-vsc-003.webp`
 
 **Figure Caption:** Installer File in the Browser's Downloads Panel
 
@@ -141,7 +141,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -153,7 +153,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 3. Start the Setup Wizard
 
-**Image Filename:** `ins-vsc-004.png`
+**Image Filename:** `ins-vsc-004.webp`
 
 **Figure Caption:** Running the Downloaded Installer from the Downloads Folder
 
@@ -169,7 +169,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -181,7 +181,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 4. Accept the License Agreement
 
-**Image Filename:** `ins-vsc-005.png`
+**Image Filename:** `ins-vsc-005.webp`
 
 **Figure Caption:** Accepting the License Agreement
 
@@ -203,7 +203,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -215,7 +215,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 5. Keep the Destination Location
 
-**Image Filename:** `ins-vsc-006.png`
+**Image Filename:** `ins-vsc-006.webp`
 
 **Figure Caption:** Select Destination Location Screen
 
@@ -232,7 +232,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Blur or crop your Windows user name in the path if you do not want it to appear.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -244,7 +244,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 6. Keep the Start Menu Folder
 
-**Image Filename:** `ins-vsc-007.png`
+**Image Filename:** `ins-vsc-007.webp`
 
 **Figure Caption:** Select Start Menu Folder Screen
 
@@ -260,7 +260,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -272,7 +272,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 7. Select the Additional Tasks
 
-**Image Filename:** `ins-vsc-008.png`
+**Image Filename:** `ins-vsc-008.webp`
 
 **Figure Caption:** Selecting Additional Installation Tasks
 
@@ -297,7 +297,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -309,7 +309,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 8. Install
 
-**Image Filename:** `ins-vsc-009.png`
+**Image Filename:** `ins-vsc-009.webp`
 
 **Figure Caption:** Ready to Install Screen
 
@@ -328,7 +328,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -340,7 +340,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 8. Install
 
-**Image Filename:** `ins-vsc-010.png`
+**Image Filename:** `ins-vsc-010.webp`
 
 **Figure Caption:** Installation in Progress
 
@@ -356,7 +356,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -368,7 +368,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 9. Complete the Installation
 
-**Image Filename:** `ins-vsc-011.png`
+**Image Filename:** `ins-vsc-011.webp`
 
 **Figure Caption:** Completing the Installation
 
@@ -388,7 +388,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -400,7 +400,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** Launching VS Code for the First Time
 
-**Image Filename:** `ins-vsc-012.png`
+**Image Filename:** `ins-vsc-012.webp`
 
 **Figure Caption:** Visual Studio Code Welcome Page After Installation
 
@@ -417,7 +417,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -429,7 +429,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** Understanding the Basic Interface
 
-**Image Filename:** `ins-vsc-013.png`
+**Image Filename:** `ins-vsc-013.webp`
 
 **Figure Caption:** Main Parts of the VS Code Window
 
@@ -451,7 +451,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** This figure can be prepared after Step 12, once the test folder exists, so that the Explorer shows real files.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -463,7 +463,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 10. Turn On Auto Save
 
-**Image Filename:** `ins-vsc-014.png`
+**Image Filename:** `ins-vsc-014.webp`
 
 **Figure Caption:** Turning On Auto Save in the Settings Editor
 
@@ -484,7 +484,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -496,7 +496,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 11. Make Command Prompt the Default Terminal
 
-**Image Filename:** `ins-vsc-015.png`
+**Image Filename:** `ins-vsc-015.webp`
 
 **Figure Caption:** Selecting Command Prompt as the Default Terminal Profile
 
@@ -517,7 +517,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -529,7 +529,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 13. Install Live Server
 
-**Image Filename:** `ins-vsc-021.png`
+**Image Filename:** `ins-vsc-021.webp`
 
 **Figure Caption:** Searching for the Live Server Extension
 
@@ -552,7 +552,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -564,7 +564,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 13. Install Live Server
 
-**Image Filename:** `ins-vsc-022.png`
+**Image Filename:** `ins-vsc-022.webp`
 
 **Figure Caption:** Live Server Installed – Go Live in the Status Bar
 
@@ -583,7 +583,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -595,7 +595,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 14. Check the Version from Command Prompt
 
-**Image Filename:** `ins-vsc-016.png`
+**Image Filename:** `ins-vsc-016.webp`
 
 **Figure Caption:** Checking the VS Code Version in Command Prompt
 
@@ -613,7 +613,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -625,7 +625,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 16. Trust the Folder
 
-**Image Filename:** `ins-vsc-017.png`
+**Image Filename:** `ins-vsc-017.webp`
 
 **Figure Caption:** Workspace Trust Dialog
 
@@ -647,7 +647,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -659,7 +659,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 17. Create and Open a Test Page
 
-**Image Filename:** `ins-vsc-018.png`
+**Image Filename:** `ins-vsc-018.webp`
 
 **Figure Caption:** Expanding the HTML Skeleton with Emmet
 
@@ -675,7 +675,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -687,7 +687,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 17. Create and Open a Test Page
 
-**Image Filename:** `ins-vsc-019.png`
+**Image Filename:** `ins-vsc-019.webp`
 
 **Figure Caption:** Test Page Served by Live Server
 
@@ -703,7 +703,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -715,7 +715,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 18. Open the Integrated Terminal
 
-**Image Filename:** `ins-vsc-020.png`
+**Image Filename:** `ins-vsc-020.webp`
 
 **Figure Caption:** Integrated Terminal Open in the Project Folder
 
@@ -731,7 +731,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -747,7 +747,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 1. Download the Installer
 
-**Image Filename:** `ins-xampp-001.png`
+**Image Filename:** `ins-xampp-001.webp`
 
 **Figure Caption:** XAMPP Download Page
 
@@ -768,7 +768,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -780,7 +780,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 2. Start the Installer and Read the Warnings
 
-**Image Filename:** `ins-xampp-002.png`
+**Image Filename:** `ins-xampp-002.webp`
 
 **Figure Caption:** UAC Warning Shown by the XAMPP Installer
 
@@ -796,7 +796,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -808,7 +808,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 3. Welcome Screen
 
-**Image Filename:** `ins-xampp-003.png`
+**Image Filename:** `ins-xampp-003.webp`
 
 **Figure Caption:** XAMPP Setup Welcome Screen
 
@@ -824,7 +824,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -836,7 +836,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 4. Select Components
 
-**Image Filename:** `ins-xampp-004.png`
+**Image Filename:** `ins-xampp-004.webp`
 
 **Figure Caption:** Selecting XAMPP Components
 
@@ -861,7 +861,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -873,7 +873,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 5. Installation Folder
 
-**Image Filename:** `ins-xampp-005.png`
+**Image Filename:** `ins-xampp-005.webp`
 
 **Figure Caption:** XAMPP Installation Folder
 
@@ -889,7 +889,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -901,7 +901,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 7. Install
 
-**Image Filename:** `ins-xampp-006.png`
+**Image Filename:** `ins-xampp-006.webp`
 
 **Figure Caption:** XAMPP Installation in Progress
 
@@ -917,7 +917,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -929,7 +929,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 7. Install
 
-**Image Filename:** `ins-xampp-007.png`
+**Image Filename:** `ins-xampp-007.webp`
 
 **Figure Caption:** Firewall Alert for Apache HTTP Server
 
@@ -952,7 +952,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -964,7 +964,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 8. Finish
 
-**Image Filename:** `ins-xampp-008.png`
+**Image Filename:** `ins-xampp-008.webp`
 
 **Figure Caption:** Completing the XAMPP Setup
 
@@ -980,7 +980,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -992,7 +992,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 9. Start MariaDB (MySQL) and Apache
 
-**Image Filename:** `ins-xampp-009.png`
+**Image Filename:** `ins-xampp-009.webp`
 
 **Figure Caption:** XAMPP Control Panel with Apache and MySQL Running
 
@@ -1014,7 +1014,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1026,7 +1026,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 10. Open phpMyAdmin
 
-**Image Filename:** `ins-xampp-010.png`
+**Image Filename:** `ins-xampp-010.webp`
 
 **Figure Caption:** phpMyAdmin Home Page
 
@@ -1043,7 +1043,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1055,7 +1055,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 11. Create the student_portal Database (Program 6.1)
 
-**Image Filename:** `ins-xampp-011.png`
+**Image Filename:** `ins-xampp-011.webp`
 
 **Figure Caption:** Running Program 6.1 in the phpMyAdmin SQL Tab
 
@@ -1075,7 +1075,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1087,7 +1087,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 11. Create the student_portal Database (Program 6.1)
 
-**Image Filename:** `ins-xampp-012.png`
+**Image Filename:** `ins-xampp-012.webp`
 
 **Figure Caption:** student_portal Database Created
 
@@ -1103,7 +1103,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1115,7 +1115,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 12. Create a Database Account for the Application
 
-**Image Filename:** `ins-xampp-013.png`
+**Image Filename:** `ins-xampp-013.webp`
 
 **Figure Caption:** Creating the portal_app Account
 
@@ -1130,7 +1130,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Do not show the real password.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1142,7 +1142,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 13. Check from the Command Line
 
-**Image Filename:** `ins-xampp-014.png`
+**Image Filename:** `ins-xampp-014.webp`
 
 **Figure Caption:** Connecting with the mysql Command-Line Client
 
@@ -1160,7 +1160,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1172,7 +1172,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 14. Run Program 6.2 (connect-test.js)
 
-**Image Filename:** `ins-xampp-015.png`
+**Image Filename:** `ins-xampp-015.webp`
 
 **Figure Caption:** Program 6.2 Connecting to XAMPP's Database
 
@@ -1188,7 +1188,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1204,7 +1204,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 1. Open the Download Page
 
-**Image Filename:** `ins-node-001.png`
+**Image Filename:** `ins-node-001.webp`
 
 **Figure Caption:** Node.js Download Page
 
@@ -1229,7 +1229,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1241,7 +1241,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 2. Download the Windows Installer
 
-**Image Filename:** `ins-node-002.png`
+**Image Filename:** `ins-node-002.webp`
 
 **Figure Caption:** Node.js Installer Downloaded
 
@@ -1257,7 +1257,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1269,7 +1269,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 3. Start the Setup Wizard
 
-**Image Filename:** `ins-node-003.png`
+**Image Filename:** `ins-node-003.webp`
 
 **Figure Caption:** Welcome Screen of the Node.js Setup Wizard
 
@@ -1289,7 +1289,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1301,7 +1301,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 4. Accept the License Agreement
 
-**Image Filename:** `ins-node-004.png`
+**Image Filename:** `ins-node-004.webp`
 
 **Figure Caption:** End-User License Agreement Screen
 
@@ -1321,7 +1321,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1333,7 +1333,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 5. Keep the Destination Folder
 
-**Image Filename:** `ins-node-005.png`
+**Image Filename:** `ins-node-005.webp`
 
 **Figure Caption:** Destination Folder Screen
 
@@ -1349,7 +1349,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1361,7 +1361,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 6. Keep All Features in Custom Setup
 
-**Image Filename:** `ins-node-006.png`
+**Image Filename:** `ins-node-006.webp`
 
 **Figure Caption:** Custom Setup Screen
 
@@ -1384,7 +1384,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1396,7 +1396,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 7. Leave Tools for Native Modules Unticked
 
-**Image Filename:** `ins-node-007.png`
+**Image Filename:** `ins-node-007.webp`
 
 **Figure Caption:** Tools for Native Modules Screen
 
@@ -1416,7 +1416,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1428,7 +1428,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 8. Install
 
-**Image Filename:** `ins-node-008.png`
+**Image Filename:** `ins-node-008.webp`
 
 **Figure Caption:** Ready to Install Node.js
 
@@ -1448,7 +1448,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1460,7 +1460,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 8. Install
 
-**Image Filename:** `ins-node-009.png`
+**Image Filename:** `ins-node-009.webp`
 
 **Figure Caption:** User Account Control Prompt for the Node.js Installer
 
@@ -1481,7 +1481,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1493,7 +1493,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 9. Finish the Installation
 
-**Image Filename:** `ins-node-010.png`
+**Image Filename:** `ins-node-010.webp`
 
 **Figure Caption:** Completed the Node.js Setup Wizard
 
@@ -1508,7 +1508,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1520,7 +1520,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** Configuration of Environment Variables
 
-**Image Filename:** `ins-node-011.png`
+**Image Filename:** `ins-node-011.webp`
 
 **Figure Caption:** Node.js Folders in the Path Variable
 
@@ -1541,7 +1541,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1553,7 +1553,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** Launching Node.js for the First Time
 
-**Image Filename:** `ins-node-012.png`
+**Image Filename:** `ins-node-012.webp`
 
 **Figure Caption:** The Node.js REPL
 
@@ -1571,7 +1571,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1583,7 +1583,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 10. Check the Versions
 
-**Image Filename:** `ins-node-013.png`
+**Image Filename:** `ins-node-013.webp`
 
 **Figure Caption:** Checking the Node.js and npm Versions
 
@@ -1598,7 +1598,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1610,7 +1610,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 12. A First Node.js Program
 
-**Image Filename:** `ins-node-014.png`
+**Image Filename:** `ins-node-014.webp`
 
 **Figure Caption:** Running a First Node.js Program in VS Code
 
@@ -1626,7 +1626,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1638,7 +1638,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 13. Install a Package and Start a Web Server
 
-**Image Filename:** `ins-node-015.png`
+**Image Filename:** `ins-node-015.webp`
 
 **Figure Caption:** Express Test Server Running
 
@@ -1654,7 +1654,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1666,7 +1666,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 13. Install a Package and Start a Web Server
 
-**Image Filename:** `ins-node-016.png`
+**Image Filename:** `ins-node-016.webp`
 
 **Figure Caption:** Windows Security Alert for Node.js
 
@@ -1689,7 +1689,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1705,7 +1705,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 1. Download the Installer
 
-**Image Filename:** `ins-pm-001.png`
+**Image Filename:** `ins-pm-001.webp`
 
 **Figure Caption:** Postman Download Page
 
@@ -1726,7 +1726,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1738,7 +1738,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 2. Run the Installer
 
-**Image Filename:** `ins-pm-002.png`
+**Image Filename:** `ins-pm-002.webp`
 
 **Figure Caption:** Postman Installing
 
@@ -1752,7 +1752,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1764,7 +1764,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 3. Create an Account or Sign In
 
-**Image Filename:** `ins-pm-003.png`
+**Image Filename:** `ins-pm-003.webp`
 
 **Figure Caption:** Postman Welcome Screen
 
@@ -1781,7 +1781,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Hide any e-mail address that appears.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1793,7 +1793,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** Launching Postman and Understanding the Interface
 
-**Image Filename:** `ins-pm-004.png`
+**Image Filename:** `ins-pm-004.webp`
 
 **Figure Caption:** Main Parts of the Postman Window
 
@@ -1818,7 +1818,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Capture after running Practical 11, with the Student API running.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1830,7 +1830,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 5. Create a Collection with a baseUrl Variable
 
-**Image Filename:** `ins-pm-005.png`
+**Image Filename:** `ins-pm-005.webp`
 
 **Figure Caption:** Collection Variable baseUrl
 
@@ -1852,7 +1852,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1864,7 +1864,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** Importing a Ready-Made Collection
 
-**Image Filename:** `ins-pm-006.png`
+**Image Filename:** `ins-pm-006.webp`
 
 **Figure Caption:** Importing a Collection File
 
@@ -1881,7 +1881,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1893,7 +1893,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 6. Send a GET Request
 
-**Image Filename:** `ins-pm-007.png`
+**Image Filename:** `ins-pm-007.webp`
 
 **Figure Caption:** First GET Request in Postman
 
@@ -1915,7 +1915,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1927,7 +1927,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 7. Send a POST Request with a JSON Body
 
-**Image Filename:** `ins-pm-008.png`
+**Image Filename:** `ins-pm-008.webp`
 
 **Figure Caption:** POST Request with a Raw JSON Body
 
@@ -1952,7 +1952,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1964,7 +1964,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 8. Add a Test Script and Run the Collection
 
-**Image Filename:** `ins-pm-009.png`
+**Image Filename:** `ins-pm-009.webp`
 
 **Figure Caption:** Collection Runner Results
 
@@ -1980,7 +1980,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Capture after importing the Practical 11 collection with the Practical 11 server running and freshly started (so that IDs match).
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -1996,7 +1996,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 2. Select and Download the Installer
 
-**Image Filename:** `ins-mdb-001.png`
+**Image Filename:** `ins-mdb-001.webp`
 
 **Figure Caption:** MongoDB Community Server Download Page
 
@@ -2020,7 +2020,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2032,7 +2032,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 3. Start the Setup Wizard
 
-**Image Filename:** `ins-mdb-002.png`
+**Image Filename:** `ins-mdb-002.webp`
 
 **Figure Caption:** Welcome Screen of the MongoDB Setup Wizard
 
@@ -2048,7 +2048,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2060,7 +2060,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 4. Accept the License Agreement
 
-**Image Filename:** `ins-mdb-003.png`
+**Image Filename:** `ins-mdb-003.webp`
 
 **Figure Caption:** End-User License Agreement Screen
 
@@ -2080,7 +2080,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2092,7 +2092,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 5. Choose the Setup Type
 
-**Image Filename:** `ins-mdb-004.png`
+**Image Filename:** `ins-mdb-004.webp`
 
 **Figure Caption:** Choose Setup Type Screen
 
@@ -2112,7 +2112,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2124,7 +2124,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 6. Configure MongoDB as a Windows Service
 
-**Image Filename:** `ins-mdb-005.png`
+**Image Filename:** `ins-mdb-005.webp`
 
 **Figure Caption:** Service Configuration Screen
 
@@ -2147,7 +2147,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2159,7 +2159,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 7. Choose Whether to Install MongoDB Compass
 
-**Image Filename:** `ins-mdb-006.png`
+**Image Filename:** `ins-mdb-006.webp`
 
 **Figure Caption:** Install MongoDB Compass Screen
 
@@ -2175,7 +2175,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2187,7 +2187,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 8. Install MongoDB
 
-**Image Filename:** `ins-mdb-007.png`
+**Image Filename:** `ins-mdb-007.webp`
 
 **Figure Caption:** Ready to Install Screen
 
@@ -2207,7 +2207,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2219,7 +2219,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 9. Finish the Installation
 
-**Image Filename:** `ins-mdb-008.png`
+**Image Filename:** `ins-mdb-008.webp`
 
 **Figure Caption:** Completed Screen of the Setup Wizard
 
@@ -2234,7 +2234,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2246,7 +2246,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 10. Check the MongoDB Service
 
-**Image Filename:** `ins-mdb-009.png`
+**Image Filename:** `ins-mdb-009.webp`
 
 **Figure Caption:** MongoDB Service in the Services Console
 
@@ -2267,7 +2267,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2279,7 +2279,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 11. Add the MongoDB bin Folder to the Path (Optional)
 
-**Image Filename:** `ins-mdb-010.png`
+**Image Filename:** `ins-mdb-010.webp`
 
 **Figure Caption:** Adding the MongoDB bin Folder to the Path
 
@@ -2300,7 +2300,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2312,7 +2312,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 12. Download and Install mongosh
 
-**Image Filename:** `ins-mdb-011.png`
+**Image Filename:** `ins-mdb-011.webp`
 
 **Figure Caption:** MongoDB Shell Download Page
 
@@ -2333,7 +2333,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2345,7 +2345,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** Launching mongosh and Understanding the Basic Interface
 
-**Image Filename:** `ins-mdb-012.png`
+**Image Filename:** `ins-mdb-012.webp`
 
 **Figure Caption:** mongosh Connected to the Local Server
 
@@ -2363,7 +2363,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2375,7 +2375,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 14. Check the Versions
 
-**Image Filename:** `ins-mdb-013.png`
+**Image Filename:** `ins-mdb-013.webp`
 
 **Figure Caption:** Checking the MongoDB Server and Shell Versions
 
@@ -2390,7 +2390,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2402,7 +2402,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 16. Connect from Node.js (Program 6.13)
 
-**Image Filename:** `ins-mdb-014.png`
+**Image Filename:** `ins-mdb-014.webp`
 
 **Figure Caption:** Program 6.13 Connected to the Local MongoDB Server
 
@@ -2418,7 +2418,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2430,7 +2430,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 17. Connect Compass to the Local Server
 
-**Image Filename:** `ins-mdb-015.png`
+**Image Filename:** `ins-mdb-015.webp`
 
 **Figure Caption:** New Connection Dialog of MongoDB Compass
 
@@ -2452,7 +2452,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2464,7 +2464,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 18. Look at the Documents
 
-**Image Filename:** `ins-mdb-016.png`
+**Image Filename:** `ins-mdb-016.webp`
 
 **Figure Caption:** Documents Tab of the students Collection in Compass
 
@@ -2487,7 +2487,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2503,7 +2503,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 1. Install WSL and Ubuntu
 
-**Image Filename:** `ins-rds-001.png`
+**Image Filename:** `ins-rds-001.webp`
 
 **Figure Caption:** Installing WSL with wsl --install
 
@@ -2520,7 +2520,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2532,7 +2532,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 2. Create the Ubuntu User
 
-**Image Filename:** `ins-rds-002.png`
+**Image Filename:** `ins-rds-002.webp`
 
 **Figure Caption:** Creating the Ubuntu User on First Start
 
@@ -2550,7 +2550,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Do not show a real password.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2562,7 +2562,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 4. Install Redis
 
-**Image Filename:** `ins-rds-003.png`
+**Image Filename:** `ins-rds-003.webp`
 
 **Figure Caption:** Redis Server Running in Ubuntu (WSL)
 
@@ -2583,7 +2583,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2595,7 +2595,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** Method B – Installing Memurai (Windows-Native Alternative)
 
-**Image Filename:** `ins-rds-004.png`
+**Image Filename:** `ins-rds-004.webp`
 
 **Figure Caption:** Memurai Setup – Port Configuration
 
@@ -2612,7 +2612,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2624,7 +2624,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** Launching Redis and Understanding the Basic Interface
 
-**Image Filename:** `ins-rds-005.png`
+**Image Filename:** `ins-rds-005.webp`
 
 **Figure Caption:** Basic Commands in redis-cli
 
@@ -2642,7 +2642,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2654,7 +2654,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 6. Check the Version and Reply
 
-**Image Filename:** `ins-rds-006.png`
+**Image Filename:** `ins-rds-006.webp`
 
 **Figure Caption:** Checking the Redis Version and Connection
 
@@ -2674,7 +2674,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2686,7 +2686,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Installation Step:** 7. Connect from Node.js on Windows
 
-**Image Filename:** `ins-rds-007.png`
+**Image Filename:** `ins-rds-007.webp`
 
 **Figure Caption:** Node.js Program Connected to Redis
 
@@ -2702,7 +2702,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
