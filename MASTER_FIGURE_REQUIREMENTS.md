@@ -1,11 +1,11 @@
 # MASTER FIGURE REQUIREMENTS
 
-Companion website for *Advanced Web Development* — generated 06 December 2026.
+Companion website for *Advanced Web Development* — generated 07 December 2026.
 
 - Total figures: **157**
-- Screenshot placeholders still to be supplied: **123**
+- Screenshot placeholders still to be supplied: **85**
 - Filled with a verified capture from a real run (may be replaced with your own Windows screenshot): **34**
-- Supplied by you and already inserted: **0**
+- Supplied by you and already inserted: **38**
 
 ## How to supply the images
 
@@ -2779,7 +2779,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/g
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-01-003.png`
+**Image Filename:** `prc-01-003.webp`
 
 **Figure Caption:** Grid Overlay in Chrome DevTools
 
@@ -2799,7 +2799,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/g
 
 **Additional Instructions:** Capture on Windows in Chrome; turn on "Show area names" in the Layout pane.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2874,7 +2874,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/c
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-02-003.png`
+**Image Filename:** `prc-02-003.webp`
 
 **Figure Caption:** Animations Drawer in Chrome DevTools
 
@@ -2895,7 +2895,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/c
 
 **Additional Instructions:** Capture on Windows in Chrome; open the drawer with Ctrl+Shift+P > Show Animations.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -2970,7 +2970,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/a
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-03-003.png`
+**Image Filename:** `prc-03-003.webp`
 
 **Figure Caption:** Accessibility Pane for the Selected Tab
 
@@ -2991,7 +2991,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/a
 
 **Additional Instructions:** Capture on Windows in Chrome after clicking the Practical tab.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -3003,7 +3003,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/a
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-03-004.png`
+**Image Filename:** `prc-03-004.webp`
 
 **Figure Caption:** Lighthouse Accessibility Report
 
@@ -3019,7 +3019,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/a
 
 **Additional Instructions:** Run Lighthouse in Chrome on Windows with only the Accessibility category selected and Mobile device.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -3093,7 +3093,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/f
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-04-003.png`
+**Image Filename:** `prc-04-003.webp`
 
 **Figure Caption:** monitorEvents Showing Custom Events in the Console
 
@@ -3109,7 +3109,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/f
 
 **Additional Instructions:** Capture on Windows in Chrome.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -3182,7 +3182,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/l
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-05-003.png`
+**Image Filename:** `prc-05-003.webp`
 
 **Figure Caption:** Network Panel Showing Images Requested While Scrolling
 
@@ -3204,7 +3204,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/l
 
 **Additional Instructions:** Capture on Windows in Chrome while scrolling slowly; Slow 4G throttling makes the stagger clearer.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -3278,7 +3278,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-06-003.png`
+**Image Filename:** `prc-06-003.webp`
 
 **Figure Caption:** React Developer Tools Showing the Hooks of App
 
@@ -3295,7 +3295,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Additional Instructions:** Capture on Windows in Chrome with React Developer Tools installed, with the dev server running.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -3396,7 +3396,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-07-004.png`
+**Image Filename:** `prc-07-004.webp`
 
 **Figure Caption:** Redux DevTools Showing Dispatched Actions
 
@@ -3413,7 +3413,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Additional Instructions:** Requires the Redux DevTools browser extension; capture with npm run dev running.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -3542,7 +3542,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-08-005.png`
+**Image Filename:** `prc-08-005.webp`
 
 **Figure Caption:** Network Panel – No Page Reload During Navigation
 
@@ -3563,7 +3563,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Additional Instructions:** Capture on Windows with npm run dev; filter Doc and click several menu links before capturing.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -3665,7 +3665,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-09-004.png`
+**Image Filename:** `prc-09-004.webp`
 
 **Figure Caption:** Application Panel – Manifest and Installability
 
@@ -3682,7 +3682,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 
 **Additional Instructions:** Capture on Windows in Chrome with Live Server running.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -3694,7 +3694,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-09-005.png`
+**Image Filename:** `prc-09-005.webp`
 
 **Figure Caption:** Application Panel – Service Worker and Offline Checkbox
 
@@ -3716,7 +3716,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 
 **Additional Instructions:** Capture on Windows in Chrome.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -3728,7 +3728,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-09-006.png`
+**Image Filename:** `prc-09-006.webp`
 
 **Figure Caption:** Cache Storage Contents
 
@@ -3743,7 +3743,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 
 **Additional Instructions:** Capture on Windows in Chrome.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -3755,7 +3755,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-09-007.png`
+**Image Filename:** `prc-09-007.webp`
 
 **Figure Caption:** The PWA Installed and Running in Its Own Window
 
@@ -3771,7 +3771,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 
 **Additional Instructions:** Capture on Windows after installing from Chrome or Edge.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -3844,7 +3844,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/e
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-10-003.png`
+**Image Filename:** `prc-10-003.webp`
 
 **Figure Caption:** POST Request in Postman – 201 Created
 
@@ -3866,7 +3866,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/e
 
 **Additional Instructions:** Capture on Windows with the server freshly started (so the new id is 3).
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -3878,7 +3878,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/e
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-10-004.png`
+**Image Filename:** `prc-10-004.webp`
 
 **Figure Caption:** Server Running in the VS Code Terminal
 
@@ -3894,7 +3894,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/e
 
 **Additional Instructions:** Capture on Windows.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -3910,7 +3910,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-11-001.png`
+**Image Filename:** `prc-11-001.webp`
 
 **Figure Caption:** Postman – Creating a Student with POST (201 Created)
 
@@ -3934,7 +3934,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Additional Instructions:** Capture on Windows after importing the collection, with a freshly started server.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -3946,7 +3946,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-11-002.png`
+**Image Filename:** `prc-11-002.webp`
 
 **Figure Caption:** Postman – Validation Errors (400 Bad Request)
 
@@ -3962,7 +3962,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Additional Instructions:** Capture on Windows.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -3974,7 +3974,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-11-003.png`
+**Image Filename:** `prc-11-003.webp`
 
 **Figure Caption:** Postman Collection Runner – All Tests Passed
 
@@ -3993,7 +3993,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Additional Instructions:** Capture on Windows with a freshly started server.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -4005,7 +4005,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-11-004.png`
+**Image Filename:** `prc-11-004.webp`
 
 **Figure Caption:** Server Terminal of the Student API
 
@@ -4021,7 +4021,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Additional Instructions:** Capture on Windows.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -4037,7 +4037,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-12-001.png`
+**Image Filename:** `prc-12-001.webp`
 
 **Figure Caption:** Running the MongoDB Scripts in the VS Code Terminal
 
@@ -4056,7 +4056,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Additional Instructions:** Capture on Windows with the MongoDB service running; run npm run reset first.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -4068,7 +4068,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-12-002.png`
+**Image Filename:** `prc-12-002.webp`
 
 **Figure Caption:** Documents in MongoDB Compass After npm run insert
 
@@ -4086,7 +4086,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Additional Instructions:** Capture after npm run reset and npm run insert.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -4098,7 +4098,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-12-003.png`
+**Image Filename:** `prc-12-003.webp`
 
 **Figure Caption:** Indexes Tab Showing the Unique rollNo Index
 
@@ -4114,7 +4114,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -4126,7 +4126,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-12-004.png`
+**Image Filename:** `prc-12-004.webp`
 
 **Figure Caption:** Statistics Route in the Browser
 
@@ -4141,7 +4141,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -4241,7 +4241,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/j
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-13-004.png`
+**Image Filename:** `prc-13-004.webp`
 
 **Figure Caption:** Bearer Token in Postman
 
@@ -4264,7 +4264,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/j
 
 **Additional Instructions:** Capture on Windows; use a test account only.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -4276,7 +4276,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/j
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-13-005.png`
+**Image Filename:** `prc-13-005.webp`
 
 **Figure Caption:** Decoded JWT – Header and Payload
 
@@ -4292,7 +4292,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/j
 
 **Additional Instructions:** Use a token from a local test account only, and do not reveal the secret.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -4367,7 +4367,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/w
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-14-003.png`
+**Image Filename:** `prc-14-003.webp`
 
 **Figure Caption:** WebSocket Frames in the DevTools Network Panel
 
@@ -4389,7 +4389,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/w
 
 **Additional Instructions:** Capture on Windows in Chrome with two users chatting.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -4401,7 +4401,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/w
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-14-004.png`
+**Image Filename:** `prc-14-004.webp`
 
 **Figure Caption:** Automatic Reconnection After the Server Restarts
 
@@ -4416,7 +4416,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/w
 
 **Additional Instructions:** Capture on Windows: stop the server, take the screenshot, then restart it.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -4490,7 +4490,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/s
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-15-003.png`
+**Image Filename:** `prc-15-003.webp`
 
 **Figure Caption:** EventStream Tab in Chrome DevTools
 
@@ -4511,7 +4511,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/s
 
 **Additional Instructions:** Capture on Windows in Chrome after publishing two or three notices.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -4523,7 +4523,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/s
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-15-004.png`
+**Image Filename:** `prc-15-004.webp`
 
 **Figure Caption:** Unread Count in the Browser Tab Title
 
@@ -4539,7 +4539,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/s
 
 **Additional Instructions:** Capture on Windows.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -4555,7 +4555,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-16-001.png`
+**Image Filename:** `prc-16-001.webp`
 
 **Figure Caption:** Benchmark Output in the VS Code Terminal
 
@@ -4571,7 +4571,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Additional Instructions:** Capture on Windows with Redis running in WSL or Memurai.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -4583,7 +4583,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-16-002.png`
+**Image Filename:** `prc-16-002.webp`
 
 **Figure Caption:** Cache Hit Headers in Postman
 
@@ -4605,7 +4605,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Additional Instructions:** Capture on Windows.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -4617,7 +4617,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-16-003.png`
+**Image Filename:** `prc-16-003.webp`
 
 **Figure Caption:** Cached Keys and TTL in redis-cli
 
@@ -4633,7 +4633,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Additional Instructions:** Capture within 60 seconds of requesting ?course=BCA.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -4649,7 +4649,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-17-001.png`
+**Image Filename:** `prc-17-001.webp`
 
 **Figure Caption:** explain.js Output in the VS Code Terminal
 
@@ -4665,7 +4665,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Additional Instructions:** Capture on Windows after npm run seed.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -4677,7 +4677,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-17-002.png`
+**Image Filename:** `prc-17-002.webp`
 
 **Figure Caption:** Compass Explain Plan Without an Index (COLLSCAN)
 
@@ -4698,7 +4698,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Additional Instructions:** Run npm run indexes:drop before capturing.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -4710,7 +4710,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-17-003.png`
+**Image Filename:** `prc-17-003.webp`
 
 **Figure Caption:** Compass Explain Plan with the Compound Index (IXSCAN)
 
@@ -4730,7 +4730,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Additional Instructions:** Enter sort { marks: -1 } and limit 20 in the Compass query options.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -4742,7 +4742,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-17-004.png`
+**Image Filename:** `prc-17-004.webp`
 
 **Figure Caption:** Indexes of the students Collection in Compass
 
@@ -4759,7 +4759,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -4858,7 +4858,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/f
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-18-004.png`
+**Image Filename:** `prc-18-004.webp`
 
 **Figure Caption:** Uploaded Files in the uploads Folder (VS Code Explorer)
 
@@ -4874,7 +4874,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/f
 
 **Additional Instructions:** Capture on Windows after uploading from the page.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
 
@@ -4886,7 +4886,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/f
 
 **Practical Stage:** Output
 
-**Image Filename:** `prc-18-005.png`
+**Image Filename:** `prc-18-005.webp`
 
 **Figure Caption:** Uploading with Postman form-data
 
@@ -4910,6 +4910,6 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/f
 
 **Additional Instructions:** Capture on Windows.
 
-**Status:** Placeholder — screenshot required
+**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
 
 ---
