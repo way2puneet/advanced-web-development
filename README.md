@@ -33,7 +33,7 @@ The repository contains only the generated static site (plain HTML, CSS and Java
 
 1. converts each guide and practical page from Markdown, highlighting code with Pygments;
 2. includes every source file of each practical directly from its project folder, so the page and the ZIP always match;
-3. replaces each `:::figure` placeholder with the image `<figure-id>.webp`, `.jpg` or `.png` from `static/images/<installations|practicals>/` if that file exists. An image listed in `static/images/sources.json` as a `generated illustration` gets an *Illustration* label in its caption;
+3. replaces each `:::figure` placeholder with the image `<figure-id>.webp`, `.jpg` or `.png` from `static/images/<installations|practicals>/` if that file exists. `static/images/sources.json` records which supplied images are generated illustrations (listed in MASTER_FIGURE_REQUIREMENTS.md; no label is shown on the site);
 4. builds the React demos with Vite, creates the ZIP files, the search index and `MASTER_FIGURE_REQUIREMENTS.md`.
 
 ## Replacing screenshot placeholders

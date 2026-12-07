@@ -78,7 +78,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -112,7 +112,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -141,7 +141,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -169,7 +169,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -203,7 +203,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -232,7 +232,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Blur or crop your Windows user name in the path if you do not want it to appear.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -260,7 +260,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -297,7 +297,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -328,7 +328,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -356,7 +356,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -388,7 +388,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -417,7 +417,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -451,7 +451,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** This figure can be prepared after Step 12, once the test folder exists, so that the Explorer shows real files.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -484,7 +484,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -517,7 +517,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -552,7 +552,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -583,7 +583,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -613,7 +613,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -647,7 +647,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -675,7 +675,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -703,7 +703,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -731,7 +731,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -768,7 +768,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -796,7 +796,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -824,7 +824,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -861,7 +861,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -889,7 +889,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -917,7 +917,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -952,7 +952,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -980,7 +980,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1014,7 +1014,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1043,7 +1043,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1075,7 +1075,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1103,7 +1103,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1130,7 +1130,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Do not show the real password.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1160,7 +1160,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1188,7 +1188,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1229,7 +1229,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1257,7 +1257,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1289,7 +1289,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1321,7 +1321,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1349,7 +1349,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1384,7 +1384,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1416,7 +1416,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1448,7 +1448,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1481,7 +1481,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1508,7 +1508,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1541,7 +1541,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1571,7 +1571,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1598,7 +1598,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1626,7 +1626,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1654,7 +1654,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1689,7 +1689,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1726,7 +1726,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1752,7 +1752,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1781,7 +1781,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Hide any e-mail address that appears.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1818,7 +1818,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Capture after running Practical 11, with the Student API running.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1852,7 +1852,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1881,7 +1881,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1915,7 +1915,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1952,7 +1952,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -1980,7 +1980,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Capture after importing the Practical 11 collection with the Practical 11 server running and freshly started (so that IDs match).
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2020,7 +2020,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2048,7 +2048,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2080,7 +2080,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2112,7 +2112,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2147,7 +2147,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2175,7 +2175,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2207,7 +2207,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2234,7 +2234,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2267,7 +2267,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2300,7 +2300,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2333,7 +2333,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2363,7 +2363,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2390,7 +2390,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2418,7 +2418,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2452,7 +2452,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2487,7 +2487,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2520,7 +2520,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2550,7 +2550,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Do not show a real password.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2583,7 +2583,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2612,7 +2612,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2642,7 +2642,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2674,7 +2674,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2702,7 +2702,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/installation
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2799,7 +2799,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/g
 
 **Additional Instructions:** Capture on Windows in Chrome; turn on "Show area names" in the Layout pane.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2895,7 +2895,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/c
 
 **Additional Instructions:** Capture on Windows in Chrome; open the drawer with Ctrl+Shift+P > Show Animations.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -2991,7 +2991,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/a
 
 **Additional Instructions:** Capture on Windows in Chrome after clicking the Practical tab.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -3019,7 +3019,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/a
 
 **Additional Instructions:** Run Lighthouse in Chrome on Windows with only the Accessibility category selected and Mobile device.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -3109,7 +3109,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/f
 
 **Additional Instructions:** Capture on Windows in Chrome.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -3204,7 +3204,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/l
 
 **Additional Instructions:** Capture on Windows in Chrome while scrolling slowly; Slow 4G throttling makes the stagger clearer.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -3295,7 +3295,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Additional Instructions:** Capture on Windows in Chrome with React Developer Tools installed, with the dev server running.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -3413,7 +3413,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Additional Instructions:** Requires the Redux DevTools browser extension; capture with npm run dev running.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -3563,7 +3563,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Additional Instructions:** Capture on Windows with npm run dev; filter Doc and click several menu links before capturing.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -3682,7 +3682,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 
 **Additional Instructions:** Capture on Windows in Chrome with Live Server running.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -3716,7 +3716,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 
 **Additional Instructions:** Capture on Windows in Chrome.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -3743,7 +3743,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 
 **Additional Instructions:** Capture on Windows in Chrome.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -3771,7 +3771,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/p
 
 **Additional Instructions:** Capture on Windows after installing from Chrome or Edge.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -3866,7 +3866,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/e
 
 **Additional Instructions:** Capture on Windows with the server freshly started (so the new id is 3).
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -3894,7 +3894,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/e
 
 **Additional Instructions:** Capture on Windows.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -3934,7 +3934,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Additional Instructions:** Capture on Windows after importing the collection, with a freshly started server.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -3962,7 +3962,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Additional Instructions:** Capture on Windows.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -3993,7 +3993,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Additional Instructions:** Capture on Windows with a freshly started server.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -4021,7 +4021,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Additional Instructions:** Capture on Windows.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -4056,7 +4056,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Additional Instructions:** Capture on Windows with the MongoDB service running; run npm run reset first.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -4086,7 +4086,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Additional Instructions:** Capture after npm run reset and npm run insert.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -4114,7 +4114,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -4141,7 +4141,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -4264,7 +4264,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/j
 
 **Additional Instructions:** Capture on Windows; use a test account only.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -4292,7 +4292,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/j
 
 **Additional Instructions:** Use a token from a local test account only, and do not reveal the secret.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -4389,7 +4389,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/w
 
 **Additional Instructions:** Capture on Windows in Chrome with two users chatting.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -4416,7 +4416,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/w
 
 **Additional Instructions:** Capture on Windows: stop the server, take the screenshot, then restart it.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -4511,7 +4511,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/s
 
 **Additional Instructions:** Capture on Windows in Chrome after publishing two or three notices.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -4539,7 +4539,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/s
 
 **Additional Instructions:** Capture on Windows.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -4571,7 +4571,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Additional Instructions:** Capture on Windows with Redis running in WSL or Memurai.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -4605,7 +4605,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Additional Instructions:** Capture on Windows.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -4633,7 +4633,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/r
 
 **Additional Instructions:** Capture within 60 seconds of requesting ?course=BCA.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -4665,7 +4665,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Additional Instructions:** Capture on Windows after npm run seed.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -4698,7 +4698,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Additional Instructions:** Run npm run indexes:drop before capturing.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -4730,7 +4730,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Additional Instructions:** Enter sort { marks: -1 } and limit 20 in the Compass query options.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -4759,7 +4759,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/m
 
 **Additional Instructions:** Ensure that the screenshot is clear, properly cropped, and does not contain irrelevant browser content or personal information.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -4874,7 +4874,7 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/f
 
 **Additional Instructions:** Capture on Windows after uploading from the page.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---
 
@@ -4910,6 +4910,6 @@ Website page: https://way2puneet.github.io/advanced-web-development/practicals/f
 
 **Additional Instructions:** Capture on Windows.
 
-**Status:** Supplied and inserted (generated illustration, labelled as such on the site)
+**Status:** Supplied and inserted (generated illustration)
 
 ---

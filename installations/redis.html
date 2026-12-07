@@ -69,7 +69,7 @@
 <div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code><span class="n">wsl</span> <span class="p">-</span><span class="n">-install</span>
 </code></pre></div>
 <p>Windows downloads and enables WSL and installs <strong>Ubuntu</strong>, the default Linux distribution. The window shows the progress. When it finishes, it asks you to <strong>restart the computer</strong>. Restart it.</p>
-<figure class="fig" id="fig-ins-rds-001"><a href="../assets/images/installations/ins-rds-001.webp" target="_blank" rel="noopener"><img src="../assets/images/installations/ins-rds-001.webp" alt="Installing WSL with wsl --install" width="1400" height="467" loading="lazy"></a><figcaption><strong>Figure INS-RDS-001:</strong> Installing WSL with wsl --install <span class="chip illus" title="Generated illustration, not a capture of the real program. Details on your screen may differ.">Illustration</span></figcaption></figure>
+<figure class="fig" id="fig-ins-rds-001"><a href="../assets/images/installations/ins-rds-001.webp" target="_blank" rel="noopener"><img src="../assets/images/installations/ins-rds-001.webp" alt="Installing WSL with wsl --install" width="1400" height="467" loading="lazy"></a><figcaption><strong>Figure INS-RDS-001:</strong> Installing WSL with wsl --install</figcaption></figure>
 <p>If WSL is already installed, <code>wsl --install</code> reports that and does nothing. Check that WSL 2 is used with <code>wsl --status</code> (<em>Default Version: 2</em>).</p>
 <h3 id="2-create-the-ubuntu-user">2. Create the Ubuntu User</h3>
 <p>After the restart, an <strong>Ubuntu</strong> window opens by itself (or start <strong>Ubuntu</strong> from the Start menu). It finishes the installation and asks:</p>
@@ -78,7 +78,7 @@
 <li><strong>New password</strong> and <strong>Retype new password:</strong> type a password. Nothing appears while you type – this is normal in Linux. Remember it; it is needed for <code>sudo</code> commands.</li>
 </ul>
 <p>The prompt then looks like <code>aman@LAPTOP:~$</code>.</p>
-<figure class="fig" id="fig-ins-rds-002"><a href="../assets/images/installations/ins-rds-002.webp" target="_blank" rel="noopener"><img src="../assets/images/installations/ins-rds-002.webp" alt="Creating the Ubuntu User on First Start" width="1400" height="717" loading="lazy"></a><figcaption><strong>Figure INS-RDS-002:</strong> Creating the Ubuntu User on First Start <span class="chip illus" title="Generated illustration, not a capture of the real program. Details on your screen may differ.">Illustration</span></figcaption></figure>
+<figure class="fig" id="fig-ins-rds-002"><a href="../assets/images/installations/ins-rds-002.webp" target="_blank" rel="noopener"><img src="../assets/images/installations/ins-rds-002.webp" alt="Creating the Ubuntu User on First Start" width="1400" height="717" loading="lazy"></a><figcaption><strong>Figure INS-RDS-002:</strong> Creating the Ubuntu User on First Start</figcaption></figure>
 <h3 id="3-update-ubuntus-package-list">3. Update Ubuntu's Package List</h3>
 <p>In the Ubuntu window type:</p>
 <div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>sudo<span class="w"> </span>apt<span class="w"> </span>update
@@ -93,7 +93,7 @@
 <p>The output contains <strong>Active: active (running)</strong>. Press <kbd>q</kbd> to return to the prompt. Make Redis start whenever Ubuntu starts:</p>
 <div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>redis-server
 </code></pre></div>
-<figure class="fig" id="fig-ins-rds-003"><a href="../assets/images/installations/ins-rds-003.webp" target="_blank" rel="noopener"><img src="../assets/images/installations/ins-rds-003.webp" alt="Redis Server Running in Ubuntu (WSL)" width="1400" height="717" loading="lazy"></a><figcaption><strong>Figure INS-RDS-003:</strong> Redis Server Running in Ubuntu (WSL) <span class="chip illus" title="Generated illustration, not a capture of the real program. Details on your screen may differ.">Illustration</span></figcaption></figure>
+<figure class="fig" id="fig-ins-rds-003"><a href="../assets/images/installations/ins-rds-003.webp" target="_blank" rel="noopener"><img src="../assets/images/installations/ins-rds-003.webp" alt="Redis Server Running in Ubuntu (WSL)" width="1400" height="717" loading="lazy"></a><figcaption><strong>Figure INS-RDS-003:</strong> Redis Server Running in Ubuntu (WSL)</figcaption></figure>
 <aside class="callout note"><p class="callout-title">Optional: the newest Redis from the official repository</p><p>To install the latest Redis instead of Ubuntu's version, run these commands in Ubuntu, then install with <code>sudo apt install -y redis</code>:</p>
 <div class="code cmd"><div class="code-head"><span class="code-name">Terminal</span><span class="code-actions"><button type="button" class="btn-sm copy">Copy</button></span></div><pre><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>lsb-release<span class="w"> </span>curl<span class="w"> </span>gpg
 curl<span class="w"> </span>-fsSL<span class="w"> </span>https://packages.redis.io/gpg<span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>gpg<span class="w"> </span>--dearmor<span class="w"> </span>-o<span class="w"> </span>/usr/share/keyrings/redis-archive-keyring.gpg
@@ -110,7 +110,7 @@ sudo<span class="w"> </span>apt<span class="w"> </span>update
 <li>Double-click the file, accept the licence agreement, keep the installation folder, keep <strong>port 6379</strong>, keep the option to <strong>add a Windows Firewall exception</strong> only if needed, and click <strong>Install</strong>, then <strong>Finish</strong>.</li>
 <li>Memurai is installed as a Windows service named <strong>Memurai</strong> and starts automatically. Its command-line client is <code>memurai-cli.exe</code>, which works like <code>redis-cli</code>.</li>
 </ol>
-<figure class="fig" id="fig-ins-rds-004"><a href="../assets/images/installations/ins-rds-004.webp" target="_blank" rel="noopener"><img src="../assets/images/installations/ins-rds-004.webp" alt="Memurai Setup – Port Configuration" width="1400" height="933" loading="lazy"></a><figcaption><strong>Figure INS-RDS-004:</strong> Memurai Setup – Port Configuration <span class="chip illus" title="Generated illustration, not a capture of the real program. Details on your screen may differ.">Illustration</span></figcaption></figure>
+<figure class="fig" id="fig-ins-rds-004"><a href="../assets/images/installations/ins-rds-004.webp" target="_blank" rel="noopener"><img src="../assets/images/installations/ins-rds-004.webp" alt="Memurai Setup – Port Configuration" width="1400" height="933" loading="lazy"></a><figcaption><strong>Figure INS-RDS-004:</strong> Memurai Setup – Port Configuration</figcaption></figure>
 <h2 id="initial-configuration-and-setup">Initial Configuration and Setup</h2>
 <p>No configuration change is needed: Redis listens on port 6379 and accepts connections only from the same computer, which is the safe default. With WSL 2, Windows programs reach Redis inside Ubuntu at <code>localhost:6379</code> automatically.</p>
 <h2 id="configuration-of-environment-variables">Configuration of Environment Variables</h2>
@@ -143,7 +143,7 @@ OK
 (integer) 1
 </code></pre></div>
 <p><code>SET … EX 60</code> stores a value that expires after 60 seconds; <code>TTL</code> shows how many seconds are left. (With Memurai, use <code>memurai-cli</code> instead of <code>redis-cli</code>.)</p>
-<figure class="fig" id="fig-ins-rds-005"><a href="../assets/images/installations/ins-rds-005.webp" target="_blank" rel="noopener"><img src="../assets/images/installations/ins-rds-005.webp" alt="Basic Commands in redis-cli" width="1400" height="933" loading="lazy"></a><figcaption><strong>Figure INS-RDS-005:</strong> Basic Commands in redis-cli <span class="chip illus" title="Generated illustration, not a capture of the real program. Details on your screen may differ.">Illustration</span></figcaption></figure>
+<figure class="fig" id="fig-ins-rds-005"><a href="../assets/images/installations/ins-rds-005.webp" target="_blank" rel="noopener"><img src="../assets/images/installations/ins-rds-005.webp" alt="Basic Commands in redis-cli" width="1400" height="933" loading="lazy"></a><figcaption><strong>Figure INS-RDS-005:</strong> Basic Commands in redis-cli</figcaption></figure>
 <h2 id="verification-of-successful-installation">Verification of Successful Installation</h2>
 <h3 id="6-check-the-version-and-reply">6. Check the Version and Reply</h3>
 <p>In Ubuntu:</p>
@@ -154,7 +154,7 @@ redis-cli<span class="w"> </span>ping
 PONG
 </code></pre></div>
 <p><strong>PONG</strong> confirms that the server is running and answering.</p>
-<figure class="fig" id="fig-ins-rds-006"><a href="../assets/images/installations/ins-rds-006.webp" target="_blank" rel="noopener"><img src="../assets/images/installations/ins-rds-006.webp" alt="Checking the Redis Version and Connection" width="1400" height="467" loading="lazy"></a><figcaption><strong>Figure INS-RDS-006:</strong> Checking the Redis Version and Connection <span class="chip illus" title="Generated illustration, not a capture of the real program. Details on your screen may differ.">Illustration</span></figcaption></figure>
+<figure class="fig" id="fig-ins-rds-006"><a href="../assets/images/installations/ins-rds-006.webp" target="_blank" rel="noopener"><img src="../assets/images/installations/ins-rds-006.webp" alt="Checking the Redis Version and Connection" width="1400" height="467" loading="lazy"></a><figcaption><strong>Figure INS-RDS-006:</strong> Checking the Redis Version and Connection</figcaption></figure>
 <h2 id="creating-and-running-a-simple-test-program">Creating and Running a Simple Test Program</h2>
 <h3 id="7-connect-from-nodejs-on-windows">7. Connect from Node.js on Windows</h3>
 <p>In Windows (not in Ubuntu), create <code>C:\awd\redis-test</code> with <code>package.json</code> containing <code>{ "type": "module" }</code>, run <code>npm install redis</code>, and create <code>redis-test.js</code>:</p>
@@ -176,7 +176,7 @@ PONG
 GET  -&gt; Hello from Node.js
 TTL  -&gt; 30 seconds
 </code></pre></div></div>
-<figure class="fig" id="fig-ins-rds-007"><a href="../assets/images/installations/ins-rds-007.webp" target="_blank" rel="noopener"><img src="../assets/images/installations/ins-rds-007.webp" alt="Node.js Program Connected to Redis" width="1400" height="788" loading="lazy"></a><figcaption><strong>Figure INS-RDS-007:</strong> Node.js Program Connected to Redis <span class="chip illus" title="Generated illustration, not a capture of the real program. Details on your screen may differ.">Illustration</span></figcaption></figure>
+<figure class="fig" id="fig-ins-rds-007"><a href="../assets/images/installations/ins-rds-007.webp" target="_blank" rel="noopener"><img src="../assets/images/installations/ins-rds-007.webp" alt="Node.js Program Connected to Redis" width="1400" height="788" loading="lazy"></a><figcaption><strong>Figure INS-RDS-007:</strong> Node.js Program Connected to Redis</figcaption></figure>
 <h2 id="common-installation-errors-and-their-solutions">Common Installation Errors and Their Solutions</h2>
 <table>
 <thead>
