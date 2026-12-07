@@ -33,13 +33,13 @@ The repository contains only the generated static site (plain HTML, CSS and Java
 
 1. converts each guide and practical page from Markdown, highlighting code with Pygments;
 2. includes every source file of each practical directly from its project folder, so the page and the ZIP always match;
-3. replaces each `:::figure` placeholder with the image `assets/images/<installations|practicals>/<figure-id>.png` if that file exists;
+3. replaces each `:::figure` placeholder with the image `<figure-id>.webp`, `.jpg` or `.png` from `static/images/<installations|practicals>/` if that file exists. An image listed in `static/images/sources.json` as a `generated illustration` gets an *Illustration* label in its caption;
 4. builds the React demos with Vite, creates the ZIP files, the search index and `MASTER_FIGURE_REQUIREMENTS.md`.
 
 ## Replacing screenshot placeholders
 
 1. Name each screenshot exactly as in `MASTER_FIGURE_REQUIREMENTS.md` (for example `ins-vsc-001.png`, `prc-12-001.png`).
-2. Put installation screenshots in `static/images/installations/` and practical screenshots in `static/images/practicals/` of the working folder, and run `python3 build.py`.
+2. Put installation screenshots in `static/images/installations/` and practical screenshots in `static/images/practicals/` of the working folder (WebP, about 1400 px wide, keeps pages light). Record generated illustrations in `static/images/sources.json`, then run `python3 build.py`.
 3. Upload the changed files under `assets/images/…` and the changed HTML pages to this repository (same paths). Page addresses do not change, so printed QR codes keep working.
 
 ## Deployment
